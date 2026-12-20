@@ -1,0 +1,19 @@
+# Builds Files Save and runs the tests, using the .NET SDK on D: when it's there.
+# Usage:  .\build.ps1            build + test
+#         .\build.ps1 -NoTests   build only
+param([switch]$NoTests)
+
+$dotnet = if (Test-Path "D:\Tools\dotnet\dotnet.exe") { "D:\Tools\dotnet\dotnet.exe" } else { "dotnet" }
+$env:DOTNET_ROOT = Split-Path $dotnet -Parent
+if (-not $env:NUGET_PACKAGES -and (Test-Path "D:\Tools\nuget")) { $env:NUGET_PACKAGES = "D:\Tools\nuget\packages" }
+
+& $dotnet build "$PSScriptRoot\FilesSave.slnx" -nologo
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+if (-not $NoTests) {
+    & $dotnet test "$PSScriptRoot\FilesSave.slnx" -nologo --no-build
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
+Write-Host ""
+Write-Host "fsave is at: $PSScriptRoot\src\FilesSave.Cli\bin\Debug\net10.0-windows10.0.19041.0\fsave.exe"

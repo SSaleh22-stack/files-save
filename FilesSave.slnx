@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FilesSave.Core/FilesSave.Core.csproj" />
+    <Project Path="src/FilesSave.Cli/FilesSave.Cli.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FilesSave.Core.Tests/FilesSave.Core.Tests.csproj" />
+  </Folder>
+</Solution>

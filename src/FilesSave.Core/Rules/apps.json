@@ -1,0 +1,147 @@
+{
+  // Community rules: where popular apps keep their data, and whether they can be moved safely.
+  // "match.name" and "match.publisher" are case-insensitive regular expressions.
+  // Paths may use environment variables and one * wildcard in the last folder name.
+  // Ratings: "safe", "caution", "notMovable".
+  "version": 1,
+  "apps": [
+    {
+      "id": "spotify",
+      "match": { "name": "^Spotify\\b" },
+      "rating": "safe",
+      "reason": "Verified rule: program and cache can move to another internal drive",
+      "locations": [
+        { "kind": "program", "path": "%APPDATA%\\Spotify" },
+        { "kind": "cache", "path": "%LOCALAPPDATA%\\Spotify" }
+      ]
+    },
+    {
+      "id": "discord",
+      "match": { "name": "^Discord$" },
+      "rating": "safe",
+      "reason": "Verified rule: program and data can move together",
+      "locations": [
+        { "kind": "program", "path": "%LOCALAPPDATA%\\Discord" },
+        { "kind": "roamingData", "path": "%APPDATA%\\discord" }
+      ]
+    },
+    {
+      "id": "vscode",
+      "match": { "name": "^Microsoft Visual Studio Code" },
+      "rating": "safe",
+      "reason": "Verified rule: settings and extensions can move",
+      "locations": [
+        { "kind": "roamingData", "path": "%APPDATA%\\Code" },
+        { "kind": "userFiles", "path": "%USERPROFILE%\\.vscode" }
+      ]
+    },
+    {
+      "id": "chrome",
+      "match": { "name": "^Google Chrome$" },
+      "rating": "caution",
+      "reason": "Chrome updates itself in place; close Chrome before moving its profile",
+      "locations": [
+        { "kind": "localData", "path": "%LOCALAPPDATA%\\Google\\Chrome\\User Data" }
+      ]
+    },
+    {
+      "id": "edge",
+      "match": { "name": "^Microsoft Edge" },
+      "rating": "notMovable",
+      "reason": "Part of Windows"
+    },
+    {
+      "id": "webview2",
+      "match": { "name": "^Microsoft Edge WebView2" },
+      "rating": "notMovable",
+      "reason": "Shared Windows component used by many apps"
+    },
+    {
+      "id": "steam",
+      "match": { "name": "^Steam$" },
+      "rating": "caution",
+      "reason": "Move game libraries with Steam's own Storage Manager instead of moving Steam itself"
+    },
+    {
+      "id": "docker-desktop",
+      "match": { "name": "^Docker Desktop" },
+      "rating": "caution",
+      "reason": "Runs services and a WSL disk; quit Docker Desktop before moving its data",
+      "locations": [
+        { "kind": "localData", "path": "%LOCALAPPDATA%\\Docker" },
+        { "kind": "roamingData", "path": "%APPDATA%\\Docker" }
+      ]
+    },
+    {
+      "id": "zoom",
+      "match": { "name": "^Zoom( Workplace)?\\b" },
+      "rating": "safe",
+      "reason": "Verified rule: program and data can move together",
+      "locations": [
+        { "kind": "program", "path": "%APPDATA%\\Zoom" }
+      ]
+    },
+    {
+      "id": "telegram",
+      "match": { "name": "^Telegram Desktop" },
+      "rating": "safe",
+      "reason": "Verified rule: program and data live in one folder",
+      "locations": [
+        { "kind": "program", "path": "%APPDATA%\\Telegram Desktop" }
+      ]
+    },
+    {
+      "id": "android-studio",
+      "match": { "name": "^Android Studio" },
+      "rating": "safe",
+      "reason": "Verified rule: settings, caches and the Android SDK can move",
+      "locations": [
+        { "kind": "roamingData", "path": "%APPDATA%\\Google\\AndroidStudio*" },
+        { "kind": "cache", "path": "%LOCALAPPDATA%\\Google\\AndroidStudio*" },
+        { "kind": "localData", "path": "%LOCALAPPDATA%\\Android\\Sdk" },
+        { "kind": "userFiles", "path": "%USERPROFILE%\\.gradle" }
+      ]
+    },
+    {
+      "id": "microsoft-365",
+      "match": { "name": "^Microsoft (365|Office)" },
+      "rating": "notMovable",
+      "reason": "Runs from a Windows service (Click-to-Run) that expects its own path"
+    },
+    {
+      "id": "virtualbox",
+      "match": { "name": "^Oracle VirtualBox" },
+      "rating": "notMovable",
+      "reason": "Installs kernel drivers",
+      "locations": [
+        { "kind": "userFiles", "path": "%USERPROFILE%\\VirtualBox VMs" },
+        { "kind": "roamingData", "path": "%USERPROFILE%\\.VirtualBox" }
+      ]
+    },
+    {
+      "id": "nodejs",
+      "match": { "name": "^Node\\.js" },
+      "rating": "caution",
+      "reason": "Tools and global packages keep absolute paths; reinstalling to the new drive is safer",
+      "locations": [
+        { "kind": "roamingData", "path": "%APPDATA%\\npm" },
+        { "kind": "cache", "path": "%LOCALAPPDATA%\\npm-cache" }
+      ]
+    },
+    {
+      "id": "python",
+      "match": { "name": "^Python 3" },
+      "rating": "caution",
+      "reason": "Virtual environments keep absolute paths; reinstalling to the new drive is safer",
+      "locations": [
+        { "kind": "cache", "path": "%LOCALAPPDATA%\\pip\\Cache" }
+      ]
+    },
+    {
+      "id": "whatsapp",
+      "match": { "packageFamily": "5319275A.WhatsAppDesktop" },
+      "rating": "safe",
+      "reason": "Store app: moves with Windows' own tool"
+    }
+  ]
+}
