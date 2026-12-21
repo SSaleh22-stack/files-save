@@ -51,10 +51,10 @@ public sealed partial class MainWindow : Window
             "move" => typeof(MovePage),
             "history" => typeof(HistoryPage),
             "settings" => typeof(SettingsPage),
-            "folders" or "cleanup" => typeof(ComingSoonPage),
+            "folders" => typeof(FoldersPage),
+            "cleanup" => typeof(CleanupPage),
             _ => typeof(HomePage),
         };
-        if (page is "folders" or "cleanup") parameter = page;
         ContentFrame.Navigate(type, parameter, new DrillInNavigationTransitionInfo());
         SelectNavItem(page switch { "app" or "move" => "apps", _ => page });
     }
@@ -64,7 +64,8 @@ public sealed partial class MainWindow : Window
         AppsPage => "apps",
         HistoryPage => "history",
         SettingsPage => "settings",
-        ComingSoonPage c => c.Tag as string ?? "home",
+        FoldersPage => "folders",
+        CleanupPage => "cleanup",
         _ => "home",
     };
 

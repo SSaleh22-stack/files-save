@@ -17,7 +17,7 @@ public static class Fmt
             return L10n.F("Unit_Format", bytes.ToString(CultureInfo.CurrentCulture), L10n.T(UnitKeys[0]));
         double value = bytes;
         int unit = 0;
-        while (value >= 1024 && unit < UnitKeys.Length - 1)
+        while (value >= 1000 && unit < UnitKeys.Length - 1)
         {
             value /= 1024;
             unit++;

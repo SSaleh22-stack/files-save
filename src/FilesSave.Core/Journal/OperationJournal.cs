@@ -5,7 +5,19 @@ using Microsoft.Data.Sqlite;
 
 namespace FilesSave.Core.Journal;
 
-public enum OperationKind { Move, BringBack }
+public enum OperationKind
+{
+    /// <summary>A folder moved to another drive with a junction left behind.</summary>
+    Move,
+    /// <summary>A moved folder copied back to its original place.</summary>
+    BringBack,
+    /// <summary>A Windows user folder (Documents, Downloads...) moved with the Known Folder API. Tag = the folder.</summary>
+    MoveUserFolder,
+    /// <summary>A Microsoft Store app moved with Windows' package API. Tag = the package full name.</summary>
+    MoveStoreApp,
+    /// <summary>Caches or leftovers removed. Tag = what was cleaned.</summary>
+    Cleanup,
+}
 
 public enum OperationState
 {
@@ -21,6 +33,8 @@ public enum OperationState
     LinkRemoved,
     /// <summary>Bring back: the restored copy now stands at the original path.</summary>
     Swapped,
+    /// <summary>User folder: Windows now points the folder at its new place.</summary>
+    Redirected,
     Tested,
     Completed,
     RolledBack,
@@ -40,6 +54,8 @@ public sealed class Operation
     /// <summary>Move: backup name of the original. Bring back: temporary restore folder.</summary>
     public string? Staging { get; init; }
     public long? RelatedId { get; init; }
+    /// <summary>Extra identity for some kinds: the user folder, the Store package, the cleanup item.</summary>
+    public string? Tag { get; init; }
     public OperationState State { get; init; }
     public MoveOptions Options { get; init; } = new();
     public bool TargetPreexisted { get; init; }
@@ -107,9 +123,19 @@ public sealed class OperationJournal : IDisposable
                 message TEXT
             );
             """);
+        AddColumnIfMissing("operations", "tag", "TEXT");
     }
 
-    public Operation Create(OperationKind kind, string source, string target, MoveOptions options, long? relatedId = null, bool targetPreexisted = false)
+    /// <summary>Upgrades journals written by older versions.</summary>
+    private void AddColumnIfMissing(string table, string column, string type)
+    {
+        using var cmd = _db.CreateCommand();
+        cmd.CommandText = $"SELECT COUNT(*) FROM pragma_table_info('{table}') WHERE name = '{column}';";
+        if ((long)cmd.ExecuteScalar()! == 0) Execute($"ALTER TABLE {table} ADD COLUMN {column} {type};");
+    }
+
+    public Operation Create(OperationKind kind, string source, string target, MoveOptions options, long? relatedId = null,
+        bool targetPreexisted = false, string? tag = null)
     {
         lock (_lock)
         {
@@ -118,8 +144,8 @@ public sealed class OperationJournal : IDisposable
             using var cmd = _db.CreateCommand();
             cmd.Transaction = tx;
             cmd.CommandText = """
-                INSERT INTO operations (kind, source, target, related_id, state, options, target_preexisted, created_utc, updated_utc)
-                VALUES ($kind, $source, $target, $related, $state, $options, $pre, $now, $now);
+                INSERT INTO operations (kind, source, target, related_id, state, options, target_preexisted, tag, created_utc, updated_utc)
+                VALUES ($kind, $source, $target, $related, $state, $options, $pre, $tag, $now, $now);
                 SELECT last_insert_rowid();
                 """;
             cmd.Parameters.AddWithValue("$kind", kind.ToString());
@@ -129,6 +155,7 @@ public sealed class OperationJournal : IDisposable
             cmd.Parameters.AddWithValue("$state", OperationState.Planned.ToString());
             cmd.Parameters.AddWithValue("$options", JsonSerializer.Serialize(options));
             cmd.Parameters.AddWithValue("$pre", targetPreexisted ? 1 : 0);
+            cmd.Parameters.AddWithValue("$tag", (object?)tag ?? DBNull.Value);
             cmd.Parameters.AddWithValue("$now", now);
             var id = (long)cmd.ExecuteScalar()!;
             AddStep(tx, id, OperationState.Planned, $"{kind}: {source} → {target}");
@@ -281,6 +308,7 @@ public sealed class OperationJournal : IDisposable
             Target = (string)r["target"],
             Staging = Str("staging"),
             RelatedId = Long("related_id"),
+            Tag = Str("tag"),
             State = Enum.Parse<OperationState>((string)r["state"]),
             Options = JsonSerializer.Deserialize<MoveOptions>((string)r["options"]) ?? new MoveOptions(),
             TargetPreexisted = (long)r["target_preexisted"] != 0,

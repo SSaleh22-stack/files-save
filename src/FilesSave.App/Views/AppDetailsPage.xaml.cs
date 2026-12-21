@@ -98,5 +98,35 @@ public sealed partial class AppDetailsPage : Page
     private async void OpenInstalledApps_Click(object sender, RoutedEventArgs e) =>
         await ShellActions.OpenUriAsync("ms-settings:appsfeatures");
 
+    private async void StoreMove_Click(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.App is not { } app || ViewModel.SelectedDrive is not { } drive) return;
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = L10n.F("Confirm_MoveTitle", app.Name),
+            Content = new TextBlock { Text = L10n.F("Confirm_StoreBody", Fmt.Drive(drive.Volume.Root)), TextWrapping = TextWrapping.Wrap },
+            PrimaryButtonText = L10n.T("Common_Move"),
+            CloseButtonText = L10n.T("Common_Cancel"),
+            DefaultButton = ContentDialogButton.Primary,
+            FlowDirection = L10n.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+
+        AppServices.Window?.SetNavigationLocked(true);
+        try
+        {
+            if (await ViewModel.MoveStoreAppAsync()) _ = AppServices.Inventory.RefreshAsync();
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Write("Store app move failed", ex);
+        }
+        finally
+        {
+            AppServices.Window?.SetNavigationLocked(false);
+        }
+    }
+
     private void RestartAsAdmin_Click(object sender, RoutedEventArgs e) => ShellActions.RestartAsAdministrator();
 }

@@ -196,7 +196,7 @@ public sealed class MoveEngine
     public IReadOnlyList<RecoveryItem> Recover()
     {
         var results = new List<RecoveryItem>();
-        foreach (var op in _journal.Unfinished())
+        foreach (var op in _journal.Unfinished().Where(o => o.Kind is OperationKind.Move or OperationKind.BringBack))
         {
             if (op.State == OperationState.Planned && op.Staging is null)
             {

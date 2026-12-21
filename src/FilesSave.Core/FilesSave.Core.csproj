@@ -6,7 +6,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Rules\apps.json" LogicalName="FilesSave.Core.Rules.apps.json" />
+    <EmbeddedResource Include="..\..\rules\apps.json" LogicalName="FilesSave.Core.Rules.apps.json" Link="Rules\apps.json" />
+    <EmbeddedResource Include="Cleanup\cleanup.json" LogicalName="FilesSave.Core.Cleanup.cleanup.json" />
   </ItemGroup>
 
   <ItemGroup>

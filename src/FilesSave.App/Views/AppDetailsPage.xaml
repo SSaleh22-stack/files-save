@@ -67,9 +67,23 @@
 
             <InfoBar IsOpen="{x:Bind ViewModel.ShowStoreNotice, Mode=OneWay}" Visibility="{x:Bind l:Ui.Visible(ViewModel.ShowStoreNotice), Mode=OneWay}" IsClosable="False" Severity="Informational"
                      Title="{l:Loc Key=Details_StoreTitle}" Message="{l:Loc Key=Details_StoreMessage}">
-                <InfoBar.ActionButton>
-                    <Button Content="{l:Loc Key=Details_OpenInstalledApps}" Click="OpenInstalledApps_Click" />
-                </InfoBar.ActionButton>
+                <InfoBar.Content>
+                    <StackPanel Spacing="10" Margin="0,0,0,14">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Style="{StaticResource AccentButtonStyle}" IsEnabled="{x:Bind ViewModel.CanMoveStoreApp, Mode=OneWay}" Click="StoreMove_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE72A;" FontSize="14" MirroredWhenRightToLeft="True" />
+                                    <TextBlock Text="{x:Bind ViewModel.StoreMoveText, Mode=OneWay}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Content="{l:Loc Key=Details_OpenInstalledApps}" Click="OpenInstalledApps_Click" />
+                        </StackPanel>
+                        <ProgressBar Value="{x:Bind ViewModel.StoreProgress, Mode=OneWay}" MaxWidth="420" HorizontalAlignment="Left" Width="420"
+                                     Visibility="{x:Bind l:Ui.Visible(ViewModel.IsStoreMoving), Mode=OneWay}" />
+                        <InfoBar IsOpen="{x:Bind ViewModel.ShowStoreResult, Mode=OneWay}" Visibility="{x:Bind l:Ui.Visible(ViewModel.ShowStoreResult), Mode=OneWay}"
+                                 IsClosable="False" Severity="{x:Bind ViewModel.StoreResultSeverity, Mode=OneWay}" Message="{x:Bind ViewModel.StoreResultMessage, Mode=OneWay}" />
+                    </StackPanel>
+                </InfoBar.Content>
             </InfoBar>
             <InfoBar IsOpen="{x:Bind ViewModel.ShowWarning, Mode=OneWay}" Visibility="{x:Bind l:Ui.Visible(ViewModel.ShowWarning), Mode=OneWay}" IsClosable="False" Severity="Warning"
                      Title="{x:Bind ViewModel.WarningTitle, Mode=OneWay}" Message="{x:Bind ViewModel.WarningMessage, Mode=OneWay}" />

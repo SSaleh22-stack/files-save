@@ -184,6 +184,12 @@ public class LocalizationTests
         // Keys built from enums at runtime.
         foreach (var kind in Enum.GetNames<LocationKind>()) used.Add("Kind_" + kind);
         foreach (var state in Enum.GetNames<Journal.OperationState>()) used.Add("State_" + state);
+        foreach (var folder in Enum.GetNames<UserFolders.UserFolder>()) used.Add("Folder_" + folder);
+        foreach (var cache in Cleanup.Cleaner.BuiltInCaches())
+        {
+            used.Add("CacheName_" + cache.Id.Replace('-', '_'));
+            used.Add("Cache_" + cache.Id.Replace('-', '_'));
+        }
 
         Assert.NotEmpty(used);
         Assert.Empty(used.Where(k => !keys.Contains(k)).OrderBy(k => k));

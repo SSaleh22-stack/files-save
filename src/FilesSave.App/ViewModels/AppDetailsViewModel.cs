@@ -91,6 +91,13 @@ public sealed partial class AppDetailsViewModel : ObservableObject
     [ObservableProperty] public partial string WarningMessage { get; set; } = string.Empty;
     [ObservableProperty] public partial bool NeedsAdmin { get; set; }
     [ObservableProperty] public partial bool NotFound { get; set; }
+    [ObservableProperty] public partial bool CanMoveStoreApp { get; set; }
+    [ObservableProperty] public partial string StoreMoveText { get; set; } = string.Empty;
+    [ObservableProperty] public partial bool IsStoreMoving { get; set; }
+    [ObservableProperty] public partial double StoreProgress { get; set; }
+    [ObservableProperty] public partial bool ShowStoreResult { get; set; }
+    [ObservableProperty] public partial Microsoft.UI.Xaml.Controls.InfoBarSeverity StoreResultSeverity { get; set; }
+    [ObservableProperty] public partial string StoreResultMessage { get; set; } = string.Empty;
 
     public bool IsAdvanced => AppServices.IsAdvanced;
 
@@ -182,6 +189,10 @@ public sealed partial class AppDetailsViewModel : ObservableObject
         var drive = SelectedDrive is null ? "?" : Fmt.Drive(SelectedDrive.Volume.Root);
         MoveButtonText = L10n.F("Details_MoveTo", drive);
         CanMove = items.Count > 0 && App is { Rating: not Rating.NotMovable, Kind: AppKind.Desktop };
+        StoreMoveText = L10n.F("Details_StoreMoveTo", drive);
+        CanMoveStoreApp = !IsStoreMoving && App is { Kind: AppKind.Store, PackageFamilyName: not null } && SelectedDrive is not null
+                          && !string.Equals(System.IO.Path.GetPathRoot(App.InstallLocation ?? App.Locations.FirstOrDefault()?.Path ?? ""),
+                              SelectedDrive.Volume.Root, StringComparison.OrdinalIgnoreCase);
         TargetPreview = items.Count switch
         {
             0 when SelectedDrive is null => L10n.T("Details_NoTargetDrive"),
@@ -243,8 +254,10 @@ public sealed partial class AppDetailsViewModel : ObservableObject
     }
 
     /// <summary>Check names come from the engine in English; show them in the app's language.</summary>
-    private static string CheckTitle(string name) => name switch
+    public static string CheckTitle(string name) => name switch
     {
+        "Paths are valid" => L10n.T("Check_PathsValid"),
+        "Not backed up by OneDrive" => L10n.T("Check_OneDrive"),
         "Folder exists" => L10n.T("Check_FolderExists"),
         "Not already moved" => L10n.T("Check_NotMoved"),
         "Safe to move" => L10n.T("Check_SafeToMove"),
@@ -259,6 +272,29 @@ public sealed partial class AppDetailsViewModel : ObservableObject
         "Not in use" => L10n.T("Check_NotInUse"),
         _ => name,
     };
+
+    /// <summary>Asks Windows to move this Store app to the selected drive.</summary>
+    public async Task<bool> MoveStoreAppAsync()
+    {
+        if (App?.PackageFamilyName is not { } family || SelectedDrive is null) return false;
+        IsStoreMoving = true;
+        CanMoveStoreApp = false;
+        ShowStoreResult = false;
+        StoreProgress = 0;
+        try
+        {
+            var progress = new Progress<MoveProgress>(p => StoreProgress = p.BytesTotal == 0 ? 0 : 100.0 * p.BytesDone / p.BytesTotal);
+            var result = await FilesSave.Core.StoreApps.StoreAppMover.MoveAsync(AppServices.Journal, family, SelectedDrive.Volume.Root, progress);
+            StoreResultSeverity = result.Succeeded ? Microsoft.UI.Xaml.Controls.InfoBarSeverity.Success : Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning;
+            StoreResultMessage = result.Succeeded ? L10n.F("Details_StoreMoved", Fmt.Drive(SelectedDrive.Volume.Root)) : result.Message;
+            ShowStoreResult = true;
+            return result.Succeeded;
+        }
+        finally
+        {
+            IsStoreMoving = false;
+        }
+    }
 
     public MoveRequest? BuildRequest()
     {

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using FilesSave.App.Localization;
 using FilesSave.App.Services;
+using FilesSave.Core;
 using FilesSave.Core.Planning;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -43,9 +44,57 @@ public sealed partial class SettingsPage : Page
         AdvancedCard.Visibility = s.Mode == AppMode.Advanced ? Visibility.Visible : Visibility.Collapsed;
 
         JournalPath.Text = L10n.F("Settings_DataPath", Path.GetDirectoryName(AppServices.Journal.DatabasePath));
-        VersionText.Text = L10n.F("Settings_Version", typeof(SettingsPage).Assembly.GetName().Version?.ToString(3) ?? "0.2.0");
+        VersionText.Text = L10n.F("Settings_Version", AppInfo.Version);
+        AutoRulesToggle.IsOn = s.AutoUpdateRules;
+        ShowRulesStatus(null);
         _loading = false;
     }
+
+    private void ShowRulesStatus(string? extra)
+    {
+        var checkedAt = AppServices.Settings.RulesCheckedUtc is { } t ? Fmt.When(t) : L10n.T("Settings_RulesNever");
+        RulesStatus.Text = L10n.F("Settings_RulesStatus", AppServices.Rules.Version, AppServices.Rules.Rules.Count, checkedAt)
+                           + (extra is null ? string.Empty : Environment.NewLine + extra);
+    }
+
+    private async void CheckRules_Click(object sender, RoutedEventArgs e)
+    {
+        CheckRulesButton.IsEnabled = false;
+        RulesProgress.IsActive = true;
+        try
+        {
+            var result = await AppServices.CheckRulesAsync(force: true);
+            ShowRulesStatus(result switch
+            {
+                { Error: not null } => L10n.T("Settings_RulesFailed"),
+                { Updated: true } => L10n.F("Settings_RulesUpdated", result.Version),
+                _ => L10n.T("Settings_RulesUpToDate"),
+            });
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Write("Rule update check failed", ex);
+            ShowRulesStatus(L10n.T("Settings_RulesFailed"));
+        }
+        finally
+        {
+            CheckRulesButton.IsEnabled = true;
+            RulesProgress.IsActive = false;
+        }
+    }
+
+    private void AutoRules_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        AppServices.Settings.AutoUpdateRules = AutoRulesToggle.IsOn;
+        AppServices.SaveSettings();
+    }
+
+    private async void Report_Click(object sender, RoutedEventArgs e) =>
+        await ShellActions.ReportProblemAsync(string.Empty, "(Describe what you were doing and what went wrong)");
+
+    private async void Releases_Click(object sender, RoutedEventArgs e) =>
+        await ShellActions.OpenUriAsync(AppInfo.ReleasesUrl);
 
     private void Language_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {

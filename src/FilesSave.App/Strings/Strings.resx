@@ -1,9 +1,9 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>  <data name="App_Alpha" xml:space="preserve"><value>Alpha</value></data>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Lang_SwitchTo" xml:space="preserve"><value>العربية</value></data>
   <data name="Nav_Search" xml:space="preserve"><value>Find an app</value></data>
   <data name="Nav_Home" xml:space="preserve"><value>Home</value></data>
@@ -126,7 +126,7 @@
   <data name="Details_TargetDriveTip" xml:space="preserve"><value>Drive to move to</value></data>
   <data name="Details_OpenInstallFolder" xml:space="preserve"><value>Open install folder</value></data>
   <data name="Details_StoreTitle" xml:space="preserve"><value>Microsoft Store app</value></data>
-  <data name="Details_StoreMessage" xml:space="preserve"><value>Store apps are moved with Windows&apos; own tool in Settings &gt; Apps &gt; Installed apps &gt; Move. Support inside Files Save is coming in the beta.</value></data>
+  <data name="Details_StoreMessage" xml:space="preserve"><value>Windows manages Store apps. Files Save asks Windows to move this one: Windows copies it, switches over and undoes the move by itself if anything fails.</value></data>
   <data name="Details_OpenInstalledApps" xml:space="preserve"><value>Open Installed apps</value></data>
   <data name="Details_WhereStored" xml:space="preserve"><value>Where it&apos;s stored</value></data>
   <data name="Details_OpenFolder" xml:space="preserve"><value>Open folder</value></data>
@@ -271,11 +271,120 @@
   <data name="Settings_FolderName" xml:space="preserve"><value>Folder created on the target drive</value></data>
   <data name="Settings_Data" xml:space="preserve"><value>Data and privacy</value></data>
   <data name="Settings_DataPath" xml:space="preserve"><value>Journal and settings: {0}</value></data>
-  <data name="Settings_Privacy" xml:space="preserve"><value>Files Save sends nothing over the internet. Your app list and history stay on this PC.</value></data>
+  <data name="Settings_Privacy" xml:space="preserve"><value>Your app list and history stay on this PC. The only thing Files Save downloads is the app rules from GitHub, once a day (you can turn that off below).</value></data>
   <data name="Settings_About" xml:space="preserve"><value>About</value></data>
-  <data name="Settings_Version" xml:space="preserve"><value>Files Save {0} (alpha)</value></data>
-  <data name="Settings_AboutText" xml:space="preserve"><value>Free and open source. Moves apps and their data between drives with links, and can undo every move.</value></data>
+  <data name="Settings_Version" xml:space="preserve"><value>Files Save {0}</value></data>
+  <data name="Settings_AboutText" xml:space="preserve"><value>Free. Moves apps, their data and your Windows folders between drives, and can undo every move.</value></data>
   <data name="Soon_Title" xml:space="preserve"><value>Coming in the public beta</value></data>
   <data name="Soon_Folders" xml:space="preserve"><value>Move Downloads, Documents, Desktop, Pictures, Music and Videos to another drive the way Windows supports, so every app finds them there.</value></data>
   <data name="Soon_Cleanup" xml:space="preserve"><value>Find caches and folders left behind by uninstalled apps, with a safety rating for each, and send them to the Recycle Bin.</value></data>
+  <data name="State_Redirected" xml:space="preserve"><value>Windows switched to the new place</value></data>
+  <data name="Check_PathsValid" xml:space="preserve"><value>Paths are valid</value></data>
+  <data name="Check_OneDrive" xml:space="preserve"><value>Not backed up by OneDrive</value></data>
+  <data name="Details_StoreMoveTo" xml:space="preserve"><value>Move to {0} with Windows</value></data>
+  <data name="Details_StoreMoved" xml:space="preserve"><value>Windows moved the app to {0}.</value></data>
+  <data name="Confirm_StoreBody" xml:space="preserve"><value>Windows will move the app to {0}. Close the app first. This can take a few minutes; Windows undoes the move by itself if it fails.</value></data>
+  <data name="Folder_Desktop" xml:space="preserve"><value>Desktop</value></data>
+  <data name="Folder_Documents" xml:space="preserve"><value>Documents</value></data>
+  <data name="Folder_Downloads" xml:space="preserve"><value>Downloads</value></data>
+  <data name="Folder_Pictures" xml:space="preserve"><value>Pictures</value></data>
+  <data name="Folder_Music" xml:space="preserve"><value>Music</value></data>
+  <data name="Folder_Videos" xml:space="preserve"><value>Videos</value></data>
+  <data name="Folders_Subtitle" xml:space="preserve"><value>Move your Windows folders to another drive. Windows is told their new place, so every app finds them there.</value></data>
+  <data name="Folders_WindowsFolders" xml:space="preserve"><value>Your folders</value></data>
+  <data name="Folders_HowItWorks" xml:space="preserve"><value>Each folder is copied, checked file by file, then Windows is pointed at the copy, the same as the Location tab in the folder's Properties. The old copy is removed only after that.</value></data>
+  <data name="Folders_OneDrive" xml:space="preserve"><value>OneDrive backup</value></data>
+  <data name="Folders_OneDriveNote" xml:space="preserve"><value>OneDrive backs up this folder. Turn off folder backup in OneDrive's settings first if you want to move it.</value></data>
+  <data name="Folders_Moved" xml:space="preserve"><value>Moved</value></data>
+  <data name="Folders_OnDrive" xml:space="preserve"><value>On {0}</value></data>
+  <data name="Folders_MoveBack" xml:space="preserve"><value>Move back</value></data>
+  <data name="Folders_StageCopying" xml:space="preserve"><value>Copying {0} of {1}</value></data>
+  <data name="Folders_StageSwitching" xml:space="preserve"><value>Telling Windows the new place</value></data>
+  <data name="Folders_MovedTitle" xml:space="preserve"><value>{0} was moved</value></data>
+  <data name="Folders_MovedBackTitle" xml:space="preserve"><value>{0} is back in its original place</value></data>
+  <data name="Folders_FailedTitle" xml:space="preserve"><value>{0} wasn't moved</value></data>
+  <data name="Folders_MovedMessage" xml:space="preserve"><value>Windows and your apps now use the new place. Sign out and back in if an open program still shows the old one.</value></data>
+  <data name="Confirm_FolderTitle" xml:space="preserve"><value>Move {0}?</value></data>
+  <data name="Confirm_FolderBody" xml:space="preserve"><value>{0} ({1}) will be copied to {2}, checked, and Windows will use it from there.</value></data>
+  <data name="Confirm_FolderSafety" xml:space="preserve"><value>Close programs that use files in this folder first. If anything goes wrong, nothing is changed.</value></data>
+  <data name="Confirm_FolderBackTitle" xml:space="preserve"><value>Move {0} back?</value></data>
+  <data name="Confirm_FolderBackBody" xml:space="preserve"><value>{0} will be copied back into your user folder, checked, and Windows will use it from there again.</value></data>
+  <data name="Games_Title" xml:space="preserve"><value>Game libraries</value></data>
+  <data name="Games_Subtitle" xml:space="preserve"><value>Games are best moved with their launcher, so it keeps updating them. Files Save shows where they are and how big they are.</value></data>
+  <data name="Games_None" xml:space="preserve"><value>No Steam or Epic Games library found on this PC.</value></data>
+  <data name="Games_Library" xml:space="preserve"><value>{0}: {1} games, {2}</value></data>
+  <data name="Games_SteamHint" xml:space="preserve"><value>To move a game: open Steam &gt; Settings &gt; Storage, pick the game and choose Move. Add a library on another drive there first if you don't have one.</value></data>
+  <data name="Games_EpicHint" xml:space="preserve"><value>To move a game: uninstall it in Epic Games, install it again on the other drive, then copy the old files there first so Epic only checks them instead of downloading everything.</value></data>
+  <data name="Common_ReportProblem" xml:space="preserve"><value>Report a problem</value></data>
+  <data name="Cleanup_Subtitle" xml:space="preserve"><value>Remove caches that apps rebuild by themselves, and find folders left behind by apps you removed.</value></data>
+  <data name="Cleanup_RecycleNote" xml:space="preserve"><value>Everything goes to the Recycle Bin, so you can restore it.</value></data>
+  <data name="Cleanup_ToRecycleBin" xml:space="preserve"><value>To the Recycle Bin</value></data>
+  <data name="Cleanup_DeleteForever" xml:space="preserve"><value>Delete permanently</value></data>
+  <data name="Cleanup_CleanSelected" xml:space="preserve"><value>Clean selected</value></data>
+  <data name="Cleanup_OpenRecycleBin" xml:space="preserve"><value>Open Recycle Bin</value></data>
+  <data name="Cleanup_Caches" xml:space="preserve"><value>Caches</value></data>
+  <data name="Cleanup_Total" xml:space="preserve"><value>{0} in caches</value></data>
+  <data name="Cleanup_Leftovers" xml:space="preserve"><value>Folders left behind</value></data>
+  <data name="Cleanup_LeftoversNote" xml:space="preserve"><value>Folders in AppData, ProgramData and Program Files that no installed app seems to use and that haven't changed for 3 months. Check each one before removing it.</value></data>
+  <data name="Cleanup_FindLeftovers" xml:space="preserve"><value>Look for leftovers</value></data>
+  <data name="Cleanup_NoLeftovers" xml:space="preserve"><value>Nothing left behind was found.</value></data>
+  <data name="Cleanup_LeftoverNote" xml:space="preserve"><value>Not changed since {0}. No installed app seems to use it.</value></data>
+  <data name="Cleanup_Paths" xml:space="preserve"><value>{0} and {1} more</value></data>
+  <data name="Cleanup_Safe" xml:space="preserve"><value>Safe</value></data>
+  <data name="Cleanup_CloseFirst" xml:space="preserve"><value>Close {0} first</value></data>
+  <data name="Cleanup_NothingSelected" xml:space="preserve"><value>Nothing selected</value></data>
+  <data name="Cleanup_Selected" xml:space="preserve"><value>{0} selected · {1}</value></data>
+  <data name="Cleanup_DoneRecycled" xml:space="preserve"><value>{0} moved to the Recycle Bin</value></data>
+  <data name="Cleanup_DoneDeleted" xml:space="preserve"><value>{0} freed</value></data>
+  <data name="Cleanup_EmptyBinNote" xml:space="preserve"><value>Empty the Recycle Bin to free the space.</value></data>
+  <data name="Cleanup_Skipped" xml:space="preserve"><value>{0} item(s) in use were skipped.</value></data>
+  <data name="Confirm_CleanTitle" xml:space="preserve"><value>Clean up?</value></data>
+  <data name="Confirm_CleanRecycle" xml:space="preserve"><value>{0} item(s), {1}, will go to the Recycle Bin. Programs rebuild their caches when they need them.</value></data>
+  <data name="Confirm_CleanDelete" xml:space="preserve"><value>{0} item(s), {1}, will be deleted permanently. This can't be undone.</value></data>
+  <data name="Confirm_CleanLeftovers" xml:space="preserve"><value>You selected folders left behind. Make sure you don't need them: Files Save can't know for sure.</value></data>
+  <data name="CacheName_user_temp" xml:space="preserve"><value>Temporary files</value></data>
+  <data name="CacheName_crash_dumps" xml:space="preserve"><value>Crash dumps</value></data>
+  <data name="CacheName_error_reports" xml:space="preserve"><value>Windows error reports</value></data>
+  <data name="CacheName_shader_cache" xml:space="preserve"><value>DirectX shader cache</value></data>
+  <data name="CacheName_chrome_cache" xml:space="preserve"><value>Google Chrome cache</value></data>
+  <data name="CacheName_edge_cache" xml:space="preserve"><value>Microsoft Edge cache</value></data>
+  <data name="CacheName_discord_cache" xml:space="preserve"><value>Discord cache</value></data>
+  <data name="CacheName_vscode_cache" xml:space="preserve"><value>Visual Studio Code cache</value></data>
+  <data name="CacheName_spotify_cache" xml:space="preserve"><value>Spotify cache</value></data>
+  <data name="CacheName_teams_cache" xml:space="preserve"><value>Microsoft Teams cache</value></data>
+  <data name="CacheName_pip_cache" xml:space="preserve"><value>Python package cache (pip)</value></data>
+  <data name="CacheName_nuget_cache" xml:space="preserve"><value>.NET package download cache</value></data>
+  <data name="CacheName_npm_cache" xml:space="preserve"><value>Node.js package cache (npm)</value></data>
+  <data name="CacheName_gradle_cache" xml:space="preserve"><value>Gradle build cache</value></data>
+  <data name="Cache_user_temp" xml:space="preserve"><value>Files programs left in your Temp folder. Files from the last day are kept.</value></data>
+  <data name="Cache_crash_dumps" xml:space="preserve"><value>Memory dumps saved when programs crashed.</value></data>
+  <data name="Cache_error_reports" xml:space="preserve"><value>Reports Windows already collected about crashes.</value></data>
+  <data name="Cache_shader_cache" xml:space="preserve"><value>Games rebuild these the next time they start, which can take a moment.</value></data>
+  <data name="Cache_chrome_cache" xml:space="preserve"><value>Pages load a little slower the first time afterwards. Passwords, history and sign-ins are kept.</value></data>
+  <data name="Cache_edge_cache" xml:space="preserve"><value>Pages load a little slower the first time afterwards. Passwords, history and sign-ins are kept.</value></data>
+  <data name="Cache_discord_cache" xml:space="preserve"><value>Images and media Discord downloaded before.</value></data>
+  <data name="Cache_vscode_cache" xml:space="preserve"><value>Cached data and old extension downloads. Settings and extensions are kept.</value></data>
+  <data name="Cache_spotify_cache" xml:space="preserve"><value>Songs Spotify cached for faster playback. Downloaded playlists may need downloading again.</value></data>
+  <data name="Cache_teams_cache" xml:space="preserve"><value>Cached images and files. You stay signed in.</value></data>
+  <data name="Cache_pip_cache" xml:space="preserve"><value>Packages pip downloaded before. They download again when needed.</value></data>
+  <data name="Cache_nuget_cache" xml:space="preserve"><value>NuGet's download cache. Installed packages are not touched.</value></data>
+  <data name="Cache_npm_cache" xml:space="preserve"><value>Packages npm downloaded before. Builds without internet access need them again.</value></data>
+  <data name="Cache_gradle_cache" xml:space="preserve"><value>Android and Java build dependencies. The next build downloads them again and takes longer.</value></data>
+  <data name="History_FolderMoved" xml:space="preserve"><value>Moved {0}</value></data>
+  <data name="History_FolderBack" xml:space="preserve"><value>Moved {0} back</value></data>
+  <data name="History_Cleaned" xml:space="preserve"><value>Cleaned {0}</value></data>
+  <data name="Settings_Rules" xml:space="preserve"><value>App rules</value></data>
+  <data name="Settings_RulesNote" xml:space="preserve"><value>Rules tell Files Save where popular apps keep their data and how safe they are to move. New rules come from GitHub and are only used if they're signed by the project.</value></data>
+  <data name="Settings_RulesStatus" xml:space="preserve"><value>Version {0} · {1} apps · last checked {2}</value></data>
+  <data name="Settings_RulesNever" xml:space="preserve"><value>never</value></data>
+  <data name="Settings_CheckRules" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="Settings_AutoRules" xml:space="preserve"><value>Check for new rules once a day</value></data>
+  <data name="Settings_RulesUpdated" xml:space="preserve"><value>Updated to version {0}. The app list is being refreshed.</value></data>
+  <data name="Settings_RulesUpToDate" xml:space="preserve"><value>The rules are up to date.</value></data>
+  <data name="Settings_RulesFailed" xml:space="preserve"><value>Couldn't check right now. Try again later.</value></data>
+  <data name="Settings_Help" xml:space="preserve"><value>Help</value></data>
+  <data name="Settings_ReportNote" xml:space="preserve"><value>Opens a problem report on GitHub in your browser, filled in with the app and Windows versions and recent errors (your user name is removed). Nothing is sent until you submit it.</value></data>
+  <data name="Settings_Releases" xml:space="preserve"><value>Releases and notes</value></data>
+  <data name="App_Stage" xml:space="preserve"><value>Beta</value></data>
+  <data name="Cleanup_Measuring" xml:space="preserve"><value>Measuring caches…</value></data>
 </root>

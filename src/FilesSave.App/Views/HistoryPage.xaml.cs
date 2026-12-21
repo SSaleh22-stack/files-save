@@ -37,6 +37,11 @@ public sealed partial class HistoryPage : Page
         if (sender is not FrameworkElement { Tag: long id }) return;
         var item = ViewModel.Items.FirstOrDefault(i => i.Id == id);
         if (item is null) return;
+        if (item.CanMoveFolderBack)
+        {
+            AppServices.Window?.Navigate("folders");
+            return;
+        }
         if (!item.CanBringBack)
         {
             await ShowStepsAsync(item);

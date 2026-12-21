@@ -95,6 +95,7 @@ public sealed partial class MoveViewModel : ObservableObject
     [ObservableProperty] public partial string ResultTitle { get; set; } = string.Empty;
     [ObservableProperty] public partial string ResultMessage { get; set; } = string.Empty;
     [ObservableProperty] public partial bool ShowRestartAsAdmin { get; set; }
+    [ObservableProperty] public partial bool ShowReport { get; set; }
 
     public MoveRequest? Request { get; private set; }
     public bool IsBringBack => Request?.BringBackOperationId is not null;
@@ -281,6 +282,7 @@ public sealed partial class MoveViewModel : ObservableObject
 
             bool rolledBack = failed.State is OperationState.RolledBack or OperationState.Rejected;
             ResultSeverity = rolledBack ? InfoBarSeverity.Warning : InfoBarSeverity.Error;
+            ShowReport = failed.State != OperationState.Rejected;
             ResultTitle = failed.State switch
             {
                 OperationState.Rejected => L10n.T("Move_RejectedTitle"),

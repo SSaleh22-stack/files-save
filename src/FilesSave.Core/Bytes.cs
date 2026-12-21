@@ -10,7 +10,7 @@ public static class Bytes
         if (bytes < 1024) return $"{bytes} B";
         double value = bytes;
         int unit = 0;
-        while (value >= 1024 && unit < Units.Length - 1)
+        while (value >= 1000 && unit < Units.Length - 1)
         {
             value /= 1024;
             unit++;

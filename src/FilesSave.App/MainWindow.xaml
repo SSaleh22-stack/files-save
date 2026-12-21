@@ -22,7 +22,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                     <Image Source="ms-appx:///Assets/AppLogo.png" Width="18" Height="18" />
                     <TextBlock Text="Files Save" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" />
-                    <TextBlock x:Name="AlphaTag" Text="{l:Loc Key=App_Alpha}" Style="{StaticResource CaptionTextBlockStyle}"
+                    <TextBlock x:Name="StageTag" Text="{l:Loc Key=App_Stage}" Style="{StaticResource CaptionTextBlockStyle}"
                                Foreground="{ThemeResource TextFillColorTertiaryBrush}" VerticalAlignment="Center" />
                 </StackPanel>
             </Grid>

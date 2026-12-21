@@ -60,6 +60,40 @@
             </Border>
 
             <Border Style="{StaticResource CardStyle}" Padding="20">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="{l:Loc Key=Settings_Rules}" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <TextBlock Text="{l:Loc Key=Settings_RulesNote}" Style="{StaticResource CaptionSecondaryStyle}" TextWrapping="Wrap" />
+                    <TextBlock x:Name="RulesStatus" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button x:Name="CheckRulesButton" Content="{l:Loc Key=Settings_CheckRules}" Click="CheckRules_Click" />
+                        <ProgressRing x:Name="RulesProgress" Width="18" Height="18" IsActive="False" />
+                    </StackPanel>
+                    <ToggleSwitch x:Name="AutoRulesToggle" Header="{l:Loc Key=Settings_AutoRules}" Toggled="AutoRules_Toggled" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Padding="20">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="{l:Loc Key=Settings_Help}" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <TextBlock Text="{l:Loc Key=Settings_ReportNote}" Style="{StaticResource CaptionSecondaryStyle}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Click="Report_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xEBE8;" FontSize="14" />
+                                <TextBlock Text="{l:Loc Key=Common_ReportProblem}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Click="Releases_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE896;" FontSize="14" />
+                                <TextBlock Text="{l:Loc Key=Settings_Releases}" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Padding="20">
                 <StackPanel Spacing="4">
                     <TextBlock Text="{l:Loc Key=Settings_About}" Style="{StaticResource BodyStrongTextBlockStyle}" />
                     <TextBlock x:Name="VersionText" Style="{StaticResource SecondaryTextStyle}" />

@@ -1,9 +1,9 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>  <data name="App_Alpha" xml:space="preserve"><value>ألفا</value></data>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Lang_SwitchTo" xml:space="preserve"><value>English</value></data>
   <data name="Nav_Search" xml:space="preserve"><value>ابحث عن تطبيق</value></data>
   <data name="Nav_Home" xml:space="preserve"><value>الرئيسية</value></data>
@@ -126,7 +126,7 @@
   <data name="Details_TargetDriveTip" xml:space="preserve"><value>القرص المراد النقل إليه</value></data>
   <data name="Details_OpenInstallFolder" xml:space="preserve"><value>فتح مجلد التثبيت</value></data>
   <data name="Details_StoreTitle" xml:space="preserve"><value>تطبيق من Microsoft Store</value></data>
-  <data name="Details_StoreMessage" xml:space="preserve"><value>تُنقل تطبيقات المتجر بأداة Windows في الإعدادات &gt; التطبيقات &gt; التطبيقات المثبتة &gt; نقل. سيأتي دعمها داخل Files Save في الإصدار التجريبي.</value></data>
+  <data name="Details_StoreMessage" xml:space="preserve"><value>يدير Windows تطبيقات المتجر. يطلب Files Save من Windows نقل هذا التطبيق، فينسخه Windows ويحوّل إليه ويتراجع عن النقل بنفسه إذا فشل أي شيء.</value></data>
   <data name="Details_OpenInstalledApps" xml:space="preserve"><value>فتح التطبيقات المثبتة</value></data>
   <data name="Details_WhereStored" xml:space="preserve"><value>أين يُخزَّن</value></data>
   <data name="Details_OpenFolder" xml:space="preserve"><value>فتح المجلد</value></data>
@@ -271,11 +271,120 @@
   <data name="Settings_FolderName" xml:space="preserve"><value>المجلد الذي يُنشأ على قرص الوجهة</value></data>
   <data name="Settings_Data" xml:space="preserve"><value>البيانات والخصوصية</value></data>
   <data name="Settings_DataPath" xml:space="preserve"><value>السجل والإعدادات: {0}</value></data>
-  <data name="Settings_Privacy" xml:space="preserve"><value>لا يرسل Files Save أي شيء عبر الإنترنت. تبقى قائمة تطبيقاتك وسجلك على هذا الجهاز.</value></data>
+  <data name="Settings_Privacy" xml:space="preserve"><value>تبقى قائمة تطبيقاتك وسجلك على هذا الجهاز. الشيء الوحيد الذي ينزّله Files Save هو قواعد التطبيقات من GitHub مرة يومياً (يمكنك إيقاف ذلك أدناه).</value></data>
   <data name="Settings_About" xml:space="preserve"><value>حول</value></data>
-  <data name="Settings_Version" xml:space="preserve"><value>Files Save {0} (ألفا)</value></data>
-  <data name="Settings_AboutText" xml:space="preserve"><value>مجاني ومفتوح المصدر. ينقل التطبيقات وبياناتها بين الأقراص باستخدام الروابط، ويمكنه التراجع عن أي نقل.</value></data>
+  <data name="Settings_Version" xml:space="preserve"><value>Files Save {0}</value></data>
+  <data name="Settings_AboutText" xml:space="preserve"><value>مجاني. ينقل التطبيقات وبياناتها ومجلدات Windows بين الأقراص، ويمكنه التراجع عن أي نقل.</value></data>
   <data name="Soon_Title" xml:space="preserve"><value>قادم في الإصدار التجريبي العام</value></data>
   <data name="Soon_Folders" xml:space="preserve"><value>انقل التنزيلات والمستندات وسطح المكتب والصور والموسيقى ومقاطع الفيديو إلى قرص آخر بالطريقة التي يدعمها Windows، لتجدها كل التطبيقات هناك.</value></data>
   <data name="Soon_Cleanup" xml:space="preserve"><value>اعثر على ذاكرات التخزين المؤقت والمجلدات المتبقية من التطبيقات المُلغى تثبيتها، مع تقييم أمان لكل منها، وأرسلها إلى سلة المحذوفات.</value></data>
+  <data name="State_Redirected" xml:space="preserve"><value>حوّل Windows إلى المكان الجديد</value></data>
+  <data name="Check_PathsValid" xml:space="preserve"><value>المسارات صحيحة</value></data>
+  <data name="Check_OneDrive" xml:space="preserve"><value>غير محمي بنسخ OneDrive الاحتياطي</value></data>
+  <data name="Details_StoreMoveTo" xml:space="preserve"><value>النقل إلى {0} عبر Windows</value></data>
+  <data name="Details_StoreMoved" xml:space="preserve"><value>نقل Windows التطبيق إلى {0}.</value></data>
+  <data name="Confirm_StoreBody" xml:space="preserve"><value>سينقل Windows التطبيق إلى {0}. أغلق التطبيق أولاً. قد يستغرق ذلك بضع دقائق، ويتراجع Windows عن النقل بنفسه إذا فشل.</value></data>
+  <data name="Folder_Desktop" xml:space="preserve"><value>سطح المكتب</value></data>
+  <data name="Folder_Documents" xml:space="preserve"><value>المستندات</value></data>
+  <data name="Folder_Downloads" xml:space="preserve"><value>التنزيلات</value></data>
+  <data name="Folder_Pictures" xml:space="preserve"><value>الصور</value></data>
+  <data name="Folder_Music" xml:space="preserve"><value>الموسيقى</value></data>
+  <data name="Folder_Videos" xml:space="preserve"><value>مقاطع الفيديو</value></data>
+  <data name="Folders_Subtitle" xml:space="preserve"><value>انقل مجلدات Windows الخاصة بك إلى قرص آخر. يُبلَّغ Windows بمكانها الجديد، فتجدها كل التطبيقات هناك.</value></data>
+  <data name="Folders_WindowsFolders" xml:space="preserve"><value>مجلداتك</value></data>
+  <data name="Folders_HowItWorks" xml:space="preserve"><value>يُنسخ كل مجلد ويُتحقق منه ملفاً ملفاً، ثم يُوجَّه Windows إلى النسخة كما يفعل تبويب الموقع في خصائص المجلد. لا تُحذف النسخة القديمة إلا بعد ذلك.</value></data>
+  <data name="Folders_OneDrive" xml:space="preserve"><value>نسخ OneDrive الاحتياطي</value></data>
+  <data name="Folders_OneDriveNote" xml:space="preserve"><value>يحفظ OneDrive نسخة احتياطية من هذا المجلد. أوقف النسخ الاحتياطي للمجلد من إعدادات OneDrive أولاً إذا أردت نقله.</value></data>
+  <data name="Folders_Moved" xml:space="preserve"><value>منقول</value></data>
+  <data name="Folders_OnDrive" xml:space="preserve"><value>على {0}</value></data>
+  <data name="Folders_MoveBack" xml:space="preserve"><value>إعادة إلى مكانه</value></data>
+  <data name="Folders_StageCopying" xml:space="preserve"><value>جارٍ نسخ {0} من {1}</value></data>
+  <data name="Folders_StageSwitching" xml:space="preserve"><value>جارٍ إبلاغ Windows بالمكان الجديد</value></data>
+  <data name="Folders_MovedTitle" xml:space="preserve"><value>نُقل مجلد {0}</value></data>
+  <data name="Folders_MovedBackTitle" xml:space="preserve"><value>عاد مجلد {0} إلى مكانه الأصلي</value></data>
+  <data name="Folders_FailedTitle" xml:space="preserve"><value>لم يُنقل مجلد {0}</value></data>
+  <data name="Folders_MovedMessage" xml:space="preserve"><value>يستخدم Windows وتطبيقاتك المكان الجديد الآن. سجّل الخروج ثم الدخول إذا كان برنامج مفتوح ما زال يعرض المكان القديم.</value></data>
+  <data name="Confirm_FolderTitle" xml:space="preserve"><value>نقل مجلد {0}؟</value></data>
+  <data name="Confirm_FolderBody" xml:space="preserve"><value>سيُنسخ مجلد {0} ({1}) إلى {2} ويُتحقق منه، ثم يستخدمه Windows من هناك.</value></data>
+  <data name="Confirm_FolderSafety" xml:space="preserve"><value>أغلق البرامج التي تستخدم ملفات في هذا المجلد أولاً. إذا حدث أي خطأ فلن يتغير شيء.</value></data>
+  <data name="Confirm_FolderBackTitle" xml:space="preserve"><value>إعادة مجلد {0}؟</value></data>
+  <data name="Confirm_FolderBackBody" xml:space="preserve"><value>سيُنسخ مجلد {0} إلى مجلد المستخدم ويُتحقق منه، ثم يستخدمه Windows من هناك مجدداً.</value></data>
+  <data name="Games_Title" xml:space="preserve"><value>مكتبات الألعاب</value></data>
+  <data name="Games_Subtitle" xml:space="preserve"><value>الأفضل نقل الألعاب من مشغّلها حتى يستمر في تحديثها. يعرض Files Save مكانها وحجمها.</value></data>
+  <data name="Games_None" xml:space="preserve"><value>لم يُعثر على مكتبة Steam أو Epic Games على هذا الجهاز.</value></data>
+  <data name="Games_Library" xml:space="preserve"><value>{0}: {1} لعبة، {2}</value></data>
+  <data name="Games_SteamHint" xml:space="preserve"><value>لنقل لعبة: افتح Steam &gt; الإعدادات &gt; التخزين، واختر اللعبة ثم نقل. أضف مكتبة على قرص آخر من هناك أولاً إن لم تكن لديك واحدة.</value></data>
+  <data name="Games_EpicHint" xml:space="preserve"><value>لنقل لعبة: أزل تثبيتها من Epic Games، ثم ثبّتها على القرص الآخر بعد نسخ ملفاتها القديمة إليه أولاً، فيتحقق Epic منها بدلاً من تنزيل كل شيء.</value></data>
+  <data name="Common_ReportProblem" xml:space="preserve"><value>الإبلاغ عن مشكلة</value></data>
+  <data name="Cleanup_Subtitle" xml:space="preserve"><value>احذف ذاكرات التخزين المؤقت التي تعيد التطبيقات بناءها بنفسها، واعثر على المجلدات التي تركتها تطبيقات أزلتها.</value></data>
+  <data name="Cleanup_RecycleNote" xml:space="preserve"><value>يذهب كل شيء إلى سلة المحذوفات، لتتمكن من استعادته.</value></data>
+  <data name="Cleanup_ToRecycleBin" xml:space="preserve"><value>إلى سلة المحذوفات</value></data>
+  <data name="Cleanup_DeleteForever" xml:space="preserve"><value>حذف نهائي</value></data>
+  <data name="Cleanup_CleanSelected" xml:space="preserve"><value>تنظيف المحدد</value></data>
+  <data name="Cleanup_OpenRecycleBin" xml:space="preserve"><value>فتح سلة المحذوفات</value></data>
+  <data name="Cleanup_Caches" xml:space="preserve"><value>ذاكرات التخزين المؤقت</value></data>
+  <data name="Cleanup_Total" xml:space="preserve"><value>{0} في ذاكرات التخزين المؤقت</value></data>
+  <data name="Cleanup_Leftovers" xml:space="preserve"><value>مجلدات متروكة</value></data>
+  <data name="Cleanup_LeftoversNote" xml:space="preserve"><value>مجلدات في AppData وProgramData وProgram Files لا يبدو أن أي تطبيق مثبت يستخدمها ولم تتغير منذ 3 أشهر. تحقق من كل مجلد قبل حذفه.</value></data>
+  <data name="Cleanup_FindLeftovers" xml:space="preserve"><value>البحث عن المتروكات</value></data>
+  <data name="Cleanup_NoLeftovers" xml:space="preserve"><value>لم يُعثر على شيء متروك.</value></data>
+  <data name="Cleanup_LeftoverNote" xml:space="preserve"><value>لم يتغير منذ {0}. لا يبدو أن أي تطبيق مثبت يستخدمه.</value></data>
+  <data name="Cleanup_Paths" xml:space="preserve"><value>{0} و{1} غيره</value></data>
+  <data name="Cleanup_Safe" xml:space="preserve"><value>آمن</value></data>
+  <data name="Cleanup_CloseFirst" xml:space="preserve"><value>أغلق {0} أولاً</value></data>
+  <data name="Cleanup_NothingSelected" xml:space="preserve"><value>لم يُحدَّد شيء</value></data>
+  <data name="Cleanup_Selected" xml:space="preserve"><value>المحدد {0} · {1}</value></data>
+  <data name="Cleanup_DoneRecycled" xml:space="preserve"><value>نُقل {0} إلى سلة المحذوفات</value></data>
+  <data name="Cleanup_DoneDeleted" xml:space="preserve"><value>تحرّر {0}</value></data>
+  <data name="Cleanup_EmptyBinNote" xml:space="preserve"><value>أفرغ سلة المحذوفات لتحرير المساحة.</value></data>
+  <data name="Cleanup_Skipped" xml:space="preserve"><value>تُخطّي {0} عنصر قيد الاستخدام.</value></data>
+  <data name="Confirm_CleanTitle" xml:space="preserve"><value>تنظيف؟</value></data>
+  <data name="Confirm_CleanRecycle" xml:space="preserve"><value>سيذهب {0} عنصر ({1}) إلى سلة المحذوفات. تعيد البرامج بناء ذاكراتها المؤقتة عند الحاجة.</value></data>
+  <data name="Confirm_CleanDelete" xml:space="preserve"><value>سيُحذف {0} عنصر ({1}) نهائياً. لا يمكن التراجع عن ذلك.</value></data>
+  <data name="Confirm_CleanLeftovers" xml:space="preserve"><value>حددت مجلدات متروكة. تأكد من أنك لا تحتاجها، فلا يمكن لـ Files Save التأكد من ذلك.</value></data>
+  <data name="CacheName_user_temp" xml:space="preserve"><value>الملفات المؤقتة</value></data>
+  <data name="CacheName_crash_dumps" xml:space="preserve"><value>ملفات تفريغ الأعطال</value></data>
+  <data name="CacheName_error_reports" xml:space="preserve"><value>تقارير أخطاء Windows</value></data>
+  <data name="CacheName_shader_cache" xml:space="preserve"><value>ذاكرة التظليل المؤقتة لـ DirectX</value></data>
+  <data name="CacheName_chrome_cache" xml:space="preserve"><value>ذاكرة Google Chrome المؤقتة</value></data>
+  <data name="CacheName_edge_cache" xml:space="preserve"><value>ذاكرة Microsoft Edge المؤقتة</value></data>
+  <data name="CacheName_discord_cache" xml:space="preserve"><value>ذاكرة Discord المؤقتة</value></data>
+  <data name="CacheName_vscode_cache" xml:space="preserve"><value>ذاكرة Visual Studio Code المؤقتة</value></data>
+  <data name="CacheName_spotify_cache" xml:space="preserve"><value>ذاكرة Spotify المؤقتة</value></data>
+  <data name="CacheName_teams_cache" xml:space="preserve"><value>ذاكرة Microsoft Teams المؤقتة</value></data>
+  <data name="CacheName_pip_cache" xml:space="preserve"><value>ذاكرة حزم Python المؤقتة (pip)</value></data>
+  <data name="CacheName_nuget_cache" xml:space="preserve"><value>ذاكرة تنزيل حزم ‎.NET المؤقتة</value></data>
+  <data name="CacheName_npm_cache" xml:space="preserve"><value>ذاكرة حزم Node.js المؤقتة (npm)</value></data>
+  <data name="CacheName_gradle_cache" xml:space="preserve"><value>ذاكرة بناء Gradle المؤقتة</value></data>
+  <data name="Cache_user_temp" xml:space="preserve"><value>ملفات تركتها البرامج في مجلد Temp. تُحفظ ملفات اليوم الأخير.</value></data>
+  <data name="Cache_crash_dumps" xml:space="preserve"><value>نسخ من الذاكرة حُفظت عند تعطل البرامج.</value></data>
+  <data name="Cache_error_reports" xml:space="preserve"><value>تقارير جمعها Windows عن الأعطال.</value></data>
+  <data name="Cache_shader_cache" xml:space="preserve"><value>تعيد الألعاب بناءها عند تشغيلها التالي، وقد يستغرق ذلك لحظات.</value></data>
+  <data name="Cache_chrome_cache" xml:space="preserve"><value>تُحمَّل الصفحات أبطأ قليلاً في المرة الأولى بعدها. تبقى كلمات المرور والسجل وتسجيلات الدخول.</value></data>
+  <data name="Cache_edge_cache" xml:space="preserve"><value>تُحمَّل الصفحات أبطأ قليلاً في المرة الأولى بعدها. تبقى كلمات المرور والسجل وتسجيلات الدخول.</value></data>
+  <data name="Cache_discord_cache" xml:space="preserve"><value>صور ووسائط نزّلها Discord من قبل.</value></data>
+  <data name="Cache_vscode_cache" xml:space="preserve"><value>بيانات مؤقتة وتنزيلات إضافات قديمة. تبقى الإعدادات والإضافات.</value></data>
+  <data name="Cache_spotify_cache" xml:space="preserve"><value>أغانٍ خزّنها Spotify لتشغيل أسرع. قد تحتاج قوائم التشغيل المنزّلة إلى تنزيلها مجدداً.</value></data>
+  <data name="Cache_teams_cache" xml:space="preserve"><value>صور وملفات مخزنة مؤقتاً. يبقى تسجيل دخولك.</value></data>
+  <data name="Cache_pip_cache" xml:space="preserve"><value>حزم نزّلها pip من قبل. تُنزَّل مجدداً عند الحاجة.</value></data>
+  <data name="Cache_nuget_cache" xml:space="preserve"><value>ذاكرة تنزيل NuGet المؤقتة. لا تُمس الحزم المثبتة.</value></data>
+  <data name="Cache_npm_cache" xml:space="preserve"><value>حزم نزّلها npm من قبل. تحتاجها عمليات البناء دون إنترنت مجدداً.</value></data>
+  <data name="Cache_gradle_cache" xml:space="preserve"><value>تبعيات بناء Android وJava. يُنزّلها البناء التالي مجدداً ويستغرق وقتاً أطول.</value></data>
+  <data name="History_FolderMoved" xml:space="preserve"><value>نُقل مجلد {0}</value></data>
+  <data name="History_FolderBack" xml:space="preserve"><value>أُعيد مجلد {0}</value></data>
+  <data name="History_Cleaned" xml:space="preserve"><value>نُظّف {0}</value></data>
+  <data name="Settings_Rules" xml:space="preserve"><value>قواعد التطبيقات</value></data>
+  <data name="Settings_RulesNote" xml:space="preserve"><value>تخبر القواعد Files Save أين تحفظ التطبيقات الشائعة بياناتها ومدى أمان نقلها. تأتي القواعد الجديدة من GitHub ولا تُستخدم إلا إذا كانت موقّعة من المشروع.</value></data>
+  <data name="Settings_RulesStatus" xml:space="preserve"><value>الإصدار {0} · {1} تطبيقاً · آخر فحص {2}</value></data>
+  <data name="Settings_RulesNever" xml:space="preserve"><value>أبداً</value></data>
+  <data name="Settings_CheckRules" xml:space="preserve"><value>البحث عن تحديثات</value></data>
+  <data name="Settings_AutoRules" xml:space="preserve"><value>البحث عن قواعد جديدة مرة يومياً</value></data>
+  <data name="Settings_RulesUpdated" xml:space="preserve"><value>حُدّثت إلى الإصدار {0}. يجري تحديث قائمة التطبيقات.</value></data>
+  <data name="Settings_RulesUpToDate" xml:space="preserve"><value>القواعد محدّثة.</value></data>
+  <data name="Settings_RulesFailed" xml:space="preserve"><value>تعذّر البحث الآن. حاول لاحقاً.</value></data>
+  <data name="Settings_Help" xml:space="preserve"><value>المساعدة</value></data>
+  <data name="Settings_ReportNote" xml:space="preserve"><value>يفتح تقرير مشكلة على GitHub في متصفحك، مملوءاً بإصدار التطبيق وWindows والأخطاء الأخيرة (مع حذف اسم المستخدم). لا يُرسل شيء حتى ترسله أنت.</value></data>
+  <data name="Settings_Releases" xml:space="preserve"><value>الإصدارات والملاحظات</value></data>
+  <data name="App_Stage" xml:space="preserve"><value>تجريبي</value></data>
+  <data name="Cleanup_Measuring" xml:space="preserve"><value>جارٍ قياس ذاكرات التخزين المؤقت…</value></data>
 </root>

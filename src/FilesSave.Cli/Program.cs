@@ -9,6 +9,11 @@ using FilesSave.Core.Models;
 using FilesSave.Core.Moving;
 using FilesSave.Core.Scanning;
 using FilesSave.Core.Sizing;
+using FilesSave.Core.Cleanup;
+using FilesSave.Core.Games;
+using FilesSave.Core.Rules;
+using FilesSave.Core.StoreApps;
+using FilesSave.Core.UserFolders;
 
 namespace FilesSave.Cli;
 
@@ -34,7 +39,24 @@ public static class Program
           recover                         Finish or roll back operations that were interrupted
           health                          Check that every moved folder still works
 
-        <target> can be a full folder path, or just a drive such as D: (then D:\Apps\<folder name> is used).
+          folders [--sizes]               Your Windows folders (Documents, Downloads...) and where they are
+          move-folder <name> <target> [--yes]
+                                          Move a Windows folder the way Windows does it (no link left behind)
+          cleanup [--leftovers]           Caches that are safe to remove, and folders no app seems to use
+          clean <item id>... [--delete] [--yes]
+                                          Remove caches by id (to the Recycle Bin unless --delete)
+          games                           Steam and Epic Games libraries and their games
+          store-move <package family> <drive> [--yes]
+                                          Move a Microsoft Store app with Windows' own mover
+          update-rules                    Download newer, signed app rules
+          report                          Open a pre-filled problem report on GitHub (nothing is sent until you submit it)
+
+          new-rules-key <folder>          (maintainers) Create a rules signing key pair
+          sign-rules <apps.json> --key <private.pem>
+                                          (maintainers) Write apps.json.sig next to the rules file
+
+        <target> can be a full folder path, or just a drive such as D: (then D:\Apps\<folder name> is used;
+        for move-folder D:\<user name>\<folder> is used).
 
         Options
           --data <folder>                 Where the journal is kept (default %LOCALAPPDATA%\FilesSave)
@@ -76,6 +98,16 @@ public static class Program
                 "undo" => await UndoAsync(a, cts.Token),
                 "recover" => Recover(a, quietWhenNothing: false),
                 "health" => Health(a),
+                "folders" => Folders(a),
+                "move-folder" => await MoveFolderAsync(a, cts.Token),
+                "cleanup" => await CleanupAsync(a, cts.Token),
+                "clean" => Clean(a, cts.Token),
+                "games" => Games(),
+                "store-move" => await StoreMoveAsync(a, cts.Token),
+                "update-rules" => await UpdateRulesAsync(cts.Token),
+                "report" => ReportProblem(),
+                "new-rules-key" => NewRulesKey(a),
+                "sign-rules" => SignRules(a),
                 _ => Unknown(a.Command),
             };
         }
@@ -119,7 +151,7 @@ public static class Program
     private static async Task<int> ScanAsync(Args a, CancellationToken ct)
     {
         var watch = Stopwatch.StartNew();
-        var apps = new AppInventory().Scan(includeStoreApps: !a.Flag("no-store"));
+        var apps = new AppInventory(RulesUpdater.LoadBest()).Scan(includeStoreApps: !a.Flag("no-store"));
         if (a.Option("find") is { } find)
             apps = apps.Where(x => x.Name.Contains(find, StringComparison.OrdinalIgnoreCase)
                                    || (x.Publisher?.Contains(find, StringComparison.OrdinalIgnoreCase) ?? false)).ToList();
@@ -162,7 +194,7 @@ public static class Program
     private static async Task<int> ShowAsync(Args a, CancellationToken ct)
     {
         var query = a.Positional(0, "app name or id");
-        var apps = new AppInventory().Scan();
+        var apps = new AppInventory(RulesUpdater.LoadBest()).Scan();
         var matches = apps.Where(x => x.Id.Equals(query, StringComparison.OrdinalIgnoreCase)).ToList();
         if (matches.Count == 0)
             matches = apps.Where(x => x.Name.Equals(query, StringComparison.OrdinalIgnoreCase)).ToList();
@@ -241,7 +273,7 @@ public static class Program
 
         using var journal = OpenJournal(a);
         var engine = new MoveEngine(journal);
-        Recover(engine, quietWhenNothing: true);
+        Recover(engine, quietWhenNothing: true, journal);
 
         Console.WriteLine($"Move {source}");
         Console.WriteLine($"  to {target}");
@@ -274,7 +306,7 @@ public static class Program
 
         using var journal = OpenJournal(a);
         var engine = new MoveEngine(journal);
-        Recover(engine, quietWhenNothing: true);
+        Recover(engine, quietWhenNothing: true, journal);
 
         var move = journal.Get(id);
         if (move is null)
@@ -282,12 +314,19 @@ public static class Program
             Ui.Error($"Operation {id} not found.");
             return 1;
         }
+        if (move.Kind == OperationKind.MoveStoreApp)
+        {
+            Ui.Error("Windows moved this Store app. To move it back, use Settings > Apps > Installed apps > the app > Move.");
+            return 1;
+        }
         Console.WriteLine($"Bring back {move.Source}");
         Console.WriteLine($"     from {move.Target}");
         if (!Confirm(a, "Bring it back?")) return 1;
 
         var watch = Stopwatch.StartNew();
-        var result = await engine.BringBackAsync(id, ProgressPrinter(watch), ct);
+        var result = move.Kind == OperationKind.MoveUserFolder
+            ? await new UserFolderMover(journal).BringBackAsync(id, ProgressPrinter(watch), ct)
+            : await engine.BringBackAsync(id, ProgressPrinter(watch), ct);
         Ui.ClearProgress();
         return Report(result, null);
     }
@@ -295,12 +334,17 @@ public static class Program
     private static int Recover(Args a, bool quietWhenNothing)
     {
         using var journal = OpenJournal(a);
-        return Recover(new MoveEngine(journal), quietWhenNothing);
+        return Recover(new MoveEngine(journal), quietWhenNothing, journal);
     }
 
-    private static int Recover(MoveEngine engine, bool quietWhenNothing)
+    private static int Recover(MoveEngine engine, bool quietWhenNothing, OperationJournal? journal = null)
     {
-        var items = engine.Recover();
+        var items = engine.Recover().ToList();
+        if (journal is not null)
+        {
+            items.AddRange(new UserFolderMover(journal).Recover());
+            items.AddRange(StoreAppMover.Recover(journal));
+        }
         if (items.Count == 0)
         {
             if (!quietWhenNothing) Ui.Ok("Nothing to recover: no operation was interrupted.");
@@ -329,7 +373,15 @@ public static class Program
             {
                 o.Id.ToString(),
                 o.CreatedUtc.ToLocalTime().ToString("d MMM HH:mm"),
-                o.Kind == OperationKind.Move ? "Move" : "Bring back",
+                o.Kind switch
+                {
+                    OperationKind.Move => "Move",
+                    OperationKind.BringBack => "Bring back",
+                    OperationKind.MoveUserFolder => "Move " + o.Tag,
+                    OperationKind.MoveStoreApp => "Move Store app",
+                    OperationKind.Cleanup => "Clean up",
+                    _ => o.Kind.ToString(),
+                },
                 Bytes.Format(o.Bytes),
                 o.State.ToString(),
                 Ui.Trim($"{o.Source} → {o.Target}", 90),
@@ -374,6 +426,218 @@ public static class Program
         Console.WriteLine();
         Console.WriteLine(broken == 0 ? $"All {items.Count} moved folders work." : $"{broken} of {items.Count} need attention.");
         return broken == 0 ? 0 : 1;
+    }
+
+    // ---------------------------------------------------------------- Windows folders
+
+    private static int Folders(Args a)
+    {
+        using var journal = OpenJournal(a);
+        var list = new UserFolderMover(journal).List(a.Flag("sizes"));
+        Ui.Table(
+            ["Folder", "Where", "Size", "Note"],
+            list.Select(f => new[]
+            {
+                f.Folder.ToString(), f.Path, f.SizeBytes is { } s ? Bytes.Format(s) : "",
+                f.BackedUpByOneDrive ? "Backed up by OneDrive" : f.IsDefault ? "" : "Already moved",
+            }));
+        return 0;
+    }
+
+    private static async Task<int> MoveFolderAsync(Args a, CancellationToken ct)
+    {
+        var name = a.Positional(0, "folder name (Desktop, Documents, Downloads, Pictures, Music or Videos)");
+        if (!Enum.TryParse<UserFolder>(name, ignoreCase: true, out var folder))
+            throw new UsageException($"'{name}' isn't one of Desktop, Documents, Downloads, Pictures, Music, Videos.");
+        var targetArg = a.Positional(1, "target").Trim().Trim('"');
+        var target = targetArg.Length is 2 or 3 && targetArg[1] == ':'
+            ? UserFolderMover.SuggestTarget(folder, targetArg[..2].ToUpperInvariant())
+            : PathSafety.Normalize(targetArg);
+        var options = OptionsFrom(a);
+
+        using var journal = OpenJournal(a);
+        var mover = new UserFolderMover(journal);
+        Recover(new MoveEngine(journal), quietWhenNothing: true, journal);
+
+        Console.WriteLine($"Move your {folder} folder to {target}");
+        Console.WriteLine();
+        var preflight = mover.Check(folder, target, options);
+        PrintChecks(preflight);
+        Console.WriteLine();
+        if (!preflight.Passed)
+        {
+            Ui.Error("Not moved: fix the failed checks first. Nothing was changed.");
+            return 1;
+        }
+        Console.WriteLine($"This copies {Bytes.Format(preflight.SourceBytes)}, verifies it, then tells Windows the folder's new place.");
+        if (!Confirm(a, "Move it?")) return 1;
+
+        var watch = Stopwatch.StartNew();
+        var result = await mover.MoveAsync(folder, target, options, ProgressPrinter(watch), ct);
+        Ui.ClearProgress();
+        return Report(result, "fsave undo " + result.OperationId);
+    }
+
+    // ---------------------------------------------------------------- cleanup
+
+    private static async Task<int> CleanupAsync(Args a, CancellationToken ct)
+    {
+        Ui.Progress("Measuring caches…");
+        var caches = Cleaner.FindCaches(ct: ct);
+        Ui.ClearProgress();
+        Ui.Heading("Caches");
+        Ui.Table(
+            ["Id", "Cache", "Size", "Rating", "Note"],
+            caches.Select(c => new[]
+            {
+                c.Id, c.Name, Bytes.Format(c.Bytes), RatingText(c.Rating),
+                c.RunningProcesses.Count > 0 ? "Close " + string.Join(", ", c.RunningProcesses) + " first" : Ui.Trim(c.Note, 60),
+            }));
+        Console.WriteLine($"Total {Bytes.Format(caches.Sum(c => c.Bytes))}. Remove with: fsave clean <id> [<id>...]");
+
+        if (a.Flag("leftovers"))
+        {
+            Ui.Progress("Looking for leftovers…");
+            var apps = await Task.Run(() => new AppInventory(RulesUpdater.LoadBest()).Scan(), ct);
+            var leftovers = new LeftoverFinder(apps).Find(ct);
+            Ui.ClearProgress();
+            Console.WriteLine();
+            Ui.Heading("Folders no installed app seems to use (check each one before removing it)");
+            Ui.Table(
+                ["Folder", "Size", "Last changed"],
+                leftovers.Select(l => new[] { l.Paths[0], Bytes.Format(l.Bytes), l.LastModifiedUtc?.ToLocalTime().ToString("d MMM yyyy") ?? "" }));
+        }
+        return 0;
+    }
+
+    private static int Clean(Args a, CancellationToken ct)
+    {
+        var ids = a.AllPositional().ToList();
+        if (ids.Count == 0) throw new UsageException("Name at least one cache id (see 'fsave cleanup').");
+        var caches = Cleaner.FindCaches(ct: ct).ToDictionary(c => c.Id, StringComparer.OrdinalIgnoreCase);
+        var unknown = ids.Where(i => !caches.ContainsKey(i)).ToList();
+        if (unknown.Count > 0) throw new UsageException("Unknown or empty cache id: " + string.Join(", ", unknown));
+        bool recycle = !a.Flag("delete");
+        var chosen = ids.Select(i => caches[i]).ToList();
+        Console.WriteLine($"Remove {string.Join(", ", chosen.Select(c => c.Name))} ({Bytes.Format(chosen.Sum(c => c.Bytes))})" +
+                          (recycle ? " to the Recycle Bin?" : " permanently?"));
+        if (!Confirm(a, "Continue?")) return 1;
+
+        using var journal = OpenJournal(a);
+        int failures = 0;
+        foreach (var item in chosen)
+        {
+            var op = journal.Create(OperationKind.Cleanup, string.Join("; ", item.Paths), recycle ? "Recycle Bin" : "Deleted",
+                new MoveOptions(), tag: item.Id);
+            journal.SetDetails(op.Id, bytes: item.Bytes, files: item.Files);
+            var result = Cleaner.Clean(item, recycle, ct);
+            if (result.Error is not null)
+            {
+                journal.Advance(op.Id, OperationState.Rejected, result.Error);
+                Ui.Error($"{item.Name}: {result.Error}");
+                failures++;
+                continue;
+            }
+            var message = $"Removed {Bytes.Format(result.BytesRemoved)}" + (result.ItemsSkipped > 0 ? $"; {result.ItemsSkipped} item(s) in use were skipped" : "");
+            journal.Advance(op.Id, OperationState.Completed, message);
+            Ui.Ok($"{item.Name}: {message}");
+        }
+        if (recycle) Console.WriteLine("The space is freed when the Recycle Bin is emptied.");
+        return failures == 0 ? 0 : 1;
+    }
+
+    // ---------------------------------------------------------------- games and Store apps
+
+    private static int Games()
+    {
+        var libraries = GameLibraryScanner.Scan();
+        if (libraries.Count == 0)
+        {
+            Console.WriteLine("No Steam or Epic Games library found.");
+            return 0;
+        }
+        foreach (var lib in libraries)
+        {
+            Ui.Heading($"{lib.Launcher}: {lib.Path}");
+            Ui.Table(["Game", "Size", "Folder"],
+                lib.Games.Select(g => new[] { g.Name, g.SizeBytes is { } s ? Bytes.Format(s) : "", g.InstallPath }));
+            Console.WriteLine();
+        }
+        Console.WriteLine("Move games with the launcher itself so it keeps updating them:");
+        Console.WriteLine("  Steam: Settings > Storage > pick the game > Move.  Epic Games: uninstall, then install to the new drive and choose the existing files to verify.");
+        return 0;
+    }
+
+    private static async Task<int> StoreMoveAsync(Args a, CancellationToken ct)
+    {
+        var family = a.Positional(0, "package family name (see 'fsave show <app>')");
+        var drive = a.Positional(1, "drive, e.g. D:");
+        if (!Confirm(a, $"Ask Windows to move {family} to {drive}?")) return 1;
+        using var journal = OpenJournal(a);
+        var watch = Stopwatch.StartNew();
+        var result = await StoreAppMover.MoveAsync(journal, family, drive, ProgressPrinter(watch), ct);
+        Ui.ClearProgress();
+        return Report(result, null);
+    }
+
+    // ---------------------------------------------------------------- rules and reports
+
+    private static async Task<int> UpdateRulesAsync(CancellationToken ct)
+    {
+        var current = RulesUpdater.LoadBest();
+        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("FilesSave/" + AppInfo.Version);
+        var result = await RulesUpdater.CheckAsync(http, current.Version, ct: ct);
+        if (result.Error is not null)
+        {
+            Ui.Warn("Couldn't update the rules: " + result.Error);
+            return 1;
+        }
+        if (result.Updated) Ui.Ok($"App rules updated to version {result.Version}.");
+        else Ui.Ok($"App rules are up to date (version {current.Version}).");
+        return 0;
+    }
+
+    private static int ReportProblem()
+    {
+        var url = ProblemReport.BuildIssueUrl("Problem: ", "(Describe what you were doing and what went wrong)", LastErrors());
+        Console.WriteLine("Opening a pre-filled report in your browser. Nothing is sent until you press Submit there.");
+        Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        return 0;
+    }
+
+    private static string? LastErrors()
+    {
+        var log = Path.Combine(Path.GetDirectoryName(OperationJournal.DefaultPath)!, "errors.log");
+        if (!File.Exists(log)) return null;
+        var lines = File.ReadAllLines(log);
+        return string.Join(Environment.NewLine, lines.Skip(Math.Max(0, lines.Length - 40)));
+    }
+
+    private static int NewRulesKey(Args a)
+    {
+        var folder = PathSafety.Normalize(a.Positional(0, "folder for the key files"));
+        Directory.CreateDirectory(folder);
+        var privatePath = Path.Combine(folder, "rules-signing-private.pem");
+        if (File.Exists(privatePath)) throw new UsageException($"{privatePath} already exists; not overwriting it.");
+        var (privatePem, publicBase64) = RulesUpdater.CreateKey();
+        File.WriteAllText(privatePath, privatePem);
+        File.WriteAllText(Path.Combine(folder, "rules-signing-public.txt"), publicBase64);
+        Ui.Ok($"Private key: {privatePath} (keep it secret; never commit it)");
+        Ui.Ok($"Public key:  {publicBase64}");
+        return 0;
+    }
+
+    private static int SignRules(Args a)
+    {
+        var rules = PathSafety.Normalize(a.Positional(0, "rules file"));
+        var key = a.Option("key") ?? throw new UsageException("--key <private.pem> is required.");
+        var data = File.ReadAllBytes(rules);
+        RulesDatabase.FromJson(Encoding.UTF8.GetString(data)); // must parse
+        var signature = RulesUpdater.Sign(data, File.ReadAllText(key));
+        File.WriteAllText(rules + ".sig", signature);
+        Ui.Ok($"Signed: {rules}.sig");
+        return 0;
     }
 
     // ---------------------------------------------------------------- helpers
@@ -486,7 +750,7 @@ internal sealed class UsageException(string message) : Exception(message);
 /// <summary>Minimal argument parser: a command, positional arguments, --flags and --name value options.</summary>
 internal sealed class Args
 {
-    private static readonly HashSet<string> ValueOptions = ["data", "find"];
+    private static readonly HashSet<string> ValueOptions = ["data", "find", "key"];
     private readonly List<string> _positional = new();
     private readonly HashSet<string> _flags = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, string> _options = new(StringComparer.OrdinalIgnoreCase);
@@ -525,6 +789,8 @@ internal sealed class Args
     public bool Flag(string name) => _flags.Contains(name);
 
     public string? Option(string name) => _options.TryGetValue(name, out var v) ? v : null;
+
+    public IReadOnlyList<string> AllPositional() => _positional;
 
     public string Positional(int index, string what) =>
         index < _positional.Count ? _positional[index] : throw new UsageException($"Missing {what}.");

@@ -22,6 +22,11 @@ public sealed class AppSettings
     public bool VerifyByHash { get; set; }
 
     public bool KeepBackup { get; set; }
+
+    /// <summary>Download newer signed app rules from GitHub, at most once a day.</summary>
+    public bool AutoUpdateRules { get; set; } = true;
+
+    public DateTime? RulesCheckedUtc { get; set; }
 }
 
 public static class SettingsStore

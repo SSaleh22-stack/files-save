@@ -28,7 +28,7 @@ public partial class App : Application
         // Finish or roll back anything a crash or power cut interrupted, before showing anything.
         try
         {
-            AppServices.RecoveredAtStartup = AppServices.CreateEngine().Recover();
+            AppServices.RecoveredAtStartup = AppServices.RecoverAll();
         }
         catch (Exception ex)
         {
@@ -38,6 +38,20 @@ public partial class App : Application
         _window = new MainWindow();
         _window.Activate();
         _ = AppServices.Inventory.RefreshAsync();
+        _ = UpdateRulesQuietlyAsync();
+    }
+
+    private static async Task UpdateRulesQuietlyAsync()
+    {
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(10));
+            await AppServices.CheckRulesAsync(force: false);
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Write("Rule update check failed", ex);
+        }
     }
 
     /// <summary>Recreates the window so a new language (and its layout direction) applies everywhere.</summary>

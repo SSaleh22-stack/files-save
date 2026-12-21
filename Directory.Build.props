@@ -7,7 +7,9 @@
     <LangVersion>latest</LangVersion>
     <Company>Files Save contributors</Company>
     <Product>Files Save</Product>
-    <Version>0.2.0</Version>
+    <Copyright>Copyright (c) 2026 SSaleh22-stack. All rights reserved.</Copyright>
+    <VersionPrefix>0.3.0</VersionPrefix>
+    <VersionSuffix>beta</VersionSuffix>
     <!-- P/Invoke via DllImport is deliberate in this prototype. -->
     <NoWarn>$(NoWarn);SYSLIB1054;CA1416</NoWarn>
   </PropertyGroup>

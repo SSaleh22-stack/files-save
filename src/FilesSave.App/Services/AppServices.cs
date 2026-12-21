@@ -1,6 +1,9 @@
+using FilesSave.Core;
 using FilesSave.Core.Journal;
 using FilesSave.Core.Moving;
 using FilesSave.Core.Rules;
+using FilesSave.Core.StoreApps;
+using FilesSave.Core.UserFolders;
 
 namespace FilesSave.App.Services;
 
@@ -11,7 +14,8 @@ public static class AppServices
 
     public static AppSettings Settings { get; } = SettingsStore.Load();
 
-    public static RulesDatabase Rules { get; } = RulesDatabase.LoadBuiltIn();
+    /// <summary>The built-in rules, or newer signed rules downloaded from GitHub.</summary>
+    public static RulesDatabase Rules { get; private set; } = RulesUpdater.LoadBest();
 
     public static InventoryService Inventory { get; } = new();
 
@@ -35,11 +39,46 @@ public static class AppServices
 
     public static MoveEngine CreateEngine() => new(Journal);
 
+    public static UserFolderMover CreateUserFolderMover() => new(Journal);
+
     public static MoveOptions MoveOptions => new()
     {
         Verify = IsAdvanced && Settings.VerifyByHash ? VerifyMode.Hashes : VerifyMode.Sizes,
         KeepBackup = IsAdvanced && Settings.KeepBackup,
     };
+
+    /// <summary>Finishes or rolls back every kind of operation a crash or power cut interrupted.</summary>
+    public static IReadOnlyList<RecoveryItem> RecoverAll()
+    {
+        var items = CreateEngine().Recover().ToList();
+        items.AddRange(CreateUserFolderMover().Recover());
+        items.AddRange(StoreAppMover.Recover(Journal));
+        return items;
+    }
+
+    /// <summary>
+    /// Downloads newer signed rules. Without <paramref name="force"/> it runs at most once a day and only when
+    /// automatic updates are on. Returns null when it didn't check.
+    /// </summary>
+    public static async Task<RulesUpdateResult?> CheckRulesAsync(bool force)
+    {
+        if (!force)
+        {
+            if (!Settings.AutoUpdateRules) return null;
+            if (Settings.RulesCheckedUtc is { } last && DateTime.UtcNow - last < TimeSpan.FromDays(1)) return null;
+        }
+        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("FilesSave/" + AppInfo.Version);
+        var result = await RulesUpdater.CheckAsync(http, Rules.Version);
+        Settings.RulesCheckedUtc = DateTime.UtcNow;
+        SaveSettings();
+        if (result.Updated)
+        {
+            Rules = RulesUpdater.LoadBest();
+            _ = Inventory.RefreshAsync();
+        }
+        return result;
+    }
 
     public static void SaveSettings() => SettingsStore.Save(Settings);
 

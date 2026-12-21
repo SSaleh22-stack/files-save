@@ -1,0 +1,52 @@
+{
+  // Caches that are safe to remove: programs rebuild them when needed.
+  // "paths" may use environment variables and * in any folder name.
+  // "contentsOnly": empty the folder but keep it. "minAgeHours": skip files newer than this.
+  // "processes": programs that must be closed first (process names without .exe).
+  // "rating": "safe" or "caution".
+  "version": 1,
+  "items": [
+    { "id": "user-temp", "name": "Temporary files", "rating": "safe", "contentsOnly": true, "minAgeHours": 24,
+      "note": "Files programs left in your Temp folder. Files from the last day are kept.",
+      "paths": [ "%TEMP%" ] },
+    { "id": "crash-dumps", "name": "Crash dumps", "rating": "safe", "contentsOnly": true,
+      "note": "Memory dumps saved when programs crashed.",
+      "paths": [ "%LOCALAPPDATA%\\CrashDumps" ] },
+    { "id": "error-reports", "name": "Windows error reports", "rating": "safe", "contentsOnly": true,
+      "note": "Reports Windows already collected about crashes.",
+      "paths": [ "%LOCALAPPDATA%\\Microsoft\\Windows\\WER\\ReportArchive", "%LOCALAPPDATA%\\Microsoft\\Windows\\WER\\ReportQueue" ] },
+    { "id": "shader-cache", "name": "DirectX shader cache", "rating": "safe", "contentsOnly": true,
+      "note": "Games rebuild these the next time they start, which can take a moment.",
+      "paths": [ "%LOCALAPPDATA%\\D3DSCache", "%LOCALAPPDATA%\\NVIDIA\\DXCache", "%LOCALAPPDATA%\\NVIDIA\\GLCache", "%LOCALAPPDATA%\\AMD\\DxCache" ] },
+    { "id": "chrome-cache", "name": "Google Chrome cache", "rating": "safe", "contentsOnly": true, "processes": [ "chrome" ],
+      "note": "Web pages load a little slower the first time afterwards. Passwords, history and logins are kept.",
+      "paths": [ "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Cache", "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Code Cache", "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\GPUCache" ] },
+    { "id": "edge-cache", "name": "Microsoft Edge cache", "rating": "safe", "contentsOnly": true, "processes": [ "msedge" ],
+      "note": "Web pages load a little slower the first time afterwards. Passwords, history and logins are kept.",
+      "paths": [ "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Cache", "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Code Cache", "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\GPUCache" ] },
+    { "id": "discord-cache", "name": "Discord cache", "rating": "safe", "contentsOnly": true, "processes": [ "Discord" ],
+      "note": "Images and media Discord downloaded before.",
+      "paths": [ "%APPDATA%\\discord\\Cache", "%APPDATA%\\discord\\Code Cache", "%APPDATA%\\discord\\GPUCache" ] },
+    { "id": "vscode-cache", "name": "Visual Studio Code cache", "rating": "safe", "contentsOnly": true, "processes": [ "Code" ],
+      "note": "Cached data and old extension downloads. Settings and extensions are kept.",
+      "paths": [ "%APPDATA%\\Code\\Cache", "%APPDATA%\\Code\\CachedData", "%APPDATA%\\Code\\CachedExtensionVSIXs" ] },
+    { "id": "spotify-cache", "name": "Spotify cache", "rating": "safe", "contentsOnly": true, "processes": [ "Spotify" ],
+      "note": "Songs Spotify cached for faster playback. Downloaded playlists may need downloading again.",
+      "paths": [ "%LOCALAPPDATA%\\Spotify\\Storage", "%LOCALAPPDATA%\\Spotify\\Data" ] },
+    { "id": "teams-cache", "name": "Microsoft Teams cache", "rating": "safe", "contentsOnly": true, "processes": [ "ms-teams", "Teams" ],
+      "note": "Cached images and files. You stay signed in.",
+      "paths": [ "%APPDATA%\\Microsoft\\Teams\\Cache", "%APPDATA%\\Microsoft\\Teams\\Service Worker\\CacheStorage" ] },
+    { "id": "pip-cache", "name": "Python package cache (pip)", "rating": "safe", "contentsOnly": true,
+      "note": "Packages pip downloaded before. They download again when needed.",
+      "paths": [ "%LOCALAPPDATA%\\pip\\Cache" ] },
+    { "id": "nuget-cache", "name": ".NET package download cache", "rating": "safe", "contentsOnly": true,
+      "note": "NuGet's download cache. Installed packages are not touched.",
+      "paths": [ "%LOCALAPPDATA%\\NuGet\\v3-cache", "%LOCALAPPDATA%\\NuGet\\plugins-cache" ] },
+    { "id": "npm-cache", "name": "Node.js package cache (npm)", "rating": "caution", "contentsOnly": true, "processes": [ "node" ],
+      "note": "Packages npm downloaded before. Builds without internet access need them again.",
+      "paths": [ "%LOCALAPPDATA%\\npm-cache" ] },
+    { "id": "gradle-cache", "name": "Gradle build cache", "rating": "caution", "contentsOnly": true, "processes": [ "java", "studio64", "studio" ],
+      "note": "Android and Java build dependencies. The next build downloads them again and takes longer.",
+      "paths": [ "%USERPROFILE%\\.gradle\\caches" ] }
+  ]
+}

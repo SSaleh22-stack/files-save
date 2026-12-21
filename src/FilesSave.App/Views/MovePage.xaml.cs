@@ -38,4 +38,7 @@ public sealed partial class MovePage : Page
     }
 
     private void RestartAsAdmin_Click(object sender, RoutedEventArgs e) => ShellActions.RestartAsAdministrator();
+
+    private async void Report_Click(object sender, RoutedEventArgs e) =>
+        await ShellActions.ReportProblemAsync(ViewModel.ResultTitle, ViewModel.ResultMessage);
 }

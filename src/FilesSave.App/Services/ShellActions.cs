@@ -15,6 +15,30 @@ public static class ShellActions
     public static async Task OpenUriAsync(string uri) =>
         await Windows.System.Launcher.LaunchUriAsync(new Uri(uri));
 
+    /// <summary>
+    /// Opens a GitHub issue in the browser, filled in with the app version, Windows version, what happened
+    /// and the last errors (user name removed). Nothing is sent until the user submits it there.
+    /// </summary>
+    public static Task ReportProblemAsync(string title, string whatHappened, string? details = null)
+    {
+        details ??= RecentErrors();
+        return OpenUriAsync(FilesSave.Core.ProblemReport.BuildIssueUrl(title, whatHappened, details));
+    }
+
+    private static string? RecentErrors()
+    {
+        try
+        {
+            if (!File.Exists(CrashLog.FilePath)) return null;
+            var text = File.ReadAllText(CrashLog.FilePath);
+            return text.Length > 1500 ? text[^1500..] : text;
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+    }
+
     public static bool IsAdministrator()
     {
         using var identity = System.Security.Principal.WindowsIdentity.GetCurrent();

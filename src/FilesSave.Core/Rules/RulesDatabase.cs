@@ -44,20 +44,27 @@ public sealed class RulesDatabase
 
     public IReadOnlyList<AppRule> Rules { get; }
 
-    public RulesDatabase(IReadOnlyList<AppRule> rules) => Rules = rules;
+    /// <summary>Version of the rules file; downloaded rules replace the built-in ones only when newer.</summary>
+    public int Version { get; }
+
+    public RulesDatabase(IReadOnlyList<AppRule> rules, int version = 0)
+    {
+        Rules = rules;
+        Version = version;
+    }
 
     public static RulesDatabase LoadBuiltIn()
     {
         using var stream = typeof(RulesDatabase).Assembly.GetManifestResourceStream("FilesSave.Core.Rules.apps.json")
                            ?? throw new InvalidOperationException("The built-in rules file is missing.");
         var file = JsonSerializer.Deserialize<RulesFile>(stream, JsonOptions) ?? new RulesFile();
-        return new RulesDatabase(file.Apps);
+        return new RulesDatabase(file.Apps, file.Version);
     }
 
     public static RulesDatabase FromJson(string json)
     {
         var file = JsonSerializer.Deserialize<RulesFile>(json, JsonOptions) ?? new RulesFile();
-        return new RulesDatabase(file.Apps);
+        return new RulesDatabase(file.Apps, file.Version);
     }
 
     public static RulesDatabase Empty { get; } = new([]);
