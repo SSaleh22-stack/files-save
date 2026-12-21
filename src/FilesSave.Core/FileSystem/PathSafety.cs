@@ -141,6 +141,14 @@ public static class PathSafety
                 Tree(System.IO.Path.Combine(programFilesX86, name), "Part of Windows or shared by many apps");
         }
 
+        // Files Save itself: its folder holds the administrator helper and the helper's records.
+        Tree(System.IO.Path.Combine(programFiles, "Files Save"), "This is Files Save itself");
+        // ...and wherever it is actually installed under Program Files.
+        var appFolder = AppContext.BaseDirectory;
+        if ((!string.IsNullOrEmpty(programFiles) && IsSameOrUnder(appFolder, programFiles))
+            || (!string.IsNullOrEmpty(programFilesX86) && IsSameOrUnder(appFolder, programFilesX86)))
+            Tree(appFolder, "This is Files Save itself");
+
         Exact(programFiles, "This is the Program Files folder itself; move the app folders inside it instead");
         Exact(programFilesX86, "This is the Program Files folder itself; move the app folders inside it instead");
         Exact(programData, "This is the ProgramData folder itself");

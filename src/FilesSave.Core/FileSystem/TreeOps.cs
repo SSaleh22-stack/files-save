@@ -23,149 +23,176 @@ public static class TreeOps
 
     /// <summary>
     /// Copies <paramref name="source"/> into <paramref name="target"/> (created if needed), keeping attributes,
-    /// timestamps and, when asked, explicit permissions. Reports bytes copied so far.
+    /// timestamps and, when asked, permissions: the target folder gets the source folder's effective permissions
+    /// (inherited ones included, made its own), so the copy is no more open than the original was, whatever the
+    /// target drive allows. Every folder is held open while it is copied, so nothing can be swapped for a link.
     /// </summary>
     public static CopyStats Copy(string source, string target, bool preservePermissions, IProgress<long>? progress, CancellationToken ct)
     {
-        long files = 0, dirs = 0, bytes = 0;
-        int links = 0, permissionWarnings = 0;
-        var directoryPairs = new List<(DirectoryInfo Src, string Dst)>();
+        var stats = new CopyCounter();
+        CreateTargetRoot(source, target, preservePermissions);
+        CopyDirectory(PathSafety.Normalize(source), PathSafety.Normalize(target), isRoot: true, preservePermissions, progress, stats, ct);
+        return new CopyStats(stats.Files, stats.Directories, stats.Bytes, stats.Links, stats.PermissionWarnings);
+    }
 
-        var root = new DirectoryInfo(source);
-        Directory.CreateDirectory(target);
-        directoryPairs.Add((root, target));
+    private sealed class CopyCounter
+    {
+        public long Files, Directories, Bytes;
+        public int Links, PermissionWarnings;
+    }
 
-        var stack = new Stack<(DirectoryInfo Src, string Dst)>();
-        stack.Push((root, target));
-        while (stack.Count > 0)
+    private static void CreateTargetRoot(string source, string target, bool preservePermissions)
+    {
+        var dst = new DirectoryInfo(target);
+        if (!preservePermissions)
+        {
+            dst.Create();
+            return;
+        }
+        var security = EffectivePermissions(source);
+        if (dst.Exists) dst.SetAccessControl(security);
+        else dst.Create(security);
+    }
+
+    /// <summary>The folder's permissions as they apply now, inherited rules turned into its own.</summary>
+    internal static DirectorySecurity EffectivePermissions(string folder)
+    {
+        var source = new DirectoryInfo(folder).GetAccessControl(AccessControlSections.Access);
+        var security = new DirectorySecurity();
+        security.SetSecurityDescriptorBinaryForm(source.GetSecurityDescriptorBinaryForm(), AccessControlSections.Access);
+        security.SetAccessRuleProtection(isProtected: true, preserveInheritance: true);
+        return security;
+    }
+
+    private static void CopyDirectory(string src, string dst, bool isRoot, bool preservePermissions,
+        IProgress<long>? progress, CopyCounter stats, CancellationToken ct)
+    {
+        using var srcPin = PinnedDirectory.Open(src);
+        using var dstPin = PinnedDirectory.Open(dst);
+        var srcInfo = new DirectoryInfo(src);
+        foreach (var entry in srcInfo.EnumerateFileSystemInfos("*", Shallow))
         {
             ct.ThrowIfCancellationRequested();
-            var (src, dst) = stack.Pop();
-            foreach (var entry in src.EnumerateFileSystemInfos("*", Shallow))
+            var dstPath = System.IO.Path.Combine(dst, entry.Name);
+
+            if (IsLinkEntry(entry))
             {
-                ct.ThrowIfCancellationRequested();
-                var dstPath = System.IO.Path.Combine(dst, entry.Name);
+                RecreateLink(entry, dstPath);
+                stats.Links++;
+                continue;
+            }
 
-                if (IsLinkEntry(entry))
-                {
-                    RecreateLink(entry, dstPath);
-                    links++;
-                    continue;
-                }
-
-                if (entry is DirectoryInfo dir)
-                {
-                    Directory.CreateDirectory(dstPath);
-                    directoryPairs.Add((dir, dstPath));
-                    dirs++;
-                    stack.Push((dir, dstPath));
-                }
-                else if (entry is FileInfo file)
-                {
-                    // CopyFile keeps attributes, the last-write time and alternate data streams.
-                    File.Copy(file.FullName, dstPath, overwrite: false);
-                    TrySetFileTimes(file, dstPath);
-                    if (preservePermissions && !TryCopyPermissions(file.FullName, dstPath, isDirectory: false))
-                        permissionWarnings++;
-                    files++;
-                    bytes += file.Length;
-                    progress?.Report(bytes);
-                }
+            if (entry is DirectoryInfo)
+            {
+                Directory.CreateDirectory(dstPath);
+                stats.Directories++;
+                CopyDirectory(entry.FullName, dstPath, isRoot: false, preservePermissions, progress, stats, ct);
+            }
+            else if (entry is FileInfo file)
+            {
+                // CopyFileEx keeps attributes, the last-write time and alternate data streams, and copies a
+                // symbolic link as a link instead of reading what it points to.
+                SafePaths.CopyFileNoFollow(file.FullName, dstPath);
+                TrySetFileTimes(file, dstPath);
+                if (preservePermissions && !TryCopyPermissions(file.FullName, dstPath, isDirectory: false))
+                    stats.PermissionWarnings++;
+                stats.Files++;
+                stats.Bytes += file.Length;
+                progress?.Report(stats.Bytes);
             }
         }
 
-        // Folder times and attributes last, because adding children changes them.
-        for (int i = directoryPairs.Count - 1; i >= 0; i--)
+        // Folder permissions, times and attributes last, because adding children changes them.
+        if (preservePermissions && !isRoot && !TryCopyPermissions(src, dst, isDirectory: true))
+            stats.PermissionWarnings++;
+        try
         {
-            var (src, dst) = directoryPairs[i];
-            if (preservePermissions && !TryCopyPermissions(src.FullName, dst, isDirectory: true))
-                permissionWarnings++;
-            try
-            {
-                var info = new DirectoryInfo(dst);
-                info.CreationTimeUtc = src.CreationTimeUtc;
-                info.LastWriteTimeUtc = src.LastWriteTimeUtc;
-                info.Attributes = src.Attributes & ~FileAttributes.ReparsePoint;
-            }
-            catch (IOException) { }
-            catch (UnauthorizedAccessException) { }
+            var info = new DirectoryInfo(dst);
+            info.CreationTimeUtc = srcInfo.CreationTimeUtc;
+            info.LastWriteTimeUtc = srcInfo.LastWriteTimeUtc;
+            info.Attributes = srcInfo.Attributes & ~FileAttributes.ReparsePoint;
         }
-
-        return new CopyStats(files, dirs, bytes, links, permissionWarnings);
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
     }
 
     /// <summary>Checks that every file and folder under <paramref name="source"/> exists in <paramref name="target"/> with the same size (and content, with hashes).</summary>
     public static VerifyResult Verify(string source, string target, bool compareHashes, CancellationToken ct)
     {
-        const int maxProblems = 50;
         var problems = new List<string>();
         long checkedFiles = 0;
-
-        var stack = new Stack<(DirectoryInfo Src, string Dst, string Rel)>();
-        stack.Push((new DirectoryInfo(source), target, string.Empty));
-        while (stack.Count > 0 && problems.Count < maxProblems)
-        {
-            ct.ThrowIfCancellationRequested();
-            var (src, dst, rel) = stack.Pop();
-            if (!Directory.Exists(dst))
-            {
-                problems.Add($"Missing folder: {(rel.Length == 0 ? "(root)" : rel)}");
-                continue;
-            }
-            foreach (var entry in src.EnumerateFileSystemInfos("*", Shallow))
-            {
-                ct.ThrowIfCancellationRequested();
-                var relPath = rel.Length == 0 ? entry.Name : rel + "\\" + entry.Name;
-                var dstPath = System.IO.Path.Combine(dst, entry.Name);
-
-                if (IsLinkEntry(entry))
-                {
-                    var copy = entry is DirectoryInfo ? (FileSystemInfo)new DirectoryInfo(dstPath) : new FileInfo(dstPath);
-                    if (!copy.Exists || copy.LinkTarget is null) problems.Add($"Missing link: {relPath}");
-                }
-                else if (entry is DirectoryInfo dir)
-                {
-                    stack.Push((dir, dstPath, relPath));
-                }
-                else if (entry is FileInfo file)
-                {
-                    var copy = new FileInfo(dstPath);
-                    if (!copy.Exists) problems.Add($"Missing file: {relPath}");
-                    else if (copy.Length != file.Length) problems.Add($"Size differs: {relPath}");
-                    else if (compareHashes && !SameContent(file.FullName, dstPath)) problems.Add($"Content differs: {relPath}");
-                    checkedFiles++;
-                }
-                if (problems.Count >= maxProblems) break;
-            }
-        }
+        VerifyDirectory(PathSafety.Normalize(source), PathSafety.Normalize(target), string.Empty, compareHashes, problems, ref checkedFiles, ct);
         return new VerifyResult(problems.Count == 0, checkedFiles, problems);
     }
 
+    private static void VerifyDirectory(string src, string dst, string rel, bool compareHashes, List<string> problems,
+        ref long checkedFiles, CancellationToken ct)
+    {
+        const int maxProblems = 50;
+        if (!Directory.Exists(dst))
+        {
+            problems.Add($"Missing folder: {(rel.Length == 0 ? "(root)" : rel)}");
+            return;
+        }
+        using var srcPin = PinnedDirectory.Open(src);
+        using var dstPin = PinnedDirectory.Open(dst);
+        foreach (var entry in new DirectoryInfo(src).EnumerateFileSystemInfos("*", Shallow))
+        {
+            ct.ThrowIfCancellationRequested();
+            if (problems.Count >= maxProblems) return;
+            var relPath = rel.Length == 0 ? entry.Name : rel + "\\" + entry.Name;
+            var dstPath = System.IO.Path.Combine(dst, entry.Name);
+
+            if (IsLinkEntry(entry))
+            {
+                var copy = entry is DirectoryInfo ? (FileSystemInfo)new DirectoryInfo(dstPath) : new FileInfo(dstPath);
+                if (!copy.Exists || copy.LinkTarget is null) problems.Add($"Missing link: {relPath}");
+            }
+            else if (entry is DirectoryInfo)
+            {
+                VerifyDirectory(entry.FullName, dstPath, relPath, compareHashes, problems, ref checkedFiles, ct);
+            }
+            else if (entry is FileInfo file)
+            {
+                var copy = new FileInfo(dstPath);
+                if (!copy.Exists) problems.Add($"Missing file: {relPath}");
+                else if (copy.Length != file.Length) problems.Add($"Size differs: {relPath}");
+                else if (compareHashes && !SameContent(file.FullName, dstPath)) problems.Add($"Content differs: {relPath}");
+                checkedFiles++;
+            }
+        }
+    }
+
     /// <summary>
-    /// Deletes a folder tree. A link (at the root or inside) is removed as a link, never followed.
+    /// Deletes a folder tree. A link (at the root or inside) is removed as a link, never followed. Each folder is
+    /// held open while its contents are deleted, and a folder reached through a link in its path is refused.
     /// Read-only attributes are cleared first.
     /// </summary>
     public static void DeleteTree(string path)
     {
-        var root = new DirectoryInfo(path);
+        var normalized = PathSafety.Normalize(path);
+        var root = new DirectoryInfo(normalized);
         if (!root.Exists) return;
         if (root.Attributes.HasFlag(FileAttributes.ReparsePoint))
         {
             root.Delete(recursive: false);
             return;
         }
-        foreach (var entry in root.EnumerateFileSystemInfos("*", Shallow))
+        using (PinnedDirectory.Open(normalized))
         {
-            if (entry is DirectoryInfo dir)
+            foreach (var entry in root.EnumerateFileSystemInfos("*", Shallow))
             {
-                if (dir.Attributes.HasFlag(FileAttributes.ReparsePoint)) dir.Delete(recursive: false);
-                else DeleteTree(dir.FullName);
-            }
-            else
-            {
-                if (entry.Attributes.HasFlag(FileAttributes.ReadOnly))
-                    entry.Attributes &= ~FileAttributes.ReadOnly;
-                entry.Delete();
+                if (entry is DirectoryInfo dir)
+                {
+                    if (dir.Attributes.HasFlag(FileAttributes.ReparsePoint)) dir.Delete(recursive: false);
+                    else DeleteTree(dir.FullName);
+                }
+                else
+                {
+                    if (entry.Attributes.HasFlag(FileAttributes.ReadOnly))
+                        entry.Attributes &= ~FileAttributes.ReadOnly;
+                    entry.Delete();
+                }
             }
         }
         if (root.Attributes.HasFlag(FileAttributes.ReadOnly))
@@ -206,29 +233,34 @@ public static class TreeOps
     }
 
     /// <summary>
-    /// Copies the access rules of a file or folder when they were set on it directly (inheritance turned off).
-    /// Inherited permissions come from the new parent folder, as they would after any copy.
+    /// Copies the access rules set on a file or folder itself: all of them when inheritance is turned off, or
+    /// its own rules added to what it inherits from the copy's parent (which carries the original's permissions).
     /// </summary>
     private static bool TryCopyPermissions(string src, string dst, bool isDirectory)
     {
         try
         {
-            if (isDirectory)
+            FileSystemSecurity srcSecurity = isDirectory
+                ? new DirectoryInfo(src).GetAccessControl(AccessControlSections.Access)
+                : new FileInfo(src).GetAccessControl(AccessControlSections.Access);
+            FileSystemSecurity dstSecurity;
+            if (srcSecurity.AreAccessRulesProtected)
             {
-                var srcSecurity = new DirectoryInfo(src).GetAccessControl(AccessControlSections.Access);
-                if (!srcSecurity.AreAccessRulesProtected) return true;
-                var dstSecurity = new DirectorySecurity();
+                dstSecurity = isDirectory ? new DirectorySecurity() : new FileSecurity();
                 dstSecurity.SetSecurityDescriptorBinaryForm(srcSecurity.GetSecurityDescriptorBinaryForm(), AccessControlSections.Access);
-                new DirectoryInfo(dst).SetAccessControl(dstSecurity);
             }
             else
             {
-                var srcSecurity = new FileInfo(src).GetAccessControl(AccessControlSections.Access);
-                if (!srcSecurity.AreAccessRulesProtected) return true;
-                var dstSecurity = new FileSecurity();
-                dstSecurity.SetSecurityDescriptorBinaryForm(srcSecurity.GetSecurityDescriptorBinaryForm(), AccessControlSections.Access);
-                new FileInfo(dst).SetAccessControl(dstSecurity);
+                var own = srcSecurity.GetAccessRules(includeExplicit: true, includeInherited: false, typeof(System.Security.Principal.SecurityIdentifier))
+                    .Cast<FileSystemAccessRule>().ToList();
+                if (own.Count == 0) return true;
+                dstSecurity = isDirectory
+                    ? new DirectoryInfo(dst).GetAccessControl(AccessControlSections.Access)
+                    : new FileInfo(dst).GetAccessControl(AccessControlSections.Access);
+                foreach (var rule in own) dstSecurity.AddAccessRule(rule);
             }
+            if (isDirectory) new DirectoryInfo(dst).SetAccessControl((DirectorySecurity)dstSecurity);
+            else new FileInfo(dst).SetAccessControl((FileSecurity)dstSecurity);
             return true;
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or InvalidOperationException or PrivilegeNotHeldException)

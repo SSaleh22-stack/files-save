@@ -32,7 +32,7 @@ public sealed class MoveEngine
 
     public async Task<MoveResult> MoveAsync(
         string source, string target, MoveOptions? options = null,
-        IProgress<MoveProgress>? progress = null, CancellationToken ct = default)
+        IProgress<MoveProgress>? progress = null, CancellationToken ct = default, string? tag = null)
     {
         options ??= new MoveOptions();
         var src = PathSafety.Normalize(source);
@@ -40,7 +40,7 @@ public sealed class MoveEngine
 
         var preflight = PreflightChecker.Check(src, dst, options);
         bool targetPreexisted = Directory.Exists(dst);
-        var op = _journal.Create(OperationKind.Move, src, dst, options, targetPreexisted: targetPreexisted);
+        var op = _journal.Create(OperationKind.Move, src, dst, options, targetPreexisted: targetPreexisted, tag: tag);
 
         if (!preflight.Passed)
         {
@@ -55,6 +55,8 @@ public sealed class MoveEngine
 
         try
         {
+            if (ProtectedContainer.IsSystemLocation(src))
+                ProtectedContainer.EnsureSecure(Path.GetPathRoot(dst)!);
             _journal.Advance(op.Id, OperationState.Copying, $"Copying {Bytes.Format(preflight.SourceBytes)} to {dst}");
             var copyProgress = new InlineProgress<long>(b => progress?.Report(new MoveProgress("Copying", b, preflight.SourceBytes)));
             var stats = await Task.Run(() => TreeOps.Copy(src, dst, options.PreservePermissions, copyProgress, ct), ct);
@@ -109,7 +111,7 @@ public sealed class MoveEngine
 
     /// <summary>Undoes a completed move: copies the data back to the original path and removes the copy on the other drive.</summary>
     public async Task<MoveResult> BringBackAsync(
-        long moveOperationId, IProgress<MoveProgress>? progress = null, CancellationToken ct = default)
+        long moveOperationId, IProgress<MoveProgress>? progress = null, CancellationToken ct = default, string? tag = null)
     {
         var move = _journal.Get(moveOperationId);
         if (move is null || move.Kind != OperationKind.Move)
@@ -136,7 +138,7 @@ public sealed class MoveEngine
         if (users.Count > 0)
             return new MoveResult(moveOperationId, OperationState.Rejected, "In use by " + string.Join(", ", users.Take(3)) + ". Close it first.");
 
-        var op = _journal.Create(OperationKind.BringBack, current, original, move.Options, relatedId: move.Id);
+        var op = _journal.Create(OperationKind.BringBack, current, original, move.Options, relatedId: move.Id, tag: tag);
         var staging = original + ".fsrestore-" + op.Id;
         _journal.SetDetails(op.Id, staging: staging, bytes: size.Bytes, files: size.Files,
             sourceVolume: Volumes.Get(current).VolumeGuid, targetVolume: originalVolume.VolumeGuid);
@@ -196,7 +198,8 @@ public sealed class MoveEngine
     public IReadOnlyList<RecoveryItem> Recover()
     {
         var results = new List<RecoveryItem>();
-        foreach (var op in _journal.Unfinished().Where(o => o.Kind is OperationKind.Move or OperationKind.BringBack))
+        // Records of moves the elevated helper ran are only copies for history: the helper recovers its own.
+        foreach (var op in _journal.Unfinished().Where(o => (o.Kind is OperationKind.Move or OperationKind.BringBack) && !Elevation.ElevatedTag.IsMirror(o.Tag)))
         {
             if (op.State == OperationState.Planned && op.Staging is null)
             {
@@ -356,6 +359,15 @@ public sealed class MoveEngine
 
             if (Directory.Exists(dst) && !PathSafety.AreSame(dst, src))
             {
+                // Compare where the paths really lead, not their text: if a link now makes the target lead
+                // into the original, deleting it would delete the original.
+                var realDst = SafePaths.FinalPath(dst);
+                var realSrc = SafePaths.FinalPath(src);
+                if (realDst is null || realSrc is null || PathSafety.IsSameOrUnder(realDst, realSrc) || PathSafety.IsSameOrUnder(realSrc, realDst))
+                {
+                    error = $"{dst} now leads to {realDst ?? "an unknown place"}; the copy was left in place";
+                    return false;
+                }
                 TreeOps.DeleteTree(dst);
                 if (targetPreexisted) Directory.CreateDirectory(dst);
             }

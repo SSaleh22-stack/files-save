@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Page
     x:Class="FilesSave.App.Views.HomePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -32,6 +32,12 @@
                 </StackPanel>
             </Grid>
 
+            <InfoBar IsOpen="{x:Bind ViewModel.ShowElevatedRecovery, Mode=OneWay}" Visibility="{x:Bind l:Ui.Visible(ViewModel.ShowElevatedRecovery), Mode=OneWay}" IsClosable="False" Severity="Warning"
+                     Title="{l:Loc Key=Home_ElevatedTitle}" Message="{l:Loc Key=Home_ElevatedMessage}">
+                <InfoBar.ActionButton>
+                    <Button Content="{l:Loc Key=Home_ElevatedFinish}" Click="FinishElevated_Click" IsEnabled="{x:Bind l:Ui.Not(ViewModel.IsRecoveringElevated), Mode=OneWay}" />
+                </InfoBar.ActionButton>
+            </InfoBar>
             <InfoBar IsOpen="{x:Bind ViewModel.ShowRecovery, Mode=OneWay}" Visibility="{x:Bind l:Ui.Visible(ViewModel.ShowRecovery), Mode=OneWay}" Severity="Informational"
                      Title="{l:Loc Key=Home_RecoveredTitle}" Message="{x:Bind ViewModel.RecoveryMessage, Mode=OneWay}">
                 <InfoBar.ActionButton>

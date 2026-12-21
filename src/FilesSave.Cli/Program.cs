@@ -669,7 +669,8 @@ public static class Program
         if (t.Length is 2 or 3 && char.IsLetter(t[0]) && t[1] == ':' && (t.Length == 2 || t[2] is '\\' or '/'))
         {
             var leaf = Path.GetFileName(PathSafety.Normalize(source));
-            return Path.Combine(char.ToUpperInvariant(t[0]) + @":\", "Apps", leaf);
+            var folder = ProtectedContainer.IsSystemLocation(source) ? ProtectedContainer.FolderName : "Apps";
+            return Path.Combine(char.ToUpperInvariant(t[0]) + @":\", folder, leaf);
         }
         return PathSafety.Normalize(t);
     }

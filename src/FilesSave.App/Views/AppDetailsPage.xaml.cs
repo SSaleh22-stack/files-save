@@ -90,6 +90,11 @@ public sealed partial class AppDetailsPage : Page
         if (path is not null) ShellActions.OpenFolder(path);
     }
 
+    private void CopyPath_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string path }) ShellActions.CopyText(path);
+    }
+
     private void OpenLocation_Click(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement { Tag: string path }) ShellActions.OpenFolder(path);

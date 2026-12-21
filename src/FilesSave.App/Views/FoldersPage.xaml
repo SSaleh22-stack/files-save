@@ -72,7 +72,10 @@
                                                 <TextBlock Text="{l:Loc Key=Folders_MoveBack}" />
                                             </StackPanel>
                                         </Button>
-                                        <Button Style="{StaticResource SubtleButtonStyle}" Padding="8" Tag="{x:Bind Info.Path}" Click="Open_Click"
+                                        <Button Style="{StaticResource SubtleButtonStyle}" Padding="8" Tag="{x:Bind Info.Path}" Click="CopyPath_Click"
+                                                ToolTipService.ToolTip="{l:Loc Key=Details_CopyPath}" AutomationProperties.Name="{l:Loc Key=Details_CopyPath}">
+                                            <FontIcon Glyph="&#xE8C8;" FontSize="16" />
+                                        </Button>                                        <Button Style="{StaticResource SubtleButtonStyle}" Padding="8" Tag="{x:Bind Info.Path}" Click="Open_Click"
                                                 ToolTipService.ToolTip="{l:Loc Key=Details_OpenFolder}">
                                             <FontIcon Glyph="&#xE838;" FontSize="16" />
                                         </Button>

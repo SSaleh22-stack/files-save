@@ -90,6 +90,11 @@ public sealed partial class AppDetailsViewModel : ObservableObject
     [ObservableProperty] public partial string WarningTitle { get; set; } = string.Empty;
     [ObservableProperty] public partial string WarningMessage { get; set; } = string.Empty;
     [ObservableProperty] public partial bool NeedsAdmin { get; set; }
+    /// <summary>Admin rights are needed and the installed helper will ask for them (no restart needed).</summary>
+    [ObservableProperty] public partial bool AdminByHelper { get; set; }
+    public bool AdminByRestart => NeedsAdmin && !AdminByHelper;
+    partial void OnNeedsAdminChanged(bool value) => OnPropertyChanged(nameof(AdminByRestart));
+    partial void OnAdminByHelperChanged(bool value) => OnPropertyChanged(nameof(AdminByRestart));
     [ObservableProperty] public partial bool NotFound { get; set; }
     [ObservableProperty] public partial bool CanMoveStoreApp { get; set; }
     [ObservableProperty] public partial string StoreMoveText { get; set; } = string.Empty;
@@ -211,6 +216,7 @@ public sealed partial class AppDetailsViewModel : ObservableObject
         var cts = _checksCts = new CancellationTokenSource();
         Checks.Clear();
         NeedsAdmin = false;
+        AdminByHelper = false;
         if (items.Count == 0)
         {
             IsChecking = false;
@@ -233,22 +239,28 @@ public sealed partial class AppDetailsViewModel : ObservableObject
         }
         if (cts.IsCancellationRequested) return;
 
+        // With the installed helper, what the app can't read or change itself is done with administrator rights.
+        bool helper = AppServices.HelperPath is not null && !ShellActions.IsAdministrator();
         foreach (var group in results.SelectMany(r => r.Checks).GroupBy(c => c.Name))
         {
-            var failed = group.FirstOrDefault(c => !c.Passed && c.Severity == CheckSeverity.Error);
-            var warned = group.FirstOrDefault(c => !c.Passed && c.Severity == CheckSeverity.Warning);
+            bool adminOnly = helper && group.Key == "Everything can be read";
+            var failed = group.FirstOrDefault(c => !c.Passed && c.Severity == CheckSeverity.Error && !adminOnly);
+            var warned = group.FirstOrDefault(c => !c.Passed && (c.Severity == CheckSeverity.Warning || adminOnly));
             var shown = failed ?? warned ?? group.First();
             Checks.Add(new CheckItemViewModel
             {
                 Title = CheckTitle(group.Key),
-                Detail = shown.Detail,
+                Detail = adminOnly && warned is not null ? L10n.T("Check_ReadableAdmin") : shown.Detail,
                 State = failed is not null ? CheckState.Failed : warned is not null ? CheckState.Warning : CheckState.Passed,
             });
         }
         int failures = Checks.Count(c => c.State == CheckState.Failed);
         ChecksPassed = failures == 0;
         ChecksSummary = failures == 0 ? L10n.F("Details_ChecksPassed", Checks.Count) : L10n.F("Details_ChecksFailed", failures);
-        NeedsAdmin = !ShellActions.IsAdministrator() && results.Any(r => r.Checks.Any(c => c.Name == "Everything can be read" && !c.Passed));
+        NeedsAdmin = !ShellActions.IsAdministrator() &&
+                     (results.Any(r => r.Checks.Any(c => c.Name == "Everything can be read" && !c.Passed))
+                      || items.Any(i => FilesSave.Core.Elevation.ElevatedOperations.NeedsAdministrator(i.Source)));
+        AdminByHelper = NeedsAdmin && helper;
         CanMove = CanMove && ChecksPassed;
         IsChecking = false;
     }
@@ -257,6 +269,9 @@ public sealed partial class AppDetailsViewModel : ObservableObject
     public static string CheckTitle(string name) => name switch
     {
         "Paths are valid" => L10n.T("Check_PathsValid"),
+        "No links on the way" => L10n.T("Check_NoLinks"),
+        "Protected target" => L10n.T("Check_ProtectedTarget"),
+        "Only administrators can change it" => L10n.T("Check_AdminOnly"),
         "Not backed up by OneDrive" => L10n.T("Check_OneDrive"),
         "Folder exists" => L10n.T("Check_FolderExists"),
         "Not already moved" => L10n.T("Check_NotMoved"),

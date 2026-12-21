@@ -3,16 +3,17 @@
 See every app installed on Windows, where it and its data live, and move any of it to another drive safely, with one-step undo.
 Files Save also moves your Windows folders (Documents, Downloads…), asks Windows to move Microsoft Store apps, shows your game libraries, and cleans caches and folders that uninstalled apps left behind. English and Arabic (right to left).
 
-**Version 0.3.0 (public beta).** It works on real PCs, but it's a beta: read what a move does below, and report anything odd.
+**Version 1.0.** Help in [English](docs/help.md) and [Arabic](docs/help.ar.md), and in the app (Help, bottom left).
 
 ## Install
 
-1. Download `FilesSave-0.3.0-beta-win-x64.zip` from [Releases](../../releases) (check its SHA-256 against the `.sha256` file if you like).
-2. Unzip it to a folder you keep, for example `C:\Tools\Files Save`.
-3. Run `FilesSave.exe`. Windows may show "Windows protected your PC" because the beta isn't code-signed yet: choose **More info > Run anyway**.
+1. Download `FilesSave-1.0.0-win-x64.msi` from [Releases](../../releases) (its SHA-256 is in the `.sha256` file next to it).
+2. Run it. It installs for all users into `C:\Program Files\Files Save` (one administrator prompt) and adds Files Save to the Start menu.
+3. Windows may show "Windows protected your PC" because Files Save isn't code-signed yet: choose **More info > Run anyway**.
 
-Nothing else needs installing: .NET and the Windows App SDK are included. Windows 10 (version 2004 or later) or Windows 11, 64-bit.
-The same folder has `fsave.exe`, the command-line version.
+Nothing else needs installing: .NET and the Windows App SDK are included. Windows 10 (version 2004 or later) or Windows 11, 64-bit. `fsave.exe`, the command-line version, is installed next to the app.
+
+**Portable:** `FilesSave-1.0.0-win-x64.zip` runs from any folder without installing. It has no administrator helper, so to move folders under Program Files you restart it as administrator.
 
 ## What it does
 
@@ -24,12 +25,16 @@ The same folder has `fsave.exe`, the command-line version.
 - **History:** every move, undo and cleanup, a link health check, Bring back, and each operation's journaled steps.
 - **Settings:** language, theme, Simple or Advanced mode, hash verification, keeping backups, rule updates, and **Report a problem**.
 
-Interrupted operations are finished or rolled back automatically when the app starts. Folders under Program Files need admin rights; the app offers to restart as administrator.
+Interrupted operations are finished or rolled back automatically when the app starts. The last scan shows at once on the next start while a fresh one runs, and apps installed in the past week are marked **New**.
+
+**Administrator moves:** folders under Program Files and ProgramData need admin rights. Windows asks once, and the helper installed with Files Save (`FilesSave.Helper.exe`) does the move. The folder goes into `<drive>:\Program Files (Moved)`, which only administrators can change, so the link in Program Files can't be redirected by other users. The helper only runs from an administrators-only install folder, only obeys `FilesSave.exe` from that folder, only moves folders from Program Files and ProgramData into that protected folder, and only when nobody but administrators can change the folder, anything inside it or the folder holding it (folders other users can change, common in ProgramData, aren't moved with administrator rights). It re-checks every path itself (no links anywhere on the way) and keeps its own journal in `C:\Program Files\Files Save\data`, which only administrators can change. History shows a copy of each of its operations.
+
+**Link repair:** History checks every moved folder. When a drive got a new letter, or a link was changed to point elsewhere while the data is still there, **Repair link** points it at the data again without copying anything.
 
 ## How a move works
 
 1. **Checks:** the folder isn't a Windows or system folder, a folder shared by many apps, or already a link; the target is an empty folder on an internal NTFS drive with enough space; no program has files open (Restart Manager).
-2. **Copy:** attributes, timestamps and directly-set permissions are kept; links inside the folder are recreated, never followed.
+2. **Copy:** attributes, timestamps and permissions are kept: the copy gets the original folder's effective permissions, so it is no more open on the new drive than it was before. Links inside the folder are recreated, never followed, and each folder is held open while it is copied so nothing can be swapped for a link.
 3. **Verify:** every file's size (or SHA-256 hash, in Advanced mode) must match.
 4. **Swap:** the original is renamed to `<folder>.fsbak-<id>`, and a junction is created at the old path pointing to the copy.
 5. **Test:** the link must resolve to the copy and read the same.
@@ -81,7 +86,8 @@ Needs the .NET 10 SDK (`build.ps1` uses `D:\Tools\dotnet` when it exists, otherw
 
 ```powershell
 .\build.ps1          # build and run the tests
-.\release.ps1        # tests, then artifacts\FilesSave-<version>-win-x64.zip
+.\release.ps1        # tests, then artifacts\FilesSave-<version>-win-x64.msi and .zip
+.\tools\export-help.ps1   # docs\help.md and docs\help.ar.md from the app's Help strings
 ```
 
 | Path | What |
@@ -95,7 +101,11 @@ Needs the .NET 10 SDK (`build.ps1` uses `D:\Tools\dotnet` when it exists, otherw
 | `src/FilesSave.Core/Games` | Steam and Epic Games library readers |
 | `src/FilesSave.Core/Rules` | Rules loading, signed updates |
 | `src/FilesSave.Core/Journal` | SQLite operation journal |
+| `src/FilesSave.Core/Elevation` | The helper's protocol, trust checks and host, and the app's side of it |
 | `src/FilesSave.Cli` | The `fsave` command-line tool |
+| `src/FilesSave.Helper` | `FilesSave.Helper.exe`, the elevated helper |
+| `installer` | The WiX MSI (all users, Program Files) |
+| `docs` | Help in English and Arabic, generated from the app's strings |
 | `src/FilesSave.App` | The WinUI 3 app (MVVM, English and Arabic in `Strings/*.resx`) |
 | `rules/` | The community rules file and its signature |
 | `tests/FilesSave.Core.Tests` | Failure and simulated power cut at every step, user folder moves against a fake Windows API, cleanup, game manifests, signed rules, string parity |
@@ -106,4 +116,4 @@ Free to download and use, but **not open source**: all rights reserved. The code
 
 ## Not built yet
 
-A separate elevated helper (today the whole app restarts as administrator), a cached scan for instant start, an installer, code signing, and moving games for the launcher.
+Code signing (`release.ps1` signs everything once a certificate is configured; see the top of that script), a winget listing, and moving games for their launchers.

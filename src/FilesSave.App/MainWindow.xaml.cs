@@ -20,6 +20,8 @@ public sealed partial class MainWindow : Window
         AppServices.Window = this;
 
         Title = "Files Save";
+        // Pre-release builds (0.3.0-beta) say so in the title bar; releases don't.
+        StageTag.Visibility = FilesSave.Core.AppInfo.Version.Contains('-') ? Visibility.Visible : Visibility.Collapsed;
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
@@ -53,6 +55,7 @@ public sealed partial class MainWindow : Window
             "settings" => typeof(SettingsPage),
             "folders" => typeof(FoldersPage),
             "cleanup" => typeof(CleanupPage),
+            "help" => typeof(HelpPage),
             _ => typeof(HomePage),
         };
         ContentFrame.Navigate(type, parameter, new DrillInNavigationTransitionInfo());
@@ -66,13 +69,14 @@ public sealed partial class MainWindow : Window
         SettingsPage => "settings",
         FoldersPage => "folders",
         CleanupPage => "cleanup",
+        HelpPage => "help",
         _ => "home",
     };
 
     /// <summary>While a move runs, the user can't leave the page or switch language.</summary>
     public void SetNavigationLocked(bool locked)
     {
-        foreach (var item in Nav.MenuItems.OfType<NavigationViewItem>()) item.IsEnabled = !locked;
+        foreach (var item in Nav.MenuItems.Concat(Nav.FooterMenuItems).OfType<NavigationViewItem>()) item.IsEnabled = !locked;
         if (Nav.SettingsItem is NavigationViewItem settings) settings.IsEnabled = !locked;
         SearchBox.IsEnabled = !locked;
         LanguageButton.IsEnabled = !locked;
@@ -88,7 +92,7 @@ public sealed partial class MainWindow : Window
                 Nav.SelectedItem = Nav.SettingsItem;
                 return;
             }
-            Nav.SelectedItem = Nav.MenuItems.OfType<NavigationViewItem>().FirstOrDefault(i => (string)i.Tag == tag);
+            Nav.SelectedItem = Nav.MenuItems.Concat(Nav.FooterMenuItems).OfType<NavigationViewItem>().FirstOrDefault(i => (string)i.Tag == tag);
         }
         finally
         {

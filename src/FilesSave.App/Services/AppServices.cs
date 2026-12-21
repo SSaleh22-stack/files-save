@@ -1,4 +1,5 @@
 using FilesSave.Core;
+using FilesSave.Core.Elevation;
 using FilesSave.Core.Journal;
 using FilesSave.Core.Moving;
 using FilesSave.Core.Rules;
@@ -46,6 +47,20 @@ public static class AppServices
         Verify = IsAdvanced && Settings.VerifyByHash ? VerifyMode.Hashes : VerifyMode.Sizes,
         KeepBackup = IsAdvanced && Settings.KeepBackup,
     };
+
+    /// <summary>The elevated helper, when Files Save is installed (not in the portable zip).</summary>
+    public static string? HelperPath => HelperTrust.FindHelper(AppContext.BaseDirectory);
+
+    /// <summary>Administrator moves that were interrupted and wait for the helper to finish or roll them back.</summary>
+    public static int PendingElevatedCount => Journal.Unfinished().Count(o => ElevatedTag.IsMirror(o.Tag));
+
+    /// <summary>Starts the helper (one administrator prompt), runs <paramref name="action"/>, then closes it.</summary>
+    public static async Task<T> WithHelperAsync<T>(Func<ElevatedOperations, Task<T>> action, CancellationToken ct = default)
+    {
+        var path = HelperPath ?? throw new HelperException("The administrator helper isn't installed. Install Files Save, or restart it as administrator.");
+        await using var helper = await HelperLauncher.StartAsync(path, ct);
+        return await action(new ElevatedOperations(Journal, helper));
+    }
 
     /// <summary>Finishes or rolls back every kind of operation a crash or power cut interrupted.</summary>
     public static IReadOnlyList<RecoveryItem> RecoverAll()

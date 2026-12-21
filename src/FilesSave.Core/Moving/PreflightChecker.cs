@@ -50,6 +50,35 @@ public static class PreflightChecker
         else
             checks.Add(new CheckResult("Target is allowed", true, dst));
 
+        // No link anywhere on the way to the folder or the target: a link there could be re-pointed during the move.
+        var linkOnTheWay = SafePaths.FirstLinkInPath(Path.GetDirectoryName(src) ?? src) ?? SafePaths.FirstLinkInPath(dst);
+        checks.Add(linkOnTheWay is null
+            ? new CheckResult("No links on the way", true, "Both paths are plain folders")
+            : new CheckResult("No links on the way", false, $"{linkOnTheWay} is a link; choose a path without links"));
+
+        // Program folders go where only administrators can change them, like Program Files.
+        if (ProtectedContainer.IsSystemLocation(src))
+        {
+            // With administrator rights (this process's, or the helper's when the app can't change the folder itself),
+            // only move what nobody else can change during the move.
+            var parentFolder = Path.GetDirectoryName(src);
+            if (Environment.IsPrivilegedProcess || (parentFolder is not null && !AccessProbe.CanWriteIn(parentFolder)))
+            {
+                var parent = Path.GetDirectoryName(src);
+                var open = parent is not null && !ProtectedContainer.IsAdminOnly(new DirectoryInfo(parent), out _, allowDeleting: true)
+                    ? parent
+                    : ProtectedContainer.FirstChangeableByOthers(src);
+                checks.Add(open is null
+                    ? new CheckResult("Only administrators can change it", true, "Nobody else can change it during the move")
+                    : new CheckResult("Only administrators can change it", false, $"Other users can change {open}, so it isn't moved with administrator rights"));
+            }
+
+            var container = ProtectedContainer.PathFor(Path.GetPathRoot(dst) ?? dst);
+            checks.Add(PathSafety.IsSameOrUnder(dst, container) && !PathSafety.AreSame(dst, container)
+                ? new CheckResult("Protected target", true, container)
+                : new CheckResult("Protected target", false, $"Folders from Program Files or ProgramData go into {container}"));
+        }
+
         if (File.Exists(dst))
             checks.Add(new CheckResult("Target is free", false, $"A file already exists at {dst}"));
         else if (Directory.Exists(dst) && Directory.EnumerateFileSystemEntries(dst).Any())

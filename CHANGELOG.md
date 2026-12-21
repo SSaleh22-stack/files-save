@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.0.0
+
+**New**
+- **Installer:** an MSI that installs for all users into Program Files, with a Start menu entry and an uninstaller. The portable zip is still available.
+- **Administrator helper:** moves under Program Files and ProgramData no longer restart the whole app as administrator. Windows asks once per batch and `FilesSave.Helper.exe` does the move. The helper only runs from the install folder and only obeys `FilesSave.exe` from that folder. It re-checks every path itself and keeps its own journal where only administrators can change it, so editing the app's files can't steer it. Interrupted administrator moves are finished from a notice on Home.
+- **Link repair:** when a drive gets a new letter, or a link is changed to point elsewhere while the data is still there, History offers **Repair link**, which points the link at the data again without copying anything.
+- **Faster start:** the last scan shows at once while a fresh one runs. Apps installed in the past week are marked **New**, with a filter on the Apps page.
+- **Copy path** next to every folder.
+- **Help** in English and Arabic, in the app and in `docs/`.
+- `release.ps1` signs the app, helper and MSI once a code-signing certificate is configured.
+
+**Security**
+- A moved folder now keeps its original effective permissions on the new drive. Before, it took the target drive's permissions, and many drive roots let every user change everything. This affected all moves in earlier versions: moved app data could become readable by other users, and moved program folders writable by them.
+- Folders from Program Files and ProgramData go into `<drive>:\Program Files (Moved)`, which only administrators can change, so other users can't redirect the link in Program Files.
+- Copying, checking and deleting hold each folder open while working inside it and refuse paths that lead through a link, so a folder can't be swapped for a link during a move. Rollback compares where paths really lead before deleting anything. Moves refuse paths with a link on the way.
+- Folders that users other than administrators can change (inside, or the folder holding them; common in ProgramData) are no longer moved with administrator rights, since they could be tampered with during the move.
+- The helper only moves folders from Program Files and ProgramData into the protected folder, always keeps permissions, refuses existing targets, checks that its own folder is administrators-only, connects at identification level, and limits message size. Startup hooks are turned off in all Files Save programs.
+
+**Changed**
+- The title bar no longer says Beta.
+
 ## 0.3.0-beta (public beta)
 
 **New**

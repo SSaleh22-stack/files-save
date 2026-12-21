@@ -77,14 +77,15 @@ public class MovePlannerTests
         var data = Loc(@"C:\Users\x\AppData\Local\Contoso\Cache", 1, kind: LocationKind.Cache);
         var drive = area.Root;
 
-        Assert.Equal(Path.Combine(drive, "Apps", "Contoso Studio"), MovePlanner.TargetFor(app, program, drive));
+        // Program Files folders go into the protected container; other folders into Apps.
+        Assert.Equal(Path.Combine(drive, "Program Files (Moved)", "Contoso Studio"), MovePlanner.TargetFor(app, program, drive));
         Assert.Equal(Path.Combine(drive, "Apps", "Contoso Studio"), MovePlanner.TargetFor(app, Loc(@"C:\Tools\ContosoStudio", 1), drive));
         Assert.Equal(Path.Combine(drive, "Apps", "Contoso Studio", "Cache"), MovePlanner.TargetFor(app, data, drive));
 
         var taken = Path.Combine(drive, "Apps", "Contoso Studio");
         Directory.CreateDirectory(taken);
         File.WriteAllText(Path.Combine(taken, "x.txt"), "someone else");
-        Assert.Equal(taken + " (2)", MovePlanner.TargetFor(app, program, drive));
+        Assert.Equal(taken + " (2)", MovePlanner.TargetFor(app, Loc(@"C:\Tools\ContosoStudio", 1), drive));
     }
 
     [Fact]
@@ -185,6 +186,13 @@ public class LocalizationTests
         foreach (var kind in Enum.GetNames<LocationKind>()) used.Add("Kind_" + kind);
         foreach (var state in Enum.GetNames<Journal.OperationState>()) used.Add("State_" + state);
         foreach (var folder in Enum.GetNames<UserFolders.UserFolder>()) used.Add("Folder_" + folder);
+        var helpCount = XDocument.Load(Path.Combine(app, "Strings", "Strings.resx")).Root!.Elements("data")
+            .Where(e => (string?)e.Attribute("name") == "Help_Count").Select(e => int.Parse((string)e.Element("value")!)).Single();
+        for (int i = 1; i <= helpCount; i++)
+        {
+            used.Add($"Help_{i}_Title");
+            used.Add($"Help_{i}_Body");
+        }
         foreach (var cache in Cleanup.Cleaner.BuiltInCaches())
         {
             used.Add("CacheName_" + cache.Id.Replace('-', '_'));

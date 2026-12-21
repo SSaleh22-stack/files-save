@@ -36,6 +36,30 @@ public sealed partial class HomePage : Page
 
     private void OpenHistory_Click(object sender, RoutedEventArgs e) => AppServices.Window?.Navigate("history");
 
+    /// <summary>Asks the helper (one administrator prompt) to finish or roll back interrupted administrator moves.</summary>
+    private async void FinishElevated_Click(object sender, RoutedEventArgs e)
+    {
+        ViewModel.IsRecoveringElevated = true;
+        try
+        {
+            var items = await AppServices.WithHelperAsync(ops => ops.RecoverAsync());
+            AppServices.RecoveredAtStartup = AppServices.RecoveredAtStartup.Concat(items).ToList();
+        }
+        catch (FilesSave.Core.Elevation.HelperDeclinedException)
+        {
+            // Asked again next time.
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Write("Finishing administrator moves failed", ex);
+        }
+        finally
+        {
+            ViewModel.IsRecoveringElevated = false;
+            ViewModel.Refresh();
+        }
+    }
+
     private void Recommendation_Click(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement { Tag: string id }) AppServices.Window?.Navigate("app", id);

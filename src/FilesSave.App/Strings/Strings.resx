@@ -387,4 +387,47 @@
   <data name="Settings_Releases" xml:space="preserve"><value>Releases and notes</value></data>
   <data name="App_Stage" xml:space="preserve"><value>Beta</value></data>
   <data name="Cleanup_Measuring" xml:space="preserve"><value>Measuring caches…</value></data>
+  <data name="Move_StageAdmin" xml:space="preserve"><value>Waiting for administrator permission…</value></data>
+  <data name="Move_AdminDeclined" xml:space="preserve"><value>Administrator permission wasn't given, so nothing was changed.</value></data>
+  <data name="Move_HelperFailed" xml:space="preserve"><value>The administrator helper didn't start ({0}). Nothing was changed.</value></data>
+  <data name="Move_HelperMissing" xml:space="preserve"><value>This move was made with administrator rights. Install Files Save to bring it back.</value></data>
+  <data name="Check_ReadableAdmin" xml:space="preserve"><value>Some files need administrator permission; Windows will ask when you move.</value></data>
+  <data name="Admin_HelperTitle" xml:space="preserve"><value>Windows will ask for administrator permission</value></data>
+  <data name="Admin_HelperMessage" xml:space="preserve"><value>This folder is in a place only administrators can change. When you move it, Windows asks once, and Files Save's helper does the move.</value></data>
+  <data name="History_Repair" xml:space="preserve"><value>Repair link</value></data>
+  <data name="Repair_Title" xml:space="preserve"><value>Repair the link</value></data>
+  <data name="Repair_Body" xml:space="preserve"><value>{0} will point to {1} again. No files are copied or deleted.</value></data>
+  <data name="Repair_Done" xml:space="preserve"><value>Repaired. The app finds its folder again.</value></data>
+  <data name="Home_ElevatedTitle" xml:space="preserve"><value>An administrator move was interrupted</value></data>
+  <data name="Home_ElevatedMessage" xml:space="preserve"><value>Files Save's helper needs to finish it or put everything back. Windows will ask for administrator permission.</value></data>
+  <data name="Home_ElevatedFinish" xml:space="preserve"><value>Finish now</value></data>
+  <data name="Apps_NewFilter" xml:space="preserve"><value>New this week</value></data>
+  <data name="Apps_NewBadge" xml:space="preserve"><value>New</value></data>
+  <data name="Details_CopyPath" xml:space="preserve"><value>Copy path</value></data>
+  <data name="Nav_Help" xml:space="preserve"><value>Help</value></data>
+  <data name="Help_Subtitle" xml:space="preserve"><value>How Files Save works, what it changes, and what to do if something goes wrong.</value></data>
+  <data name="Help_1_Title" xml:space="preserve"><value>What Files Save does</value></data>
+  <data name="Help_1_Body" xml:space="preserve"><value>It lists every installed app, shows where the app and its data are stored and how much space they take, and moves them to another drive. Windows and the app keep finding everything at the old path, and every move can be undone.</value></data>
+  <data name="Help_2_Title" xml:space="preserve"><value>What happens when you move a folder</value></data>
+  <data name="Help_2_Body" xml:space="preserve"><value>Files Save first checks the folder and the target drive. It copies everything with the folder's permissions, checks that the copy matches file by file, then sets the original aside and leaves a link at the old path that points to the copy. Only after the link works is the original deleted. If anything fails before that, the folder is put back exactly as it was.</value></data>
+  <data name="Help_3_Title" xml:space="preserve"><value>Bringing a move back</value></data>
+  <data name="Help_3_Body" xml:space="preserve"><value>Open History and choose Bring back next to the move. The data is copied back to its original place, checked, and the copy on the other drive is removed. Changes the app made after the move are kept.</value></data>
+  <data name="Help_4_Title" xml:space="preserve"><value>Administrator permission</value></data>
+  <data name="Help_4_Body" xml:space="preserve"><value>Folders in Program Files and ProgramData can only be changed by administrators. When you move one, Windows asks once for permission and a small helper that comes with Files Save does the move. The folder goes into "Program Files (Moved)" on the other drive, which only administrators can change, and keeps its permissions. A folder that other users can also change (common in ProgramData) isn't moved with administrator rights, because someone could swap things inside it during the move. The helper checks every folder itself and keeps its own records where only administrators can change them. The portable zip has no helper: there, restart Files Save as administrator instead.</value></data>
+  <data name="Help_5_Title" xml:space="preserve"><value>Your Windows folders</value></data>
+  <data name="Help_5_Body" xml:space="preserve"><value>Desktop, Documents, Downloads, Pictures, Music and Videos are moved the way Windows itself does it: the files are copied and checked, then Windows is told the folder's new place, so every app finds it there. Folders that OneDrive backs up are left alone; turn off their backup in OneDrive first.</value></data>
+  <data name="Help_6_Title" xml:space="preserve"><value>Store apps and games</value></data>
+  <data name="Help_6_Body" xml:space="preserve"><value>Microsoft Store apps are moved by Windows itself; Files Save only asks it to. Games are best moved from their launcher (Steam: Settings &gt; Storage), so the launcher keeps updating them. Files Save shows where they are and how big they are.</value></data>
+  <data name="Help_7_Title" xml:space="preserve"><value>Cleaning up</value></data>
+  <data name="Help_7_Body" xml:space="preserve"><value>Caches are files that apps rebuild by themselves, so removing them is safe; a program may be slower the first time afterwards. Everything goes to the Recycle Bin unless you choose otherwise in Advanced mode, and anything in use is skipped. Folders left behind are never selected for you: check each one before removing it.</value></data>
+  <data name="Help_8_Title" xml:space="preserve"><value>If something goes wrong</value></data>
+  <data name="Help_8_Body" xml:space="preserve"><value>If the PC turns off during a move, Files Save finishes or undoes it the next time it starts. History checks every moved folder: if a drive got a new letter or a link was changed, choose Repair link. If a drive is missing, reconnect it. To tell us about a problem, use Settings &gt; Report a problem.</value></data>
+  <data name="Help_9_Title" xml:space="preserve"><value>Uninstalling Files Save</value></data>
+  <data name="Help_9_Body" xml:space="preserve"><value>Moved folders keep working after Files Save is removed, because the links are part of Windows. If you want everything back on its original drive, bring the moves back in History before uninstalling. The helper's records stay in the program folder so a later install can still bring moves back.</value></data>
+  <data name="Help_10_Title" xml:space="preserve"><value>Privacy</value></data>
+  <data name="Help_10_Body" xml:space="preserve"><value>Your app list, history and settings stay on this PC. The only thing Files Save downloads is the app rules from GitHub, once a day, and you can turn that off in Settings. Reporting a problem opens a pre-filled form in your browser with your user name removed; nothing is sent until you submit it.</value></data>
+  <data name="Help_Count" xml:space="preserve"><value>10</value></data>
+  <data name="Check_NoLinks" xml:space="preserve"><value>No links on the way</value></data>
+  <data name="Check_ProtectedTarget" xml:space="preserve"><value>Protected target folder</value></data>
+  <data name="Check_AdminOnly" xml:space="preserve"><value>Only administrators can change it</value></data>
 </root>

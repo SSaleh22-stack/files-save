@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/FilesSave.Core/FilesSave.Core.csproj" />
     <Project Path="src/FilesSave.Cli/FilesSave.Cli.csproj" />
+    <Project Path="src/FilesSave.Helper/FilesSave.Helper.csproj" />
     <Project Path="src/FilesSave.App/FilesSave.App.csproj">
       <Platform Solution="*|Any CPU" Project="x64" />
     </Project>

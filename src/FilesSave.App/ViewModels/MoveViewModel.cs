@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using FilesSave.App.Controls;
 using FilesSave.App.Localization;
 using FilesSave.App.Services;
+using FilesSave.Core.Elevation;
 using FilesSave.Core.Journal;
 using FilesSave.Core.Moving;
 using Microsoft.UI.Xaml.Controls;
@@ -150,35 +151,84 @@ public sealed partial class MoveViewModel : ObservableObject
         var watch = Stopwatch.StartNew();
         var results = new List<MoveResult>();
 
-        for (int i = 0; i < request.Items.Count; i++)
+        // Folders the app can't change on its own go through the elevated helper: one administrator prompt per batch.
+        bool[] elevatedItem = request.Items
+            .Select(i => back
+                ? ElevatedTag.IsMirror(AppServices.Journal.Get(request.BringBackOperationId!.Value)?.Tag)
+                : ElevatedOperations.NeedsAdministrator(i.Source))
+            .ToArray();
+        HelperConnection? helper = null;
+        ElevatedOperations? elevated = null;
+        try
         {
-            var item = request.Items[i];
-            FolderText = request.Items.Count > 1 ? L10n.F("Move_FolderOf", i + 1, request.Items.Count, Fmt.Ltr(item.Source)) : Fmt.Ltr(item.Source);
-            SetPhase("checking");
-            long before = doneBefore;
-            var progress = new Progress<MoveProgress>(p => OnProgress(p, before, total, watch));
-
-            MoveResult result;
-            try
+            bool mustUseHelper = back && elevatedItem[0];
+            if (elevatedItem.Any(e => e) && (mustUseHelper || !ShellActions.IsAdministrator()) && AppServices.HelperPath is { } helperPath)
             {
-                result = back
-                    ? await engine.BringBackAsync(request.BringBackOperationId!.Value, progress, _cts.Token)
-                    : await engine.MoveAsync(item.Source, item.Target, request.Options, progress, _cts.Token);
+                SetPhase("checking");
+                StageText = L10n.T("Move_StageAdmin");
+                try
+                {
+                    helper = await HelperLauncher.StartAsync(helperPath, _cts.Token);
+                    elevated = new ElevatedOperations(AppServices.Journal, helper);
+                    StageText = L10n.T("Move_StageChecking");
+                }
+                catch (HelperDeclinedException)
+                {
+                    Finish(results, request, failed: new MoveResult(0, OperationState.Rejected, L10n.T("Move_AdminDeclined")));
+                    return;
+                }
+                catch (Exception ex) when (ex is HelperException or OperationCanceledException or System.ComponentModel.Win32Exception)
+                {
+                    CrashLog.Write("The helper didn't start", ex);
+                    Finish(results, request, failed: new MoveResult(0, OperationState.Rejected, L10n.F("Move_HelperFailed", ex.Message)));
+                    return;
+                }
             }
-            catch (Exception ex)
+            else if (mustUseHelper)
             {
-                CrashLog.Write("Move failed unexpectedly", ex);
-                result = new MoveResult(0, OperationState.NeedsAttention, ex.Message);
-            }
-            results.Add(result);
-            if (!result.Succeeded)
-            {
-                Finish(results, request, failed: result);
+                Finish(results, request, failed: new MoveResult(0, OperationState.Rejected, L10n.T("Move_HelperMissing")));
                 return;
             }
-            doneBefore += item.Bytes ?? 0;
+
+            for (int i = 0; i < request.Items.Count; i++)
+            {
+                var item = request.Items[i];
+                FolderText = request.Items.Count > 1 ? L10n.F("Move_FolderOf", i + 1, request.Items.Count, Fmt.Ltr(item.Source)) : Fmt.Ltr(item.Source);
+                SetPhase("checking");
+                long before = doneBefore;
+                var progress = new Progress<MoveProgress>(p => OnProgress(p, before, total, watch));
+                bool viaHelper = elevated is not null && elevatedItem[i];
+
+                MoveResult result;
+                try
+                {
+                    result = (back, viaHelper) switch
+                    {
+                        (true, true) => await elevated!.BringBackAsync(request.BringBackOperationId!.Value, progress, _cts.Token),
+                        (true, false) => await engine.BringBackAsync(request.BringBackOperationId!.Value, progress, _cts.Token),
+                        (false, true) => await elevated!.MoveAsync(item.Source, item.Target, request.Options, progress, _cts.Token),
+                        _ => await engine.MoveAsync(item.Source, item.Target, request.Options, progress, _cts.Token),
+                    };
+                }
+                catch (Exception ex)
+                {
+                    CrashLog.Write("Move failed unexpectedly", ex);
+                    result = new MoveResult(0, OperationState.NeedsAttention, ex.Message);
+                }
+                results.Add(result);
+                if (!result.Succeeded)
+                {
+                    Finish(results, request, failed: result);
+                    return;
+                }
+                doneBefore += item.Bytes ?? 0;
+            }
+            Finish(results, request, failed: null);
         }
-        Finish(results, request, failed: null);
+        finally
+        {
+            if (helper is not null) await helper.DisposeAsync();
+        }
     }
 
     private void OnProgress(MoveProgress p, long doneBefore, long total, Stopwatch watch)
@@ -292,7 +342,7 @@ public sealed partial class MoveViewModel : ObservableObject
             var reasons = failed.Preflight?.Failures.Select(c => c.Detail).ToList();
             ResultMessage = (reasons is { Count: > 0 } ? string.Join(" · ", reasons) : failed.Message)
                             + (results.Count > 1 ? " " + L10n.F("Move_EarlierDone", results.Count - 1) : string.Empty);
-            ShowRestartAsAdmin = !ShellActions.IsAdministrator() &&
+            ShowRestartAsAdmin = AppServices.HelperPath is null && !ShellActions.IsAdministrator() &&
                                  (failed.Preflight?.Failures.Any(c => c.Name == "Everything can be read") == true
                                   || failed.Message.Contains("denied", StringComparison.OrdinalIgnoreCase));
         }

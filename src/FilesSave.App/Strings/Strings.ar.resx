@@ -387,4 +387,47 @@
   <data name="Settings_Releases" xml:space="preserve"><value>الإصدارات والملاحظات</value></data>
   <data name="App_Stage" xml:space="preserve"><value>تجريبي</value></data>
   <data name="Cleanup_Measuring" xml:space="preserve"><value>جارٍ قياس ذاكرات التخزين المؤقت…</value></data>
+  <data name="Move_StageAdmin" xml:space="preserve"><value>بانتظار إذن المسؤول…</value></data>
+  <data name="Move_AdminDeclined" xml:space="preserve"><value>لم يُمنح إذن المسؤول، لذلك لم يتغير شيء.</value></data>
+  <data name="Move_HelperFailed" xml:space="preserve"><value>لم يبدأ مساعد المسؤول ({0}). لم يتغير شيء.</value></data>
+  <data name="Move_HelperMissing" xml:space="preserve"><value>نُفذ هذا النقل بصلاحيات المسؤول. ثبّت Files Save لإعادته.</value></data>
+  <data name="Check_ReadableAdmin" xml:space="preserve"><value>بعض الملفات تحتاج إذن المسؤول، وسيطلبه Windows عند النقل.</value></data>
+  <data name="Admin_HelperTitle" xml:space="preserve"><value>سيطلب Windows إذن المسؤول</value></data>
+  <data name="Admin_HelperMessage" xml:space="preserve"><value>هذا المجلد في مكان لا يغيّره إلا المسؤولون. عند نقله يطلب Windows الإذن مرة واحدة، ويتولى مساعد Files Save النقل.</value></data>
+  <data name="History_Repair" xml:space="preserve"><value>إصلاح الرابط</value></data>
+  <data name="Repair_Title" xml:space="preserve"><value>إصلاح الرابط</value></data>
+  <data name="Repair_Body" xml:space="preserve"><value>سيشير {0} إلى {1} مجدداً. لن يُنسخ أو يُحذف أي ملف.</value></data>
+  <data name="Repair_Done" xml:space="preserve"><value>تم الإصلاح. يجد التطبيق مجلده مجدداً.</value></data>
+  <data name="Home_ElevatedTitle" xml:space="preserve"><value>توقف نقل بصلاحيات المسؤول</value></data>
+  <data name="Home_ElevatedMessage" xml:space="preserve"><value>يحتاج مساعد Files Save إلى إكماله أو إعادة كل شيء كما كان. سيطلب Windows إذن المسؤول.</value></data>
+  <data name="Home_ElevatedFinish" xml:space="preserve"><value>الإكمال الآن</value></data>
+  <data name="Apps_NewFilter" xml:space="preserve"><value>جديد هذا الأسبوع</value></data>
+  <data name="Apps_NewBadge" xml:space="preserve"><value>جديد</value></data>
+  <data name="Details_CopyPath" xml:space="preserve"><value>نسخ المسار</value></data>
+  <data name="Nav_Help" xml:space="preserve"><value>المساعدة</value></data>
+  <data name="Help_Subtitle" xml:space="preserve"><value>كيف يعمل Files Save، وما الذي يغيّره، وماذا تفعل إذا حدث خطأ.</value></data>
+  <data name="Help_1_Title" xml:space="preserve"><value>ما الذي يفعله Files Save</value></data>
+  <data name="Help_1_Body" xml:space="preserve"><value>يعرض كل التطبيقات المثبتة، ويبيّن أين يُحفظ كل تطبيق وبياناته وكم تشغل من مساحة، وينقلها إلى قرص آخر. يواصل Windows والتطبيق إيجاد كل شيء في المسار القديم، ويمكن التراجع عن أي نقل.</value></data>
+  <data name="Help_2_Title" xml:space="preserve"><value>ماذا يحدث عند نقل مجلد</value></data>
+  <data name="Help_2_Body" xml:space="preserve"><value>يتحقق Files Save أولاً من المجلد والقرص الهدف. ينسخ كل شيء مع أذونات المجلد ويتأكد أن النسخة مطابقة ملفاً ملفاً، ثم يضع الأصل جانباً ويترك في المسار القديم رابطاً يشير إلى النسخة. لا يُحذف الأصل إلا بعد أن يعمل الرابط. وإذا فشل أي شيء قبل ذلك، يُعاد المجلد كما كان تماماً.</value></data>
+  <data name="Help_3_Title" xml:space="preserve"><value>التراجع عن النقل</value></data>
+  <data name="Help_3_Body" xml:space="preserve"><value>افتح السجل واختر «إعادة» بجانب عملية النقل. تُنسخ البيانات إلى مكانها الأصلي ويُتحقق منها، ثم تُحذف النسخة الموجودة على القرص الآخر. تبقى التغييرات التي أجراها التطبيق بعد النقل.</value></data>
+  <data name="Help_4_Title" xml:space="preserve"><value>إذن المسؤول</value></data>
+  <data name="Help_4_Body" xml:space="preserve"><value>لا يمكن تغيير المجلدات في Program Files وProgramData إلا بصلاحيات المسؤول. عند نقل أحدها يطلب Windows الإذن مرة واحدة، ويتولى النقلَ مساعد صغير يأتي مع Files Save. يُنقل المجلد إلى «Program Files (Moved)» على القرص الآخر، ولا يغيّره إلا المسؤولون، ويحتفظ بأذوناته. أما المجلد الذي يستطيع مستخدمون آخرون تغييره أيضاً (وهو شائع في ProgramData) فلا يُنقل بصلاحيات المسؤول، لأن أحداً قد يبدّل ما فيه أثناء النقل. يتحقق المساعد من كل مجلد بنفسه، ويحفظ سجلاته في مكان لا يغيّره إلا المسؤولون. النسخة المحمولة (zip) لا تحوي المساعد، فأعد تشغيل Files Save كمسؤول بدلاً من ذلك.</value></data>
+  <data name="Help_5_Title" xml:space="preserve"><value>مجلدات Windows الخاصة بك</value></data>
+  <data name="Help_5_Body" xml:space="preserve"><value>تُنقل مجلدات سطح المكتب والمستندات والتنزيلات والصور والموسيقى ومقاطع الفيديو بالطريقة التي يستخدمها Windows نفسه: تُنسخ الملفات ويُتحقق منها، ثم يُبلَّغ Windows بالمكان الجديد للمجلد، فتجده كل التطبيقات هناك. تُترك المجلدات التي يحفظ OneDrive نسخة منها؛ أوقف نسخها الاحتياطي في OneDrive أولاً.</value></data>
+  <data name="Help_6_Title" xml:space="preserve"><value>تطبيقات المتجر والألعاب</value></data>
+  <data name="Help_6_Body" xml:space="preserve"><value>ينقل Windows تطبيقات Microsoft Store بنفسه، ويكتفي Files Save بطلب ذلك منه. والأفضل نقل الألعاب من مشغّلها (Steam: الإعدادات &gt; التخزين) حتى يواصل تحديثها. يعرض Files Save مكانها وحجمها.</value></data>
+  <data name="Help_7_Title" xml:space="preserve"><value>التنظيف</value></data>
+  <data name="Help_7_Body" xml:space="preserve"><value>ذاكرات التخزين المؤقت ملفات تعيد التطبيقات بناءها بنفسها، لذا فحذفها آمن، وقد يكون البرنامج أبطأ في أول مرة بعدها. يذهب كل شيء إلى سلة المحذوفات ما لم تختر غير ذلك في الوضع المتقدم، ويُتخطى أي شيء قيد الاستخدام. لا تُحدَّد المجلدات المتروكة نيابة عنك أبداً: تحقق من كل منها قبل حذفه.</value></data>
+  <data name="Help_8_Title" xml:space="preserve"><value>إذا حدث خطأ</value></data>
+  <data name="Help_8_Body" xml:space="preserve"><value>إذا انطفأ الجهاز أثناء النقل، يكمله Files Save أو يتراجع عنه عند تشغيله التالي. يفحص السجل كل مجلد منقول: إذا تغيّر حرف قرص أو تغيّر رابط، اختر «إصلاح الرابط». وإذا كان القرص مفقوداً فأعد توصيله. ولإبلاغنا بمشكلة استخدم الإعدادات &gt; الإبلاغ عن مشكلة.</value></data>
+  <data name="Help_9_Title" xml:space="preserve"><value>إزالة Files Save</value></data>
+  <data name="Help_9_Body" xml:space="preserve"><value>تستمر المجلدات المنقولة في العمل بعد إزالة Files Save، لأن الروابط جزء من Windows. إذا أردت إعادة كل شيء إلى قرصه الأصلي، فأعد عمليات النقل من السجل قبل الإزالة. تبقى سجلات المساعد في مجلد البرنامج حتى يتمكن تثبيت لاحق من إعادة عمليات النقل.</value></data>
+  <data name="Help_10_Title" xml:space="preserve"><value>الخصوصية</value></data>
+  <data name="Help_10_Body" xml:space="preserve"><value>تبقى قائمة تطبيقاتك وسجلك وإعداداتك على هذا الجهاز. الشيء الوحيد الذي ينزّله Files Save هو قواعد التطبيقات من GitHub مرة يومياً، ويمكنك إيقاف ذلك من الإعدادات. يفتح الإبلاغ عن مشكلة نموذجاً مملوءاً في متصفحك مع حذف اسم المستخدم، ولا يُرسل شيء حتى ترسله أنت.</value></data>
+  <data name="Help_Count" xml:space="preserve"><value>10</value></data>
+  <data name="Check_NoLinks" xml:space="preserve"><value>لا روابط في المسار</value></data>
+  <data name="Check_ProtectedTarget" xml:space="preserve"><value>مجلد هدف محمي</value></data>
+  <data name="Check_AdminOnly" xml:space="preserve"><value>لا يغيّره إلا المسؤولون</value></data>
 </root>

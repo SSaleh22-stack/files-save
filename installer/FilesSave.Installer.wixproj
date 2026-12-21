@@ -1,0 +1,25 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+
+  <!--
+    Builds the all-users MSI from a folder that release.ps1 has already published to.
+    dotnet build installer\FilesSave.Installer.wixproj -c Release -p:PublishDir=<folder> -p:ProductVersion=1.0.0 -p:LicenseRtf=<file>
+  -->
+  <PropertyGroup>
+    <OutputName>FilesSave</OutputName>
+    <Platform>x64</Platform>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <ProductVersion Condition="'$(ProductVersion)' == ''">1.0.0</ProductVersion>
+    <!--
+      ICE03/ICE60: .NET and Windows App SDK resource files carry language codes the validator rejects; harmless.
+      ICE38/ICE43/ICE57: they assume the Start menu is per-user, but this package installs for all users
+      (ALLUSERS=1), where the shortcut's key path correctly lives under HKLM.
+    -->
+    <SuppressIces>ICE03;ICE60;ICE38;ICE43;ICE57</SuppressIces>
+    <DefineConstants>PublishDir=$(PublishDir);ProductVersion=$(ProductVersion);LicenseRtf=$(LicenseRtf);IconFile=$(MSBuildThisFileDirectory)..\src\FilesSave.App\Assets\AppIcon.ico</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+  </ItemGroup>
+
+</Project>

@@ -42,6 +42,8 @@ public sealed partial class HomeViewModel : ObservableObject
 
     [ObservableProperty] public partial string Subtitle { get; set; } = string.Empty;
     [ObservableProperty] public partial bool ShowLowSpace { get; set; }
+    [ObservableProperty] public partial bool ShowElevatedRecovery { get; set; }
+    [ObservableProperty] public partial bool IsRecoveringElevated { get; set; }
     [ObservableProperty] public partial string LowSpaceTitle { get; set; } = string.Empty;
     [ObservableProperty] public partial string LowSpaceMessage { get; set; } = string.Empty;
     [ObservableProperty] public partial string RecommendationsSubtitle { get; set; } = string.Empty;
@@ -126,6 +128,7 @@ public sealed partial class HomeViewModel : ObservableObject
             : L10n.F("Home_HealthBroken", broken);
         HealthDetail = L10n.T("Home_HealthChecked");
 
+        ShowElevatedRecovery = AppServices.HelperPath is not null && AppServices.PendingElevatedCount > 0;
         var recovered = AppServices.RecoveredAtStartup;
         ShowRecovery = recovered.Count > 0;
         RecoveryMessage = recovered.Count == 0 ? string.Empty : L10n.F("Home_Recovered", recovered.Count);

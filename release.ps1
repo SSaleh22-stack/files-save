@@ -1,6 +1,10 @@
-# Builds the release zip: the app and the fsave command line, self-contained (nothing else to install).
-# Usage:  .\release.ps1            -> artifacts\FilesSave-<version>-win-x64.zip
-#         .\release.ps1 -Rid win-arm64
+# Builds the release: an all-users MSI installer and a portable zip, both self-contained (nothing else to install).
+# Usage:  .\release.ps1                 -> artifacts\FilesSave-<version>-win-x64.msi and .zip
+#
+# Signing switches on by itself once a certificate is configured, through environment variables:
+#   FILESSAVE_SIGN_THUMBPRINT   SHA-1 thumbprint of a code-signing certificate in your certificate store, or
+#   FILESSAVE_SIGN_DLIB + FILESSAVE_SIGN_METADATA   Azure Trusted Signing (signtool /dlib /dmdf)
+#   FILESSAVE_SIGN_TIMESTAMP    timestamp server (default http://timestamp.digicert.com)
 param([string]$Rid = "win-x64")
 
 $ErrorActionPreference = "Stop"
@@ -10,38 +14,82 @@ if (-not $env:NUGET_PACKAGES -and (Test-Path "D:\Tools\nuget")) { $env:NUGET_PAC
 
 $props = [xml](Get-Content "$PSScriptRoot\Directory.Build.props")
 $group = $props.Project.PropertyGroup
-$version = "$($group.VersionPrefix)" + $(if ($group.VersionSuffix) { "-$($group.VersionSuffix)" } else { "" })
+$numeric = "$($group.VersionPrefix)".Trim()
+$version = $numeric + $(if ("$($group.VersionSuffix)".Trim()) { "-$("$($group.VersionSuffix)".Trim())" } else { "" })
 $platform = if ($Rid -eq "win-arm64") { "ARM64" } else { "x64" }
 
 $artifacts = Join-Path $PSScriptRoot "artifacts"
-$out = Join-Path $artifacts "FilesSave-$version-$Rid"
-if (Test-Path $out) { Remove-Item $out -Recurse -Force }
-New-Item -ItemType Directory -Force $out | Out-Null
+$stage = Join-Path $artifacts "stage-$Rid"
+$portable = Join-Path $artifacts "FilesSave-$version-$Rid"
+foreach ($dir in $stage, $portable) { if (Test-Path $dir) { Remove-Item $dir -Recurse -Force } }
+New-Item -ItemType Directory -Force $stage | Out-Null
 
 & $dotnet test "$PSScriptRoot\tests\FilesSave.Core.Tests" -nologo -c Release
 if ($LASTEXITCODE -ne 0) { throw "Tests failed; no release built." }
 
-# The command line first, then the app: both share the same .NET runtime files in one folder.
-& $dotnet publish "$PSScriptRoot\src\FilesSave.Cli" -nologo -c Release -r $Rid --self-contained true -o $out
+# The command line and the helper first, then the app: all share the same .NET runtime files in one folder.
+& $dotnet publish "$PSScriptRoot\src\FilesSave.Cli" -nologo -c Release -r $Rid --self-contained true -o $stage
 if ($LASTEXITCODE -ne 0) { throw "Publishing fsave failed." }
-& $dotnet publish "$PSScriptRoot\src\FilesSave.App" -nologo -c Release -r $Rid -p:Platform=$platform --self-contained true -o $out
+& $dotnet publish "$PSScriptRoot\src\FilesSave.Helper" -nologo -c Release -r $Rid --self-contained true -o $stage
+if ($LASTEXITCODE -ne 0) { throw "Publishing the helper failed." }
+& $dotnet publish "$PSScriptRoot\src\FilesSave.App" -nologo -c Release -r $Rid -p:Platform=$platform --self-contained true -o $stage
 if ($LASTEXITCODE -ne 0) { throw "Publishing the app failed." }
 
-Get-ChildItem $out -Filter *.pdb -Recurse | Remove-Item -Force
+Get-ChildItem $stage -Filter *.pdb -Recurse | Remove-Item -Force
 foreach ($doc in "README.md", "LICENSE", "CHANGELOG.md") {
-    if (Test-Path "$PSScriptRoot\$doc") { Copy-Item "$PSScriptRoot\$doc" $out }
+    if (Test-Path "$PSScriptRoot\$doc") { Copy-Item "$PSScriptRoot\$doc" $stage }
 }
 
-# Smoke test: both programs start from the release folder.
-& "$out\fsave.exe" drives | Out-Null
+# ---------------------------------------------------------------- signing (only when configured)
+function Find-SignTool {
+    $kits = "${env:ProgramFiles(x86)}\Windows Kits\10\bin"
+    if (-not (Test-Path $kits)) { return $null }
+    Get-ChildItem $kits -Recurse -Filter signtool.exe -ErrorAction SilentlyContinue |
+        Where-Object { $_.Directory.Name -eq "x64" } | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+}
+$signArgs = $null
+if ($env:FILESSAVE_SIGN_THUMBPRINT) { $signArgs = @("/sha1", $env:FILESSAVE_SIGN_THUMBPRINT) }
+elseif ($env:FILESSAVE_SIGN_DLIB -and $env:FILESSAVE_SIGN_METADATA) { $signArgs = @("/dlib", $env:FILESSAVE_SIGN_DLIB, "/dmdf", $env:FILESSAVE_SIGN_METADATA) }
+$signTool = if ($signArgs) { Find-SignTool } else { $null }
+if ($signArgs -and -not $signTool) { throw "Signing is configured but signtool.exe wasn't found (install the Windows SDK)." }
+$timestamp = if ($env:FILESSAVE_SIGN_TIMESTAMP) { $env:FILESSAVE_SIGN_TIMESTAMP } else { "http://timestamp.digicert.com" }
+function Sign-Files([string[]]$files) {
+    if (-not $signTool) { return }
+    & $signTool sign /fd SHA256 /tr $timestamp /td SHA256 @signArgs @files
+    if ($LASTEXITCODE -ne 0) { throw "Signing failed." }
+}
+if ($signTool) {
+    Write-Host "Signing with $signTool"
+    Sign-Files (Get-ChildItem $stage -File | Where-Object { $_.Name -in "FilesSave.exe", "FilesSave.Helper.exe", "fsave.exe" -or $_.Name -like "FilesSave*.dll" } | ForEach-Object FullName)
+} else {
+    Write-Host "Not signing: no certificate configured (see the top of release.ps1)."
+}
+
+# Smoke test: the command line starts from the release folder.
+& "$stage\fsave.exe" drives | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "fsave.exe doesn't start from the release folder." }
 
-$zip = "$out.zip"
+# ---------------------------------------------------------------- portable zip (no admin helper: it only runs from Program Files)
+Copy-Item $stage $portable -Recurse
+Get-ChildItem $portable -Filter "FilesSave.Helper.*" | Remove-Item -Force
+$zip = "$portable.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
-Compress-Archive -Path "$out\*" -DestinationPath $zip -CompressionLevel Optimal
-$hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
-"$hash  $(Split-Path $zip -Leaf)" | Set-Content "$zip.sha256" -Encoding ascii
+Compress-Archive -Path "$portable\*" -DestinationPath $zip -CompressionLevel Optimal
 
-Write-Host ""
-Write-Host "Release: $zip ($([math]::Round((Get-Item $zip).Length / 1MB, 1)) MB)"
-Write-Host "SHA-256: $hash"
+# ---------------------------------------------------------------- MSI
+$rtf = Join-Path $artifacts "License.rtf"
+$escaped = (Get-Content "$PSScriptRoot\LICENSE" -Raw).Replace('\', '\\').Replace('{', '\{').Replace('}', '\}') -replace "`r?`n", "\par`r`n"
+Set-Content $rtf -Encoding ascii -Value ("{\rtf1\ansi\deff0{\fonttbl{\f0\fswiss Segoe UI;}}\fs18`r`n" + $escaped + "}")
+$msiOut = Join-Path $artifacts "msi-$Rid"
+& $dotnet build "$PSScriptRoot\installer\FilesSave.Installer.wixproj" -nologo -c Release -o $msiOut `
+    "-p:PublishDir=$stage" "-p:ProductVersion=$numeric" "-p:LicenseRtf=$rtf"
+if ($LASTEXITCODE -ne 0) { throw "Building the MSI failed." }
+$msi = Join-Path $artifacts "FilesSave-$version-$Rid.msi"
+Move-Item (Join-Path $msiOut "FilesSave.msi") $msi -Force
+Sign-Files @($msi)
+
+foreach ($file in $zip, $msi) {
+    $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLowerInvariant()
+    "$hash  $(Split-Path $file -Leaf)" | Set-Content "$file.sha256" -Encoding ascii
+    Write-Host ("{0} ({1} MB)  SHA-256 {2}" -f $file, [math]::Round((Get-Item $file).Length / 1MB, 1), $hash)
+}

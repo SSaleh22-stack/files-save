@@ -64,6 +64,8 @@ public static class MovePlanner
     {
         var appFolder = SanitizeFolderName(app.Name);
         var leaf = SanitizeFolderName(Path.GetFileName(PathSafety.Normalize(location.Path)));
+        // Program folders go into the protected container, whatever folder name is set for other moves.
+        if (FileSystem.ProtectedContainer.IsSystemLocation(location.Path)) folderName = FileSystem.ProtectedContainer.FolderName;
         var root = Path.Combine(EnsureRoot(driveRoot), SanitizeFolderName(folderName));
         var candidate = Comparable(leaf) == Comparable(appFolder)
             ? Path.Combine(root, appFolder)

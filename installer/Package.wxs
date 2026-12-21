@@ -1,0 +1,38 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+  <!-- Installs Files Save for all users into Program Files, so the elevated helper sits where only administrators can change it. -->
+  <Package Name="Files Save"
+           Manufacturer="SSaleh22-stack"
+           Version="$(var.ProductVersion)"
+           UpgradeCode="6F2D3C8A-5E41-4B7A-9C0D-2B8E4F1A7C35"
+           Scope="perMachine"
+           Compressed="yes">
+
+    <SummaryInformation Description="Files Save $(var.ProductVersion)" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Files Save is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AppIcon" SourceFile="$(var.IconFile)" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/SSaleh22-stack/files-save" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/SSaleh22-stack/files-save/issues" />
+
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseRtf)" />
+    <ui:WixUI Id="WixUI_Minimal" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Files Save">
+        <Files Include="$(var.PublishDir)\**" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut">
+        <Shortcut Id="AppShortcut" Name="Files Save" Description="See where your apps live and move them to another drive"
+                  Target="[INSTALLFOLDER]FilesSave.exe" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" />
+        <RegistryValue Root="HKLM" Key="Software\Files Save" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+  </Package>
+</Wix>

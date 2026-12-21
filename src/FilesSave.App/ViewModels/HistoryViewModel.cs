@@ -11,9 +11,12 @@ namespace FilesSave.App.ViewModels;
 
 public sealed class OperationItemViewModel
 {
-    public OperationItemViewModel(Operation op, LinkHealth? health)
+    public OperationItemViewModel(Operation op, HealthItem? healthItem)
     {
         Operation = op;
+        var health = healthItem?.Status;
+        HealthDetail = healthItem is { Status: not LinkHealth.Ok } ? healthItem.Detail : null;
+        RepairPlan = healthItem is { Status: not LinkHealth.Ok } ? LinkRepair.Plan(healthItem) : null;
         When = Fmt.When(op.CreatedUtc);
         var folder = Path.GetFileName(op.Kind == OperationKind.Move ? op.Source : op.Target);
         bool stopped = op.State is OperationState.Rejected or OperationState.RolledBack or OperationState.NeedsAttention;
@@ -51,7 +54,8 @@ public sealed class OperationItemViewModel
         };
         CanBringBack = op.Kind == OperationKind.Move && op.State == OperationState.Completed && health == LinkHealth.Ok;
         CanMoveFolderBack = op.Kind == OperationKind.MoveUserFolder && op.RelatedId is null && op.State == OperationState.Completed;
-        ActionText = CanBringBack ? L10n.T("History_BringBack")
+        ActionText = CanRepair ? L10n.T("History_Repair")
+            : CanBringBack ? L10n.T("History_BringBack")
             : CanMoveFolderBack ? L10n.T("Folders_MoveBack")
             : L10n.T("History_Details");
         IsProblem = op.State is OperationState.NeedsAttention or OperationState.Rejected or OperationState.RolledBack
@@ -72,6 +76,9 @@ public sealed class OperationItemViewModel
     }
 
     public bool CanMoveFolderBack { get; }
+    public RepairPlan? RepairPlan { get; }
+    public bool CanRepair => RepairPlan is not null;
+    public string? HealthDetail { get; }
 
     public Operation Operation { get; }
     public long Id => Operation.Id;
@@ -105,7 +112,7 @@ public sealed partial class HistoryViewModel : ObservableObject
         var journal = AppServices.Journal;
         var health = HealthChecker.Check(journal).ToDictionary(h => h.Move.Id);
         _all = journal.List(500)
-            .Select(op => new OperationItemViewModel(op, health.TryGetValue(op.Id, out var h) ? h.Status : null))
+            .Select(op => new OperationItemViewModel(op, health.TryGetValue(op.Id, out var h) ? h : null))
             .ToList();
 
         int broken = health.Values.Count(h => h.Status != LinkHealth.Ok);

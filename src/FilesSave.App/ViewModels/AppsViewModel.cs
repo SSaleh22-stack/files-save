@@ -35,6 +35,7 @@ public sealed class AppItemViewModel
     }
 
     public InstalledApp App { get; }
+    public bool IsNew => AppServices.Inventory.IsNew(App);
     public string Id => App.Id;
     public string Name => App.Name;
     public string DisplayName => Fmt.Isolate(App.Name);
@@ -68,7 +69,7 @@ public sealed partial class AppsViewModel : ObservableObject
     public IReadOnlyList<FilterOption> StatusOptions { get; } =
     [
         new("all", L10n.T("Apps_AllStatuses")), new("safe", L10n.T("Rating_Safe")), new("caution", L10n.T("Rating_Caution")),
-        new("notmovable", L10n.T("Rating_NotMovable")), new("moved", L10n.T("Rating_Moved")),
+        new("notmovable", L10n.T("Rating_NotMovable")), new("moved", L10n.T("Rating_Moved")), new("new", L10n.T("Apps_NewFilter")),
     ];
     public IReadOnlyList<FilterOption> SortOptions { get; } =
     [
@@ -165,6 +166,7 @@ public sealed partial class AppsViewModel : ObservableObject
                 "safe" => i.App.Rating == Rating.Safe,
                 "caution" => i.App.Rating == Rating.Caution,
                 "notmovable" => i.App.Rating == Rating.NotMovable,
+                "new" => i.IsNew,
                 _ => i.App.Rating == Rating.Moved,
             });
         items = SelectedSort?.Key == "name"

@@ -96,6 +96,11 @@ public sealed partial class FoldersPage : Page
         }
     }
 
+    private void CopyPath_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string path }) ShellActions.CopyText(path);
+    }
+
     private void Open_Click(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement { Tag: string path }) ShellActions.OpenFolder(path);

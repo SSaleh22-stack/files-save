@@ -7,12 +7,13 @@ using FilesSave.Core.Sizing;
 namespace FilesSave.App.Services;
 
 /// <summary>
-/// Scans installed apps, then measures their folders and the user folders in the background.
-/// Raises <see cref="Changed"/> on the UI thread as results arrive.
+/// Shows the last scan at once (from the saved copy), then scans installed apps again and measures their
+/// folders and the user folders in the background. Raises <see cref="Changed"/> on the UI thread as results arrive.
 /// </summary>
 public sealed partial class InventoryService : ObservableObject
 {
     private Task? _running;
+    private Dictionary<string, DateTime>? _firstSeen;
 
     [ObservableProperty]
     public partial bool IsScanning { get; set; }
@@ -22,9 +23,15 @@ public sealed partial class InventoryService : ObservableObject
 
     public DateTime? LastScan { get; private set; }
 
+    /// <summary>True while the list shown comes from the saved copy of the last scan.</summary>
+    public bool IsFromCache { get; private set; }
+
     public IReadOnlyList<InstalledApp> Apps { get; private set; } = [];
 
     public IReadOnlyList<VolumeDetails> Drives { get; private set; } = [];
+
+    /// <summary>Apps first seen in the last 7 days.</summary>
+    public IReadOnlySet<string> NewAppIds { get; private set; } = new HashSet<string>();
 
     /// <summary>Total size of Desktop, Documents, Downloads, Pictures, Music and Videos per drive root.</summary>
     public IReadOnlyDictionary<string, long> UserFolderBytesByDrive { get; private set; } = new Dictionary<string, long>();
@@ -34,6 +41,8 @@ public sealed partial class InventoryService : ObservableObject
     public bool HasScanned => LastScan is not null;
 
     public InstalledApp? Find(string id) => Apps.FirstOrDefault(a => a.Id == id);
+
+    public bool IsNew(InstalledApp app) => NewAppIds.Contains(app.Id);
 
     /// <summary>Starts a scan, or returns the one already running.</summary>
     public Task RefreshAsync()
@@ -46,13 +55,36 @@ public sealed partial class InventoryService : ObservableObject
     private async Task RunAsync()
     {
         IsScanning = true;
+        InventorySnapshot? cached = null;
+        if (Apps.Count == 0)
+        {
+            cached = await Task.Run(() => InventoryCache.Load());
+            if (cached is not null)
+            {
+                Apps = cached.Apps;
+                UserFolderBytesByDrive = cached.UserFolderBytesByDrive;
+                _firstSeen = cached.FirstSeenUtc;
+                NewAppIds = InventoryCache.NewApps(cached.FirstSeenUtc, DateTime.UtcNow);
+                Drives = await Task.Run(Volumes.All);
+                LastScan = cached.SavedUtc.ToLocalTime();
+                IsFromCache = true;
+                Changed?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
         try
         {
+            var previous = Apps;
             var (apps, drives) = await Task.Run(() => (new AppInventory(AppServices.Rules).Scan(), Volumes.All()));
             if (DemoApp() is { } demo) apps = apps.Append(demo).ToList();
+            InventoryCache.CarryOverSizes(apps, previous);
+            var now = DateTime.UtcNow;
+            _firstSeen = InventoryCache.UpdateFirstSeen(_firstSeen ?? (previous.Count > 0 ? null : cached?.FirstSeenUtc), apps, now);
+            NewAppIds = InventoryCache.NewApps(_firstSeen, now);
             Apps = apps;
             Drives = drives;
             LastScan = DateTime.Now;
+            IsFromCache = false;
         }
         finally
         {
@@ -80,6 +112,26 @@ public sealed partial class InventoryService : ObservableObject
             IsMeasuring = false;
         }
         Changed?.Invoke(this, EventArgs.Empty);
+        await SaveAsync();
+    }
+
+    private async Task SaveAsync()
+    {
+        var snapshot = new InventorySnapshot
+        {
+            SavedUtc = DateTime.UtcNow,
+            Apps = Apps.Where(a => a.Id != "demo").ToList(),
+            UserFolderBytesByDrive = new Dictionary<string, long>(UserFolderBytesByDrive, StringComparer.OrdinalIgnoreCase),
+            FirstSeenUtc = _firstSeen ?? new(),
+        };
+        try
+        {
+            await Task.Run(() => InventoryCache.Save(snapshot));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            CrashLog.Write("Saving the app list failed", ex);
+        }
     }
 
     private static InstalledApp? DemoApp()

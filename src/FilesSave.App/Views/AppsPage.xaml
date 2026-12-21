@@ -106,7 +106,14 @@
                                     </Grid.ColumnDefinitions>
                                     <c:AppTile App="{x:Bind App}" TileSize="32" />
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="{x:Bind DisplayName}" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                        <Grid ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{x:Bind DisplayName}" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                            <c:Badge Grid.Column="1" Text="{l:Loc Key=Apps_NewBadge}" Tone="Info" Visibility="{x:Bind l:Ui.Visible(IsNew)}" />
+                                        </Grid>
                                         <TextBlock Text="{x:Bind Publisher}" Style="{StaticResource CaptionSecondaryStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                 </Grid>

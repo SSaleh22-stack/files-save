@@ -51,4 +51,17 @@ public static class Volumes
 
     public static IReadOnlyList<VolumeDetails> All() =>
         DriveInfo.GetDrives().Select(d => Get(d.Name)).ToList();
+
+    /// <summary>The drive letter a volume (by its \\?\Volume{GUID}\ name) is mounted at now, or null.</summary>
+    public static string? RootForVolumeGuid(string volumeGuid)
+    {
+        foreach (var drive in DriveInfo.GetDrives())
+        {
+            var buffer = new char[64];
+            if (GetVolumeNameForVolumeMountPointW(drive.Name, buffer, buffer.Length) &&
+                string.Equals(new string(buffer).TrimEnd('\0'), volumeGuid, StringComparison.OrdinalIgnoreCase))
+                return drive.Name;
+        }
+        return null;
+    }
 }

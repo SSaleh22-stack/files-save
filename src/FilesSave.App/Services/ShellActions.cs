@@ -12,6 +12,15 @@ public static class ShellActions
         Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true });
     }
 
+    /// <summary>Puts text on the clipboard (a folder path, for example).</summary>
+    public static void CopyText(string text)
+    {
+        var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
+        package.SetText(text);
+        Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
+        Windows.ApplicationModel.DataTransfer.Clipboard.Flush();
+    }
+
     public static async Task OpenUriAsync(string uri) =>
         await Windows.System.Launcher.LaunchUriAsync(new Uri(uri));
 
