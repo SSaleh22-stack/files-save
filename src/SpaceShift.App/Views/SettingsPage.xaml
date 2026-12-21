@@ -61,6 +61,23 @@
 
             <Border Style="{StaticResource CardStyle}" Padding="20">
                 <StackPanel Spacing="10">
+                    <TextBlock Text="{l:Loc Key=Settings_Updates}" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <TextBlock Text="{l:Loc Key=Settings_UpdatesNote}" Style="{StaticResource CaptionSecondaryStyle}" TextWrapping="Wrap" />
+                    <TextBlock x:Name="UpdateStatus" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" />
+                    <ProgressBar x:Name="UpdateProgress" Maximum="100" Visibility="Collapsed" />
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button x:Name="InstallUpdateButton" Style="{StaticResource AccentButtonStyle}" Visibility="Collapsed" Click="InstallUpdate_Click" />
+                        <Button x:Name="DownloadPageButton" Content="{l:Loc Key=Update_OpenPage}" Visibility="Collapsed" Click="UpdatePage_Click" />
+                        <Button x:Name="CancelUpdateButton" Content="{l:Loc Key=Common_Cancel}" Visibility="Collapsed" Click="CancelUpdate_Click" />
+                        <Button x:Name="CheckUpdatesButton" Content="{l:Loc Key=Settings_CheckUpdates}" Click="CheckUpdates_Click" />
+                        <HyperlinkButton x:Name="WhatsNewLink" Content="{l:Loc Key=Update_WhatsNew}" Visibility="Collapsed" Click="UpdatePage_Click" />
+                        <ProgressRing x:Name="UpdateRing" Width="18" Height="18" IsActive="False" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Padding="20">
+                <StackPanel Spacing="10">
                     <TextBlock Text="{l:Loc Key=Settings_Rules}" Style="{StaticResource BodyStrongTextBlockStyle}" />
                     <TextBlock Text="{l:Loc Key=Settings_RulesNote}" Style="{StaticResource CaptionSecondaryStyle}" TextWrapping="Wrap" />
                     <TextBlock x:Name="RulesStatus" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" />

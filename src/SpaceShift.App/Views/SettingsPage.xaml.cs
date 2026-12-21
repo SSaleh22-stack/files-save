@@ -47,8 +47,86 @@ public sealed partial class SettingsPage : Page
         VersionText.Text = L10n.F("Settings_Version", AppInfo.Version);
         AutoRulesToggle.IsOn = s.AutoUpdateRules;
         ShowRulesStatus(null);
+        UpdateService.Changed += Update_Changed;
+        ShowUpdate();
         _loading = false;
     }
+
+    protected override void OnNavigatedFrom(NavigationEventArgs e)
+    {
+        UpdateService.Changed -= Update_Changed;
+        base.OnNavigatedFrom(e);
+    }
+
+    // ---------------------------------------------------------------- updates
+
+    private void Update_Changed(object? sender, EventArgs e) => ShowUpdate();
+
+    private void ShowUpdate()
+    {
+        var state = UpdateService.State;
+        var update = UpdateService.Update;
+        var version = update?.Version.ToString(3) ?? string.Empty;
+        bool installHere = update is not null && update.CanInstall && UpdateService.CanInstallItself;
+
+        UpdateStatus.Text = state switch
+        {
+            UpdateState.Checking => L10n.T("Update_Checking"),
+            UpdateState.UpToDate => L10n.F("Update_UpToDate", AppInfo.Version),
+            UpdateState.Available when installHere => L10n.F("Update_Available", version, Fmt.Bytes(update!.InstallerBytes)),
+            UpdateState.Available when !UpdateService.CanInstallItself => L10n.F("Update_AvailablePortable", version),
+            UpdateState.Available => L10n.F("Update_AvailableManual", version),
+            UpdateState.Downloading => L10n.F("Update_Downloading", version, (int)Math.Round(UpdateService.Progress * 100)),
+            UpdateState.Ready => L10n.F("Update_Ready", version),
+            UpdateState.CheckFailed => L10n.T("Update_CheckFailed"),
+            UpdateState.DownloadFailed => L10n.T("Update_DownloadFailed"),
+            UpdateState.NotSigned => L10n.F("Update_NotSigned", version),
+            UpdateState.Busy => L10n.T("Update_Busy"),
+            _ => L10n.F("Update_Current", AppInfo.Version),
+        };
+
+        bool offer = update is not null && state is UpdateState.Available or UpdateState.DownloadFailed or UpdateState.Busy or UpdateState.Ready;
+        bool install = offer && installHere;
+        InstallUpdateButton.Content = L10n.T(state == UpdateState.Ready ? "Update_InstallNow" : "Update_Install");
+        InstallUpdateButton.Visibility = install ? Visibility.Visible : Visibility.Collapsed;
+        DownloadPageButton.Visibility = (offer && !install) || state == UpdateState.NotSigned ? Visibility.Visible : Visibility.Collapsed;
+        WhatsNewLink.Visibility = install || state == UpdateState.Downloading ? Visibility.Visible : Visibility.Collapsed;
+        CancelUpdateButton.Visibility = state == UpdateState.Downloading ? Visibility.Visible : Visibility.Collapsed;
+        CheckUpdatesButton.Visibility = state is UpdateState.Downloading or UpdateState.Ready ? Visibility.Collapsed : Visibility.Visible;
+        CheckUpdatesButton.IsEnabled = state != UpdateState.Checking;
+        UpdateProgress.Visibility = state == UpdateState.Downloading ? Visibility.Visible : Visibility.Collapsed;
+        UpdateProgress.Value = UpdateService.Progress * 100;
+        UpdateRing.IsActive = state == UpdateState.Checking;
+    }
+
+    private async void CheckUpdates_Click(object sender, RoutedEventArgs e) => await UpdateService.CheckAsync();
+
+    private async void InstallUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (UpdateService.WorkInProgress()) return;
+        if (!await UpdateService.DownloadAsync()) return;
+        // The user may have left the page while it downloaded: the button waits for them on the way back.
+        if (!IsLoaded || XamlRoot is null || UpdateService.Update is not { } update) return;
+
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = L10n.F("Update_ConfirmTitle", update.Version.ToString(3)),
+            Content = new TextBlock { Text = L10n.T("Update_ConfirmBody"), TextWrapping = TextWrapping.Wrap },
+            PrimaryButtonText = L10n.T("Update_InstallNow"),
+            CloseButtonText = L10n.T("Common_Cancel"),
+            DefaultButton = ContentDialogButton.Primary,
+            FlowDirection = L10n.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        if (UpdateService.WorkInProgress()) return;
+        await UpdateService.InstallAsync();
+    }
+
+    private void CancelUpdate_Click(object sender, RoutedEventArgs e) => UpdateService.CancelDownload();
+
+    private async void UpdatePage_Click(object sender, RoutedEventArgs e) =>
+        await ShellActions.OpenUriAsync(UpdateService.Update?.PageUrl ?? AppInfo.ReleasesUrl);
 
     private void ShowRulesStatus(string? extra)
     {

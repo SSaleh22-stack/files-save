@@ -271,7 +271,7 @@
   <data name="Settings_FolderName" xml:space="preserve"><value>المجلد الذي يُنشأ على قرص الوجهة</value></data>
   <data name="Settings_Data" xml:space="preserve"><value>البيانات والخصوصية</value></data>
   <data name="Settings_DataPath" xml:space="preserve"><value>السجل والإعدادات: {0}</value></data>
-  <data name="Settings_Privacy" xml:space="preserve"><value>تبقى قائمة تطبيقاتك وسجلك على هذا الجهاز. الشيء الوحيد الذي ينزّله SpaceShift هو قواعد التطبيقات من GitHub مرة يومياً (يمكنك إيقاف ذلك أدناه).</value></data>
+  <data name="Settings_Privacy" xml:space="preserve"><value>تبقى قائمة تطبيقاتك وسجلك على هذا الجهاز. ينزّل SpaceShift قواعد التطبيقات من GitHub مرة يومياً (يمكنك إيقاف ذلك أدناه)، ولا يبحث عن إصدار جديد إلا عندما تطلب ذلك.</value></data>
   <data name="Settings_About" xml:space="preserve"><value>حول</value></data>
   <data name="Settings_Version" xml:space="preserve"><value>SpaceShift {0}</value></data>
   <data name="Settings_AboutText" xml:space="preserve"><value>مجاني. ينقل التطبيقات وبياناتها ومجلدات Windows بين الأقراص، ويمكنه التراجع عن أي نقل.</value></data>
@@ -377,7 +377,7 @@
   <data name="Settings_RulesNote" xml:space="preserve"><value>تخبر القواعد SpaceShift أين تحفظ التطبيقات الشائعة بياناتها ومدى أمان نقلها. تأتي القواعد الجديدة من GitHub ولا تُستخدم إلا إذا كانت موقّعة من المشروع.</value></data>
   <data name="Settings_RulesStatus" xml:space="preserve"><value>الإصدار {0} · {1} تطبيقاً · آخر فحص {2}</value></data>
   <data name="Settings_RulesNever" xml:space="preserve"><value>أبداً</value></data>
-  <data name="Settings_CheckRules" xml:space="preserve"><value>البحث عن تحديثات</value></data>
+  <data name="Settings_CheckRules" xml:space="preserve"><value>البحث عن قواعد جديدة</value></data>
   <data name="Settings_AutoRules" xml:space="preserve"><value>البحث عن قواعد جديدة مرة يومياً</value></data>
   <data name="Settings_RulesUpdated" xml:space="preserve"><value>حُدّثت إلى الإصدار {0}. يجري تحديث قائمة التطبيقات.</value></data>
   <data name="Settings_RulesUpToDate" xml:space="preserve"><value>القواعد محدّثة.</value></data>
@@ -425,8 +425,8 @@
   <data name="Help_9_Title" xml:space="preserve"><value>إزالة SpaceShift</value></data>
   <data name="Help_9_Body" xml:space="preserve"><value>تستمر المجلدات المنقولة في العمل بعد إزالة SpaceShift، لأن الروابط جزء من Windows. إذا أردت إعادة كل شيء إلى قرصه الأصلي، فأعد عمليات النقل من السجل قبل الإزالة. تبقى سجلات المساعد في مجلد البرنامج حتى يتمكن تثبيت لاحق من إعادة عمليات النقل.</value></data>
   <data name="Help_10_Title" xml:space="preserve"><value>الخصوصية</value></data>
-  <data name="Help_10_Body" xml:space="preserve"><value>تبقى قائمة تطبيقاتك وسجلك وإعداداتك على هذا الجهاز. الشيء الوحيد الذي ينزّله SpaceShift هو قواعد التطبيقات من GitHub مرة يومياً، ويمكنك إيقاف ذلك من الإعدادات. يفتح الإبلاغ عن مشكلة نموذجاً مملوءاً في متصفحك مع حذف اسم المستخدم، ولا يُرسل شيء حتى ترسله أنت.</value></data>
-  <data name="Help_Count" xml:space="preserve"><value>10</value></data>
+  <data name="Help_10_Body" xml:space="preserve"><value>تبقى قائمة تطبيقاتك وسجلك وإعداداتك على هذا الجهاز. ينزّل SpaceShift قواعد التطبيقات من GitHub مرة يومياً، ويمكنك إيقاف ذلك من الإعدادات. ولا يبحث عن إصدار جديد إلا عندما تختار «التحقق من وجود تحديثات». يفتح الإبلاغ عن مشكلة نموذجاً مملوءاً في متصفحك مع حذف اسم المستخدم، ولا يُرسل شيء حتى ترسله أنت.</value></data>
+  <data name="Help_Count" xml:space="preserve"><value>11</value></data>
   <data name="Check_NoLinks" xml:space="preserve"><value>لا روابط في المسار</value></data>
   <data name="Check_ProtectedTarget" xml:space="preserve"><value>مجلد هدف محمي</value></data>
   <data name="Check_AdminOnly" xml:space="preserve"><value>لا يغيّره إلا المسؤولون</value></data>
@@ -467,4 +467,27 @@
   <data name="Other_MicrosoftSharedDetail" xml:space="preserve"><value>بيانات يتشاركها Windows وبرامج Microsoft.</value></data>
   <data name="Other_SharedFolderDetail" xml:space="preserve"><value>بيانات مشتركة لا ينتمي إليها أي تطبيق مثبت.</value></data>
   <data name="Home_RecSubtitleAdvanced" xml:space="preserve"><value>عمليات نقل تحرر حتى {0} على {1}، بما فيها المصنفة «بحذر»</value></data>
+  <data name="Settings_Updates" xml:space="preserve"><value>التحديثات</value></data>
+  <data name="Settings_UpdatesNote" xml:space="preserve"><value>لا يبحث SpaceShift عن إصدار جديد إلا عندما تطلب ذلك، ولا يثبّته إلا إذا كان موقّعاً بمفتاح المشروع.</value></data>
+  <data name="Settings_CheckUpdates" xml:space="preserve"><value>التحقق من وجود تحديثات</value></data>
+  <data name="Update_Current" xml:space="preserve"><value>لديك الإصدار {0}.</value></data>
+  <data name="Update_Checking" xml:space="preserve"><value>جارٍ البحث عن إصدار جديد…</value></data>
+  <data name="Update_UpToDate" xml:space="preserve"><value>لديك أحدث إصدار ({0}).</value></data>
+  <data name="Update_Available" xml:space="preserve"><value>يتوفر SpaceShift {0} ({1}).</value></data>
+  <data name="Update_AvailablePortable" xml:space="preserve"><value>يتوفر SpaceShift {0}. تعمل هذه النسخة دون تثبيت، لذا نزّل الإصدار الجديد من صفحة الإصدار.</value></data>
+  <data name="Update_AvailableManual" xml:space="preserve"><value>يتوفر SpaceShift {0}. نزّله من صفحة الإصدار.</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>جارٍ تنزيل SpaceShift {0}… {1}%</value></data>
+  <data name="Update_Ready" xml:space="preserve"><value>نُزّل SpaceShift {0} وتم التحقق منه. ثبّته عندما تكون مستعداً.</value></data>
+  <data name="Update_CheckFailed" xml:space="preserve"><value>تعذّر الوصول إلى GitHub للتحقق من التحديثات. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.</value></data>
+  <data name="Update_DownloadFailed" xml:space="preserve"><value>لم يكتمل التنزيل. حاول مرة أخرى.</value></data>
+  <data name="Update_NotSigned" xml:space="preserve"><value>الإصدار {0} غير موقّع بمفتاح المشروع، لذا لن يثبّته SpaceShift. ما زال بإمكانك الحصول عليه من صفحة الإصدار.</value></data>
+  <data name="Update_Busy" xml:space="preserve"><value>لا تزال عملية نقل جارية أو بانتظار الإكمال. ثبّت التحديث بعد انتهائها.</value></data>
+  <data name="Update_Install" xml:space="preserve"><value>تنزيل وتثبيت</value></data>
+  <data name="Update_InstallNow" xml:space="preserve"><value>تثبيت الآن</value></data>
+  <data name="Update_OpenPage" xml:space="preserve"><value>فتح صفحة الإصدار</value></data>
+  <data name="Update_WhatsNew" xml:space="preserve"><value>ما الجديد</value></data>
+  <data name="Update_ConfirmTitle" xml:space="preserve"><value>تثبيت SpaceShift {0}؟</value></data>
+  <data name="Update_ConfirmBody" xml:space="preserve"><value>سيُغلق SpaceShift ويُفتح المثبّت، وسيطلب Windows إذن المسؤول. تبقى مجلداتك المنقولة وسجلك وإعداداتك كما هي.</value></data>
+  <data name="Help_11_Title" xml:space="preserve"><value>تحديث SpaceShift</value></data>
+  <data name="Help_11_Body" xml:space="preserve"><value>من الإعدادات &gt; التحديثات، اختر «التحقق من وجود تحديثات». إذا وُجد إصدار أحدث، فإن «تنزيل وتثبيت» يجلبه من صفحة المشروع على GitHub ولا يثبّته إلا إذا كان موقّعاً بمفتاح المشروع، فلا يستطيع أحد غيره تمرير مثبّت على أنه تحديث. يُغلق SpaceShift ويُفتح المثبّت ويطلب Windows إذن المسؤول، وتبقى مجلداتك المنقولة وسجلك وإعداداتك كما هي. انتظر حتى ينتهي أي نقل قبل التحديث. لا تستطيع النسخة المحمولة تحديث نفسها، فنزّل الإصدار الجديد من صفحة الإصدار بدلاً من ذلك.</value></data>
 </root>

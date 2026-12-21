@@ -5,6 +5,9 @@
 #   SPACESHIFT_SIGN_THUMBPRINT   SHA-1 thumbprint of a code-signing certificate in your certificate store, or
 #   SPACESHIFT_SIGN_DLIB + SPACESHIFT_SIGN_METADATA   Azure Trusted Signing (signtool /dlib /dmdf)
 #   SPACESHIFT_SIGN_TIMESTAMP    timestamp server (default http://timestamp.digicert.com)
+#
+# The app's updater needs the MSI signed with the project's key (the rules key), which this script does when
+#   SPACESHIFT_RELEASE_KEY      is the path to that private key (.pem). Upload the .msi.sig with the release.
 param([string]$Rid = "win-x64")
 
 $ErrorActionPreference = "Stop"
@@ -87,6 +90,16 @@ if ($LASTEXITCODE -ne 0) { throw "Building the MSI failed." }
 $msi = Join-Path $artifacts "SpaceShift-$version-$Rid.msi"
 Move-Item (Join-Path $msiOut "SpaceShift.msi") $msi -Force
 Sign-Files @($msi)
+
+# Signature for the app's updater (Settings > Updates), which only installs an MSI signed with the project's key.
+# Made after Authenticode signing, which changes the file.
+if (Test-Path "$msi.sig") { Remove-Item "$msi.sig" -Force }
+if ($env:SPACESHIFT_RELEASE_KEY) {
+    & "$stage\sshift.exe" sign-release $msi --key $env:SPACESHIFT_RELEASE_KEY
+    if ($LASTEXITCODE -ne 0) { throw "Signing the MSI for the updater failed." }
+} else {
+    Write-Warning "SPACESHIFT_RELEASE_KEY isn't set, so there is no $(Split-Path $msi -Leaf).sig: the app's updater won't install this release and sends users to the release page instead."
+}
 
 foreach ($file in $zip, $msi) {
     $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLowerInvariant()

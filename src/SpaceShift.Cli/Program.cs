@@ -54,6 +54,8 @@ public static class Program
           new-rules-key <folder>          (maintainers) Create a rules signing key pair
           sign-rules <apps.json> --key <private.pem>
                                           (maintainers) Write apps.json.sig next to the rules file
+          sign-release <installer.msi> --key <private.pem>
+                                          (maintainers) Write <installer>.sig, which the app's updater requires
 
         <target> can be a full folder path, or just a drive such as D: (then D:\Apps\<folder name> is used;
         for move-folder D:\<user name>\<folder> is used).
@@ -108,6 +110,7 @@ public static class Program
                 "report" => ReportProblem(),
                 "new-rules-key" => NewRulesKey(a),
                 "sign-rules" => SignRules(a),
+                "sign-release" => SignRelease(a),
                 _ => Unknown(a.Command),
             };
         }
@@ -121,6 +124,11 @@ public static class Program
         {
             Ui.Error(ex.Message);
             Console.WriteLine("Folders under Program Files and ProgramData need an administrator terminal.");
+            return 1;
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            Ui.Error(ex.Message);
             return 1;
         }
     }
@@ -637,6 +645,22 @@ public static class Program
         var signature = RulesUpdater.Sign(data, File.ReadAllText(key));
         File.WriteAllText(rules + ".sig", signature);
         Ui.Ok($"Signed: {rules}.sig");
+        return 0;
+    }
+
+    private static int SignRelease(Args a)
+    {
+        var file = PathSafety.Normalize(a.Positional(0, "installer"));
+        var key = a.Option("key") ?? throw new UsageException("--key <private.pem> is required.");
+        var signature = SpaceShift.Core.Updates.ReleaseSignature.Sign(file, File.ReadAllText(key));
+        // Check it against the key built into the app, so a release is never signed with the wrong key.
+        using (var check = File.OpenRead(file))
+        {
+            if (!SpaceShift.Core.Updates.ReleaseSignature.Verify(Path.GetFileName(file), check, signature, RulesUpdater.PublicKey))
+                throw new UsageException("That key isn't the project's key: the app would refuse this update.");
+        }
+        File.WriteAllText(file + ".sig", signature);
+        Ui.Ok($"Signed: {file}.sig");
         return 0;
     }
 

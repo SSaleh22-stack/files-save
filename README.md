@@ -25,7 +25,8 @@ Nothing else needs installing: .NET and the Windows App SDK are included. Window
 - **User folders:** move Desktop, Documents, Downloads, Pictures, Music and Videos to another drive the way Windows does it (the Location tab), and move them back. Folders backed up by OneDrive are left alone. Steam and Epic Games libraries are listed with their games and sizes, with how to move them in the launcher.
 - **Cleanup:** caches apps rebuild by themselves (browsers, Discord, VS Code, pip, npm, Gradle, Temp, crash dumps…), with a rating, the programs to close first, and Recycle Bin by default. **Look for leftovers** finds folders no installed app seems to use.
 - **History:** every move, undo and cleanup, a link health check, Bring back, and each operation's journaled steps.
-- **Settings:** language, theme, Simple or Advanced mode, hash verification, keeping backups, rule updates, and **Report a problem**.
+- **Settings:** language, theme, Simple or Advanced mode, hash verification, keeping backups, rule updates, **Check for updates**, and **Report a problem**.
+- **Updates:** Settings > Updates checks this repository for a newer release. The installed app downloads it, checks that it is signed with the project's key, and runs the installer; the portable copy opens the release page instead.
 
 Interrupted operations are finished or rolled back automatically when the app starts. The last scan shows at once on the next start while a fresh one runs, and apps installed in the past week are marked **New**.
 
@@ -50,7 +51,7 @@ Every step is written to a SQLite journal (`%LOCALAPPDATA%\SpaceShift\journal.db
 
 ## Privacy
 
-Your app list, history and settings stay in `%LOCALAPPDATA%\SpaceShift`. The only network request is a daily download of the app rules from this repository (Settings can turn it off). **Report a problem** opens a pre-filled GitHub issue in your browser with your user name removed; nothing is sent until you submit it.
+Your app list, history and settings stay in `%LOCALAPPDATA%\SpaceShift`. The app downloads the app rules from this repository once a day (Settings can turn it off), and asks GitHub for the latest release only when you choose **Check for updates**. **Report a problem** opens a pre-filled GitHub issue in your browser with your user name removed; nothing is sent until you submit it.
 
 ## App rules
 
@@ -92,6 +93,8 @@ Needs the .NET 10 SDK (`build.ps1` uses `D:\Tools\dotnet` when it exists, otherw
 .\tools\export-help.ps1   # docs\help.md and docs\help.ar.md from the app's Help strings
 ```
 
+**Releases for the in-app updater:** the app only installs an update whose MSI is signed with the project's key (the rules key). Set `SPACESHIFT_RELEASE_KEY` to the private key's path before `release.ps1`, which then writes `SpaceShift-<version>-win-x64.msi.sig`, and upload that file with the release. A release without it is still offered, but only as a link to its page.
+
 | Path | What |
 | --- | --- |
 | `src/SpaceShift.Core/Scanning` | Desktop apps (uninstall registry keys), Store apps (PackageManager), data-folder finder, ratings |
@@ -102,6 +105,7 @@ Needs the .NET 10 SDK (`build.ps1` uses `D:\Tools\dotnet` when it exists, otherw
 | `src/SpaceShift.Core/Cleanup` | Cache list (`cleanup.json`), leftover finder, Recycle Bin |
 | `src/SpaceShift.Core/Games` | Steam and Epic Games library readers |
 | `src/SpaceShift.Core/Rules` | Rules loading, signed updates |
+| `src/SpaceShift.Core/Updates` | Checking GitHub for a newer release, downloading it, checking its signature |
 | `src/SpaceShift.Core/Journal` | SQLite operation journal |
 | `src/SpaceShift.Core/Elevation` | The helper's protocol, trust checks and host, and the app's side of it |
 | `src/SpaceShift.Cli` | The `sshift` command-line tool |

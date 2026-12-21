@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+**New**
+- **Check for updates** in Settings > Updates. The installed app downloads a newer release from GitHub, installs it only if the installer is signed with the project's key (the signature also covers the file name, so an old installer can't be passed off as a new one), and runs the installer after you confirm. It waits while a move is running or unfinished. The portable copy opens the release page instead. Nothing is checked unless you ask.
+- The installer's last page has **Open SpaceShift** (ticked), so the app opens again after an update.
+- `sshift sign-release` signs a release installer; `release.ps1` does it when `SPACESHIFT_RELEASE_KEY` is set.
+
+**Changed**
+- The rules button in Settings is now **Check for new rules**, so it isn't confused with checking for app updates.
+
 ## 1.1.0
 
 **Changed**

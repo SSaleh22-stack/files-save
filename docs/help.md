@@ -40,4 +40,8 @@ Moved folders keep working after SpaceShift is removed, because the links are pa
 
 ## Privacy
 
-Your app list, history and settings stay on this PC. The only thing SpaceShift downloads is the app rules from GitHub, once a day, and you can turn that off in Settings. Reporting a problem opens a pre-filled form in your browser with your user name removed; nothing is sent until you submit it.
+Your app list, history and settings stay on this PC. SpaceShift downloads the app rules from GitHub once a day, and you can turn that off in Settings. It looks for a new version only when you choose Check for updates. Reporting a problem opens a pre-filled form in your browser with your user name removed; nothing is sent until you submit it.
+
+## Updating SpaceShift
+
+In Settings > Updates, choose Check for updates. If there is a newer version, Download and install fetches it from the project's GitHub page and installs it only if it is signed with the project's key, so nobody else can pass off an installer as an update. SpaceShift closes, the installer opens and Windows asks for administrator permission; your moved folders, history and settings stay as they are. Wait until a move has finished before updating. The portable copy can't update itself: download the new version from the release page instead.
