@@ -149,6 +149,23 @@ public class MoveEngineTests
         Assert.Equal(OperationState.BroughtBack, fx.Journal.Get(move.OperationId)!.State);
     }
 
+    [Fact]
+    public async Task Bring_back_removes_the_empty_folders_the_move_created()
+    {
+        using var fx = new EngineFixture();
+        var source = fx.Area.P("app");
+        var drive = fx.Area.P("drive");
+        Directory.CreateDirectory(drive);
+        SampleTree.Create(source);
+        var move = await fx.Engine().MoveAsync(source, Path.Combine(drive, "Apps", "Demo App", "app"), EngineFixture.TestOptions);
+
+        var back = await fx.Engine().BringBackAsync(move.OperationId);
+
+        Assert.Equal(OperationState.Completed, back.State);
+        Assert.True(Directory.Exists(drive));                          // not created by the move: kept
+        Assert.False(Directory.Exists(Path.Combine(drive, "Apps")));  // created by the move and now empty: removed
+    }
+
     [Theory]
     [InlineData("bringback-after-copy")]
     [InlineData("bringback-after-verify")]

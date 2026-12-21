@@ -302,6 +302,7 @@ public sealed class MoveEngine
         try
         {
             TreeOps.DeleteTree(current);
+            RemoveEmptyParents(current, levels: 2);
             message = $"Brought back. The copy at {current} was removed";
         }
         catch (Exception ex)
@@ -311,6 +312,27 @@ public sealed class MoveEngine
         _journal.Advance(id, OperationState.Completed, message);
         if (moveId is long m) _journal.Advance(m, OperationState.BroughtBack, $"Brought back by operation {id}");
         return message + ".";
+    }
+
+    /// <summary>
+    /// Removes folders the move created around the copy (D:\Apps\&lt;app&gt;) once they are empty.
+    /// Only empty folders are removed, never a drive root.
+    /// </summary>
+    private static void RemoveEmptyParents(string path, int levels)
+    {
+        var dir = Path.GetDirectoryName(PathSafety.Normalize(path));
+        for (int i = 0; i < levels && dir is not null; i++)
+        {
+            if (string.Equals(dir, Path.GetPathRoot(dir), StringComparison.OrdinalIgnoreCase)) return;
+            try
+            {
+                if (!Directory.Exists(dir) || Directory.EnumerateFileSystemEntries(dir).Any()) return;
+                Directory.Delete(dir, recursive: false);
+            }
+            catch (IOException) { return; }
+            catch (UnauthorizedAccessException) { return; }
+            dir = Path.GetDirectoryName(dir);
+        }
     }
 
     /// <summary>Puts the original folder back and removes our copy. Never deletes the only copy of the data.</summary>

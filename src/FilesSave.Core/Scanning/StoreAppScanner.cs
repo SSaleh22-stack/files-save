@@ -46,6 +46,7 @@ public static class StoreAppScanner
                     InstallDate = Try(() => (DateOnly?)DateOnly.FromDateTime(package.InstalledDate.LocalDateTime)),
                     InstallLocation = Try(() => package.InstalledPath) ?? Try(() => package.InstalledLocation.Path),
                     PackageFamilyName = id.FamilyName,
+                    IconSource = Try(() => ResolveLogo(package.Logo)),
                 });
             }
             catch (Exception)
@@ -54,6 +55,30 @@ public static class StoreAppScanner
             }
         }
         return results;
+    }
+
+    /// <summary>
+    /// The package logo is declared without its scale qualifier (Assets\StoreLogo.png) while the files on disk
+    /// carry one (StoreLogo.scale-100.png). Finds the file that exists.
+    /// </summary>
+    internal static string? ResolveLogo(Uri? logo)
+    {
+        if (logo is null || !logo.IsFile) return null;
+        var path = logo.LocalPath;
+        if (File.Exists(path)) return path;
+        var dir = Path.GetDirectoryName(path);
+        if (dir is null || !Directory.Exists(dir)) return null;
+        var stem = Path.GetFileNameWithoutExtension(path);
+        var ext = Path.GetExtension(path);
+        var candidates = Directory.EnumerateFiles(dir, stem + ".*" + ext).ToList();
+        string[] preferred = [".scale-200", ".targetsize-48", ".scale-150", ".scale-100", ".targetsize-32"];
+        foreach (var p in preferred)
+        {
+            var hit = candidates.FirstOrDefault(c => Path.GetFileName(c).Contains(p, StringComparison.OrdinalIgnoreCase)
+                                                     && !c.Contains("contrast-", StringComparison.OrdinalIgnoreCase));
+            if (hit is not null) return hit;
+        }
+        return candidates.FirstOrDefault(c => !c.Contains("contrast-", StringComparison.OrdinalIgnoreCase));
     }
 
     private static bool HasStartMenuEntry(Package package)

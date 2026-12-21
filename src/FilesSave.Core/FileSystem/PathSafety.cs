@@ -10,6 +10,11 @@ public static class PathSafety
 
     private static readonly Lazy<IReadOnlyList<Rule>> Rules = new(BuildRules);
 
+    private static readonly HashSet<string> SharedTopLevelFolders = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Program Files", "Program Files (x86)", "ProgramData", "Users", "Windows", "Recovery", "$WINDOWS.~BT", "$WinREAgent",
+    };
+
     /// <summary>Expands environment variables, makes the path absolute and removes trailing separators (except on a drive root).</summary>
     public static string Normalize(string path)
     {
@@ -57,6 +62,12 @@ public static class PathSafety
                               || s.Equals("$Recycle.Bin", StringComparison.OrdinalIgnoreCase)))
         {
             reason = "This is a Windows system folder";
+            return true;
+        }
+        // Shared top-level folders on any drive (D:\Program Files, E:\Users...) hold many apps or users.
+        if (segments.Length == 2 && SharedTopLevelFolders.Contains(segments[1]))
+        {
+            reason = "This folder holds many apps; move the app folders inside it instead";
             return true;
         }
 

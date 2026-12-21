@@ -80,6 +80,7 @@ public static class Win32AppScanner
             UninstallCommand = uninstall,
             EstimatedSizeBytes = estimated,
             RegistryKey = key.Name,
+            IconSource = key.GetValue("DisplayIcon") as string,
         };
     }
 

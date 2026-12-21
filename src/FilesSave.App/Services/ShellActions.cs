@@ -1,0 +1,50 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+
+namespace FilesSave.App.Services;
+
+/// <summary>Things the app asks Windows to do: open a folder, open Settings, restart as administrator.</summary>
+public static class ShellActions
+{
+    public static void OpenFolder(string path)
+    {
+        if (!Directory.Exists(path)) return;
+        Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true });
+    }
+
+    public static async Task OpenUriAsync(string uri) =>
+        await Windows.System.Launcher.LaunchUriAsync(new Uri(uri));
+
+    public static bool IsAdministrator()
+    {
+        using var identity = System.Security.Principal.WindowsIdentity.GetCurrent();
+        return new System.Security.Principal.WindowsPrincipal(identity)
+            .IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
+    }
+
+    /// <summary>Starts the app again elevated (a UAC prompt), then exits this instance.</summary>
+    public static bool RestartAsAdministrator()
+    {
+        var exe = Environment.ProcessPath;
+        if (exe is null) return false;
+        try
+        {
+            Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true, Verb = "runas" });
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            return false; // The user said no to the UAC prompt.
+        }
+        Microsoft.UI.Xaml.Application.Current.Exit();
+        return true;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(IntPtr hwnd);
+
+    public static double ScaleFor(IntPtr hwnd)
+    {
+        var dpi = GetDpiForWindow(hwnd);
+        return dpi == 0 ? 1.0 : dpi / 96.0;
+    }
+}

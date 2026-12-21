@@ -16,4 +16,5 @@ if (-not $NoTests) {
 }
 
 Write-Host ""
-Write-Host "fsave is at: $PSScriptRoot\src\FilesSave.Cli\bin\Debug\net10.0-windows10.0.19041.0\fsave.exe"
+Write-Host "App:   $PSScriptRoot\src\FilesSave.App\bin\Debug\net10.0-windows10.0.19041.0\win-x64\FilesSave.exe"
+Write-Host "fsave: $PSScriptRoot\src\FilesSave.Cli\bin\Debug\net10.0-windows10.0.19041.0\fsave.exe"

@@ -23,12 +23,39 @@ public sealed class AppInventory
     {
         var apps = new List<InstalledApp>(Win32AppScanner.Scan());
         if (includeStoreApps) apps.AddRange(StoreAppScanner.Scan());
+        foreach (var app in apps) _finder.Populate(app);
+        MarkSharedFolders(apps);
+        foreach (var app in apps) Rate(app);
+        return apps.OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+
+    /// <summary>
+    /// Blocks any folder that also contains another app's install folder (for example an app installed
+    /// straight into D:\Program Files): moving it would move the other apps too.
+    /// </summary>
+    internal static void MarkSharedFolders(IReadOnlyList<InstalledApp> apps)
+    {
+        var installs = apps
+            .Where(a => a.InstallLocation is not null)
+            .Select(a => (App: a, Path: PathSafety.Normalize(a.InstallLocation!)))
+            .ToList();
         foreach (var app in apps)
         {
-            _finder.Populate(app);
-            Rate(app);
+            foreach (var location in app.Locations)
+            {
+                var others = installs
+                    .Where(o => !ReferenceEquals(o.App, app)
+                                && !PathSafety.AreSame(o.Path, location.Path)
+                                && PathSafety.IsSameOrUnder(o.Path, location.Path))
+                    .Select(o => o.App.Name)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+                if (others.Count > 0)
+                    location.BlockedReason = "Also holds other apps: " + string.Join(", ", others.Take(3)) + (others.Count > 3 ? "…" : "");
+                else if (PathSafety.IsProtected(location.Path, out var why))
+                    location.BlockedReason = why;
+            }
         }
-        return apps.OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
     /// <summary>Measures every location of the given apps, a few folders at a time.</summary>
@@ -58,9 +85,19 @@ public sealed class AppInventory
             return;
         }
 
+        var blockedProgram = app.Locations.FirstOrDefault(l => l.Kind == LocationKind.Program && l.BlockedReason is not null);
+        bool dataMovable = app.Locations.Any(l => l.Kind != LocationKind.Program && l.BlockedReason is null);
+
         var rule = app.RuleId is null ? null : _rules.Get(app.RuleId);
         if (RulesDatabase.ParseRating(rule?.Rating) is { } ruled)
         {
+            if (ruled == Rating.Safe && blockedProgram is not null)
+            {
+                app.Rating = dataMovable ? Rating.Caution : Rating.NotMovable;
+                app.RatingReason = $"Its install folder can't be moved ({blockedProgram.BlockedReason})" +
+                                   (dataMovable ? "; its data folders can." : ".");
+                return;
+            }
             app.Rating = ruled;
             app.RatingReason = rule!.Reason;
             return;
@@ -84,6 +121,13 @@ public sealed class AppInventory
         {
             app.Rating = Rating.NotMovable;
             app.RatingReason = why;
+            return;
+        }
+
+        if (blockedProgram is not null)
+        {
+            app.Rating = Rating.NotMovable;
+            app.RatingReason = blockedProgram.BlockedReason;
             return;
         }
 

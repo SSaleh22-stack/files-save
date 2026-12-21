@@ -38,6 +38,9 @@ public sealed class AppLocation
 
     /// <summary>Size on disk in bytes, once measured.</summary>
     public long? SizeBytes { get; set; }
+
+    /// <summary>Why this folder must not be moved even though it belongs to the app (for example, it also holds other apps).</summary>
+    public string? BlockedReason { get; set; }
 }
 
 /// <summary>An installed application and the folders it uses.</summary>
@@ -55,6 +58,12 @@ public sealed class InstalledApp
     public long? EstimatedSizeBytes { get; init; }
     public string? PackageFamilyName { get; init; }
     public string? RegistryKey { get; init; }
+
+    /// <summary>
+    /// Where the app's icon is: for desktop apps the registry DisplayIcon value ("path,index"),
+    /// for Store apps the path of the package logo image.
+    /// </summary>
+    public string? IconSource { get; init; }
 
     public List<AppLocation> Locations { get; } = new();
 

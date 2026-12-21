@@ -1,0 +1,281 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>  <data name="App_Alpha" xml:space="preserve"><value>ألفا</value></data>
+  <data name="Lang_SwitchTo" xml:space="preserve"><value>English</value></data>
+  <data name="Nav_Search" xml:space="preserve"><value>ابحث عن تطبيق</value></data>
+  <data name="Nav_Home" xml:space="preserve"><value>الرئيسية</value></data>
+  <data name="Nav_Apps" xml:space="preserve"><value>التطبيقات</value></data>
+  <data name="Nav_UserFolders" xml:space="preserve"><value>مجلدات المستخدم</value></data>
+  <data name="Nav_Cleanup" xml:space="preserve"><value>التنظيف</value></data>
+  <data name="Nav_History" xml:space="preserve"><value>السجل</value></data>
+  <data name="Nav_Settings" xml:space="preserve"><value>الإعدادات</value></data>
+  <data name="Common_Measuring" xml:space="preserve"><value>جارٍ القياس…</value></data>
+  <data name="Common_Move" xml:space="preserve"><value>نقل</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Common_OpenHistory" xml:space="preserve"><value>فتح السجل</value></data>
+  <data name="Common_Close" xml:space="preserve"><value>إغلاق</value></data>
+  <data name="Unit_Format" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="Unit_B" xml:space="preserve"><value>بايت</value></data>
+  <data name="Unit_KB" xml:space="preserve"><value>كيلوبايت</value></data>
+  <data name="Unit_MB" xml:space="preserve"><value>ميجابايت</value></data>
+  <data name="Unit_GB" xml:space="preserve"><value>جيجابايت</value></data>
+  <data name="Unit_TB" xml:space="preserve"><value>تيرابايت</value></data>
+  <data name="Unit_PB" xml:space="preserve"><value>بيتابايت</value></data>
+  <data name="When_Today" xml:space="preserve"><value>اليوم، {0}</value></data>
+  <data name="When_Yesterday" xml:space="preserve"><value>أمس، {0}</value></data>
+  <data name="Rating_Safe" xml:space="preserve"><value>آمن</value></data>
+  <data name="Rating_SafeToMove" xml:space="preserve"><value>آمن للنقل</value></data>
+  <data name="Rating_Caution" xml:space="preserve"><value>بحذر</value></data>
+  <data name="Rating_NotMovable" xml:space="preserve"><value>غير قابل للنقل</value></data>
+  <data name="Rating_Moved" xml:space="preserve"><value>منقول</value></data>
+  <data name="Kind_Program" xml:space="preserve"><value>ملفات البرنامج</value></data>
+  <data name="Kind_RoamingData" xml:space="preserve"><value>الإعدادات والبيانات</value></data>
+  <data name="Kind_LocalData" xml:space="preserve"><value>البيانات المحلية</value></data>
+  <data name="Kind_SharedData" xml:space="preserve"><value>البيانات المشتركة</value></data>
+  <data name="Kind_Cache" xml:space="preserve"><value>ذاكرة التخزين المؤقت</value></data>
+  <data name="Kind_UserFiles" xml:space="preserve"><value>ملفات المستخدم</value></data>
+  <data name="Kind_Other" xml:space="preserve"><value>ملفات أخرى</value></data>
+  <data name="Confidence_Confirmed" xml:space="preserve"><value>مؤكَّد</value></data>
+  <data name="Confidence_Likely" xml:space="preserve"><value>مُرجَّح</value></data>
+  <data name="AppType_Store" xml:space="preserve"><value>تطبيق من المتجر</value></data>
+  <data name="AppType_Desktop" xml:space="preserve"><value>تطبيق سطح المكتب</value></data>
+  <data name="Mode_Simple" xml:space="preserve"><value>بسيط</value></data>
+  <data name="Mode_Advanced" xml:space="preserve"><value>متقدم</value></data>
+  <data name="Mode_Tooltip" xml:space="preserve"><value>يعرض الوضع البسيط الخيارات الآمنة، ويعرض الوضع المتقدم كل المجلدات والخيارات.</value></data>
+  <data name="Home_Title" xml:space="preserve"><value>الرئيسية</value></data>
+  <data name="Home_Rescan" xml:space="preserve"><value>إعادة الفحص</value></data>
+  <data name="Home_Scanning" xml:space="preserve"><value>جارٍ فحص تطبيقاتك…</value></data>
+  <data name="Home_Subtitle" xml:space="preserve"><value>آخر فحص الساعة {0} · {1} تطبيقًا على {2} أقراص</value></data>
+  <data name="Home_Measuring" xml:space="preserve"><value>جارٍ قياس أحجام المجلدات</value></data>
+  <data name="Home_NoTargetDrive" xml:space="preserve"><value>لا يوجد قرص آخر</value></data>
+  <data name="Home_MoveTo" xml:space="preserve"><value>النقل إلى {0}</value></data>
+  <data name="Home_RecTitle" xml:space="preserve"><value>عمليات نقل مقترحة</value></data>
+  <data name="Home_RecSubtitle" xml:space="preserve"><value>عمليات آمنة توفّر حتى {0} على {1}</value></data>
+  <data name="Home_RecSubtitleNone" xml:space="preserve"><value>ستظهر هنا عمليات النقل الآمنة</value></data>
+  <data name="Home_RecMeasuring" xml:space="preserve"><value>جارٍ قياس أحجام التطبيقات للعثور على أكبر عمليات النقل الآمنة…</value></data>
+  <data name="Home_RecNoSecondDrive" xml:space="preserve"><value>لا يوجد قرص داخلي ثانٍ بنظام NTFS لنقل التطبيقات إليه.</value></data>
+  <data name="Home_RecNone" xml:space="preserve"><value>لا توجد عمليات نقل آمنة حاليًا. افتح التطبيقات لرؤية كل تطبيق وتقييمه.</value></data>
+  <data name="Home_LowSpaceTitle" xml:space="preserve"><value>القرص {0} ممتلئ تقريبًا.</value></data>
+  <data name="Home_LowSpaceMessage" xml:space="preserve"><value>نقل {0} تطبيقات إلى {1} يوفّر {2}.</value></data>
+  <data name="Home_LowSpaceFree" xml:space="preserve"><value>المساحة المتاحة {0} فقط.</value></data>
+  <data name="Home_ReviewMoves" xml:space="preserve"><value>مراجعة النقل</value></data>
+  <data name="Home_SeeAll" xml:space="preserve"><value>عرض الكل</value></data>
+  <data name="Home_Summary" xml:space="preserve"><value>ملخص</value></data>
+  <data name="Home_AppsFound" xml:space="preserve"><value>تطبيقًا تم العثور عليه</value></data>
+  <data name="Home_FoldersMoved" xml:space="preserve"><value>مجلدًا منقولًا</value></data>
+  <data name="Home_HealthNothing" xml:space="preserve"><value>لم يُنقل شيء بعد</value></data>
+  <data name="Home_HealthOk" xml:space="preserve"><value>جميع الروابط تعمل ({0})</value></data>
+  <data name="Home_HealthBroken" xml:space="preserve"><value>{0} من المجلدات المنقولة تحتاج إلى انتباه</value></data>
+  <data name="Home_HealthChecked" xml:space="preserve"><value>تم الفحص عند بدء التطبيق</value></data>
+  <data name="Home_RecoveredTitle" xml:space="preserve"><value>تمت معالجة عملية نقل متوقفة</value></data>
+  <data name="Home_Recovered" xml:space="preserve"><value>تم إكمال {0} عملية توقفت في المرة السابقة أو التراجع عنها بأمان.</value></data>
+  <data name="Home_ProgramAndData" xml:space="preserve"><value>البرنامج والبيانات</value></data>
+  <data name="Home_DataOnly" xml:space="preserve"><value>بيانات التطبيق</value></data>
+  <data name="Home_LocalDisk" xml:space="preserve"><value>قرص محلي</value></data>
+  <data name="Home_SystemDrive" xml:space="preserve"><value>قرص النظام</value></data>
+  <data name="Home_Free" xml:space="preserve"><value>{0} متاحة</value></data>
+  <data name="Legend_Apps" xml:space="preserve"><value>التطبيقات</value></data>
+  <data name="Legend_AppData" xml:space="preserve"><value>بيانات التطبيقات</value></data>
+  <data name="Legend_UserFolders" xml:space="preserve"><value>مجلدات المستخدم</value></data>
+  <data name="Legend_Other" xml:space="preserve"><value>أخرى</value></data>
+  <data name="Legend_Free" xml:space="preserve"><value>متاح</value></data>
+  <data name="Apps_SearchPlaceholder" xml:space="preserve"><value>ابحث في التطبيقات</value></data>
+  <data name="Apps_AllDrives" xml:space="preserve"><value>كل الأقراص</value></data>
+  <data name="Apps_AllTypes" xml:space="preserve"><value>كل الأنواع</value></data>
+  <data name="Apps_AllStatuses" xml:space="preserve"><value>كل الحالات</value></data>
+  <data name="Apps_SortSize" xml:space="preserve"><value>الأكبر أولًا</value></data>
+  <data name="Apps_SortName" xml:space="preserve"><value>حسب الاسم</value></data>
+  <data name="Apps_OnDrive" xml:space="preserve"><value>{0} على {1}</value></data>
+  <data name="Apps_Count" xml:space="preserve"><value>{0} تطبيقًا</value></data>
+  <data name="Apps_Showing" xml:space="preserve"><value>عرض {0} من {1}</value></data>
+  <data name="Apps_Linked" xml:space="preserve"><value>مرتبط</value></data>
+  <data name="Apps_ColName" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Apps_ColType" xml:space="preserve"><value>النوع</value></data>
+  <data name="Apps_ColLocation" xml:space="preserve"><value>الموقع</value></data>
+  <data name="Apps_ColProgram" xml:space="preserve"><value>البرنامج</value></data>
+  <data name="Apps_ColData" xml:space="preserve"><value>البيانات</value></data>
+  <data name="Apps_ColTotal" xml:space="preserve"><value>الإجمالي</value></data>
+  <data name="Apps_ColStatus" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Apps_Empty" xml:space="preserve"><value>لا توجد تطبيقات تطابق عوامل التصفية هذه.</value></data>
+  <data name="Details_NotFound" xml:space="preserve"><value>لم يتم العثور على التطبيق. ربما أُلغي تثبيته؛ ارجع إلى التطبيقات وأعد الفحص.</value></data>
+  <data name="Details_Version" xml:space="preserve"><value>الإصدار {0}</value></data>
+  <data name="Details_Installed" xml:space="preserve"><value>ثُبّت في {0}</value></data>
+  <data name="Details_NoRule" xml:space="preserve"><value>لا توجد قاعدة مجتمعية بعد</value></data>
+  <data name="Details_RuleVerified" xml:space="preserve"><value>قاعدة مجتمعية: موثّقة</value></data>
+  <data name="Details_NotMovableTitle" xml:space="preserve"><value>لا يمكن نقل هذا التطبيق</value></data>
+  <data name="Details_CautionTitle" xml:space="preserve"><value>انقل بحذر</value></data>
+  <data name="Details_DriveOption" xml:space="preserve"><value>{0} · {1} متاحة</value></data>
+  <data name="Details_NoteLinked" xml:space="preserve"><value>منقول بالفعل؛ يوجد رابط يشير إلى المكان الجديد.</value></data>
+  <data name="Details_NoteLikelySimple" xml:space="preserve"><value>عُثر عليه بالاسم وليس مؤكدًا. انتقل إلى الوضع المتقدم لتضمينه.</value></data>
+  <data name="Details_NoteStore" xml:space="preserve"><value>تُنقل تطبيقات المتجر بأداة Windows نفسها.</value></data>
+  <data name="Details_NoteNotMovable" xml:space="preserve"><value>يبقى في مكانه.</value></data>
+  <data name="Details_LocationsSubtitle" xml:space="preserve"><value>{0} مواقع · {1} · {2} مؤكدة، {3} مرجّحة</value></data>
+  <data name="Details_MoveTo" xml:space="preserve"><value>النقل إلى {0}</value></data>
+  <data name="Details_NoTargetDrive" xml:space="preserve"><value>لا يوجد قرص داخلي بنظام NTFS للنقل إليه</value></data>
+  <data name="Details_NothingToMove" xml:space="preserve"><value>لا شيء لنقله إلى هذا القرص</value></data>
+  <data name="Details_TargetOne" xml:space="preserve"><value>الوجهة: {0}</value></data>
+  <data name="Details_TargetMany" xml:space="preserve"><value>{0} مجلدات · {1} ← {2}</value></data>
+  <data name="Details_TotalOn" xml:space="preserve"><value>الإجمالي على {0}</value></data>
+  <data name="Details_ChecksNothing" xml:space="preserve"><value>اختر المجلدات والقرص لتشغيل الفحوص.</value></data>
+  <data name="Details_ChecksRunning" xml:space="preserve"><value>جارٍ تشغيل فحوص الأمان…</value></data>
+  <data name="Details_ChecksPassed" xml:space="preserve"><value>نجحت جميع الفحوص ({0})</value></data>
+  <data name="Details_ChecksFailed" xml:space="preserve"><value>فشل {0} من الفحوص</value></data>
+  <data name="Details_TargetDriveTip" xml:space="preserve"><value>القرص المراد النقل إليه</value></data>
+  <data name="Details_OpenInstallFolder" xml:space="preserve"><value>فتح مجلد التثبيت</value></data>
+  <data name="Details_StoreTitle" xml:space="preserve"><value>تطبيق من Microsoft Store</value></data>
+  <data name="Details_StoreMessage" xml:space="preserve"><value>تُنقل تطبيقات المتجر بأداة Windows في الإعدادات &gt; التطبيقات &gt; التطبيقات المثبتة &gt; نقل. سيأتي دعمها داخل Files Save في الإصدار التجريبي.</value></data>
+  <data name="Details_OpenInstalledApps" xml:space="preserve"><value>فتح التطبيقات المثبتة</value></data>
+  <data name="Details_WhereStored" xml:space="preserve"><value>أين يُخزَّن</value></data>
+  <data name="Details_OpenFolder" xml:space="preserve"><value>فتح المجلد</value></data>
+  <data name="Details_NoLocations" xml:space="preserve"><value>لم يتم العثور على مجلدات لهذا التطبيق.</value></data>
+  <data name="Details_BeforeYouMove" xml:space="preserve"><value>قبل النقل</value></data>
+  <data name="Details_SafetyNote" xml:space="preserve"><value>تُنسخ الملفات ويُتحقق منها قبل حذف أي شيء. يمكنك إعادة التطبيق من السجل في أي وقت.</value></data>
+  <data name="Check_FolderExists" xml:space="preserve"><value>المجلد موجود</value></data>
+  <data name="Check_NotMoved" xml:space="preserve"><value>لم يُنقل من قبل</value></data>
+  <data name="Check_SafeToMove" xml:space="preserve"><value>ليس مجلد نظام</value></data>
+  <data name="Check_TargetAllowed" xml:space="preserve"><value>الوجهة مسموح بها</value></data>
+  <data name="Check_TargetFree" xml:space="preserve"><value>الوجهة فارغة</value></data>
+  <data name="Check_DriveReady" xml:space="preserve"><value>قرص الوجهة جاهز</value></data>
+  <data name="Check_InternalDrive" xml:space="preserve"><value>قرص داخلي</value></data>
+  <data name="Check_Ntfs" xml:space="preserve"><value>قرص بنظام NTFS</value></data>
+  <data name="Check_DifferentDrive" xml:space="preserve"><value>قرص مختلف</value></data>
+  <data name="Check_Readable" xml:space="preserve"><value>يمكن قراءة كل شيء</value></data>
+  <data name="Check_Space" xml:space="preserve"><value>مساحة كافية</value></data>
+  <data name="Check_NotInUse" xml:space="preserve"><value>غير قيد الاستخدام</value></data>
+  <data name="Admin_Title" xml:space="preserve"><value>تلزم صلاحيات المسؤول</value></data>
+  <data name="Admin_Message" xml:space="preserve"><value>لا يمكن نقل بعض هذه المجلدات إلا بصلاحيات المسؤول.</value></data>
+  <data name="Admin_Restart" xml:space="preserve"><value>إعادة التشغيل كمسؤول</value></data>
+  <data name="Confirm_MoveTitle" xml:space="preserve"><value>نقل {0}؟</value></data>
+  <data name="Confirm_MoveBody" xml:space="preserve"><value>سيتم نسخ {0} من المجلدات بإجمالي {1} والتحقق منها واستبدالها بروابط:</value></data>
+  <data name="Confirm_MoveSafety" xml:space="preserve"><value>لا تُحذف الأصول إلا بعد أن تعمل الروابط. يمكنك التراجع من السجل.</value></data>
+  <data name="Confirm_BackTitle" xml:space="preserve"><value>إعادة هذا المجلد؟</value></data>
+  <data name="Confirm_BackBody" xml:space="preserve"><value>تُنسخ البيانات من {1} إلى {0} ويُتحقق منها، ثم تُحذف من {1}.</value></data>
+  <data name="Move_Title" xml:space="preserve"><value>جارٍ نقل {0}</value></data>
+  <data name="Move_TitleBack" xml:space="preserve"><value>جارٍ إعادة {0}</value></data>
+  <data name="Move_FromTo" xml:space="preserve"><value>من {0} إلى {1}</value></data>
+  <data name="Move_FromToMany" xml:space="preserve"><value>{0} مجلدات من {1} إلى {2}</value></data>
+  <data name="Move_FolderOf" xml:space="preserve"><value>المجلد {0} من {1}: {2}</value></data>
+  <data name="Move_BytesOf" xml:space="preserve"><value>{0} من {1}</value></data>
+  <data name="Move_Speed" xml:space="preserve"><value>{0}/ث</value></data>
+  <data name="Move_SpeedLabel" xml:space="preserve"><value>السرعة</value></data>
+  <data name="Move_EtaLabel" xml:space="preserve"><value>الوقت المتبقي</value></data>
+  <data name="Move_EtaSeconds" xml:space="preserve"><value>نحو {0} ثانية</value></data>
+  <data name="Move_EtaMinutes" xml:space="preserve"><value>نحو {0} دقيقة</value></data>
+  <data name="Move_EtaHours" xml:space="preserve"><value>نحو {0} ساعة</value></data>
+  <data name="Move_Cancelling" xml:space="preserve"><value>جارٍ الإلغاء والتراجع…</value></data>
+  <data name="Move_StageChecking" xml:space="preserve"><value>جارٍ تشغيل فحوص الأمان</value></data>
+  <data name="Move_StageCopying" xml:space="preserve"><value>جارٍ نسخ الملفات</value></data>
+  <data name="Move_StageCopyingBack" xml:space="preserve"><value>جارٍ إعادة نسخ الملفات</value></data>
+  <data name="Move_StageVerifying" xml:space="preserve"><value>جارٍ التحقق من النسخة</value></data>
+  <data name="Move_StageLinking" xml:space="preserve"><value>جارٍ وضع الرابط</value></data>
+  <data name="Move_StageSwapping" xml:space="preserve"><value>جارٍ إعادة المجلد إلى مكانه</value></data>
+  <data name="Move_StageDone" xml:space="preserve"><value>تم</value></data>
+  <data name="Move_StageFailed" xml:space="preserve"><value>توقف</value></data>
+  <data name="Move_DoneTitle" xml:space="preserve"><value>تم النقل</value></data>
+  <data name="Move_DoneMessage" xml:space="preserve"><value>تم توفير {0} على {1}. تواصل التطبيقات العمل عبر الرابط، ويمكنك التراجع من السجل.</value></data>
+  <data name="Move_DoneBackTitle" xml:space="preserve"><value>تمت الإعادة</value></data>
+  <data name="Move_DoneBackMessage" xml:space="preserve"><value>عاد المجلد إلى {0}، وحُذفت النسخة من القرص الآخر.</value></data>
+  <data name="Move_RejectedTitle" xml:space="preserve"><value>لم يُنقل: فشل أحد الفحوص</value></data>
+  <data name="Move_RolledBackTitle" xml:space="preserve"><value>توقف وتم التراجع؛ لم يتغير شيء</value></data>
+  <data name="Move_AttentionTitle" xml:space="preserve"><value>يحتاج إلى انتباهك</value></data>
+  <data name="Move_EarlierDone" xml:space="preserve"><value>تم نقل {0} من المجلدات السابقة في هذه الدفعة.</value></data>
+  <data name="Move_BackToApp" xml:space="preserve"><value>تم</value></data>
+  <data name="Move_SafeNoteTitle" xml:space="preserve"><value>لم يتغير شيء على القرص الأصلي بعد.</value></data>
+  <data name="Move_SafeNoteMessage" xml:space="preserve"><value>ألغِ في أي وقت وستبقى ملفاتك في مكانها.</value></data>
+  <data name="Move_StepsTitle" xml:space="preserve"><value>الخطوات</value></data>
+  <data name="Move_StepsSubtitle" xml:space="preserve"><value>تُحفظ كل خطوة، لذا يمكن الاستئناف أو التراجع بعد أي تعطل.</value></data>
+  <data name="Step_ChooseTarget" xml:space="preserve"><value>اختيار الوجهة</value></data>
+  <data name="Step_Check" xml:space="preserve"><value>الفحص</value></data>
+  <data name="Step_CopyVerify" xml:space="preserve"><value>النسخ والتحقق</value></data>
+  <data name="Step_CopyBack" xml:space="preserve"><value>إعادة النسخ</value></data>
+  <data name="Step_LinkTest" xml:space="preserve"><value>الربط والاختبار</value></data>
+  <data name="Step_Swap" xml:space="preserve"><value>الاستبدال</value></data>
+  <data name="Step_Done" xml:space="preserve"><value>تم</value></data>
+  <data name="Line_Checks" xml:space="preserve"><value>فحوص الأمان</value></data>
+  <data name="Line_ChecksDetail" xml:space="preserve"><value>المساحة، NTFS، الملفات المفتوحة، مجلدات النظام</value></data>
+  <data name="Line_Copy" xml:space="preserve"><value>النسخ والتحقق</value></data>
+  <data name="Line_CopyBack" xml:space="preserve"><value>إعادة النسخ والتحقق</value></data>
+  <data name="Line_CopyDetail" xml:space="preserve"><value>يجب أن يتطابق حجم كل ملف</value></data>
+  <data name="Line_CopyDetailHash" xml:space="preserve"><value>يجب أن يتطابق كل ملف بتجزئة SHA-256</value></data>
+  <data name="Line_Link" xml:space="preserve"><value>وضع الرابط</value></data>
+  <data name="Line_LinkDetail" xml:space="preserve"><value>إعادة تسمية الأصل وإنشاء رابط</value></data>
+  <data name="Line_RemoveLink" xml:space="preserve"><value>إزالة الرابط</value></data>
+  <data name="Line_RemoveLinkDetail" xml:space="preserve"><value>تحل النسخة المستعادة محله</value></data>
+  <data name="Line_Test" xml:space="preserve"><value>الاختبار</value></data>
+  <data name="Line_TestDetail" xml:space="preserve"><value>يتم التراجع تلقائيًا عند الفشل</value></data>
+  <data name="Line_Clean" xml:space="preserve"><value>تحرير المساحة</value></data>
+  <data name="Line_CleanDetail" xml:space="preserve"><value>تُحذف النسخة القديمة</value></data>
+  <data name="Line_CleanKeep" xml:space="preserve"><value>يُحتفظ بالأصل كنسخة احتياطية</value></data>
+  <data name="Line_CleanBack" xml:space="preserve"><value>حذف النسخة المنقولة</value></data>
+  <data name="History_Subtitle" xml:space="preserve"><value>يمكن التراجع عن أي نقل. يبقى هذا السجل على جهازك.</value></data>
+  <data name="History_OpenJournal" xml:space="preserve"><value>فتح مجلد البيانات</value></data>
+  <data name="History_RunAgain" xml:space="preserve"><value>فحص مرة أخرى</value></data>
+  <data name="History_HealthOkTitle" xml:space="preserve"><value>نجح فحص السلامة.</value></data>
+  <data name="History_HealthOkMessage" xml:space="preserve"><value>جميع الروابط تعمل (تم فحص {0} الساعة {1}).</value></data>
+  <data name="History_HealthBrokenTitle" xml:space="preserve"><value>{0} من المجلدات المنقولة تحتاج إلى انتباه</value></data>
+  <data name="History_FilterAll" xml:space="preserve"><value>الكل</value></data>
+  <data name="History_FilterMoves" xml:space="preserve"><value>عمليات النقل</value></data>
+  <data name="History_FilterUndone" xml:space="preserve"><value>المُعادة</value></data>
+  <data name="History_FilterProblems" xml:space="preserve"><value>المشكلات</value></data>
+  <data name="History_ColWhen" xml:space="preserve"><value>التوقيت</value></data>
+  <data name="History_ColWhat" xml:space="preserve"><value>ما حدث</value></data>
+  <data name="History_ColSize" xml:space="preserve"><value>الحجم</value></data>
+  <data name="History_ColResult" xml:space="preserve"><value>النتيجة</value></data>
+  <data name="History_Empty" xml:space="preserve"><value>لم يُنقل شيء بعد. ستظهر هنا عمليات النقل والتراجع التي تجريها.</value></data>
+  <data name="History_Moved" xml:space="preserve"><value>نُقل {0}</value></data>
+  <data name="History_MoveStopped" xml:space="preserve"><value>توقف نقل {0}</value></data>
+  <data name="History_BroughtBack" xml:space="preserve"><value>أُعيد {0}</value></data>
+  <data name="History_Completed" xml:space="preserve"><value>مكتمل</value></data>
+  <data name="History_Broken" xml:space="preserve"><value>يحتاج إلى انتباه</value></data>
+  <data name="History_Undone" xml:space="preserve"><value>تم التراجع</value></data>
+  <data name="History_RolledBack" xml:space="preserve"><value>تم التراجع عنه</value></data>
+  <data name="History_Stopped" xml:space="preserve"><value>متوقف</value></data>
+  <data name="History_NeedsAttention" xml:space="preserve"><value>يحتاج إلى انتباه</value></data>
+  <data name="History_InProgress" xml:space="preserve"><value>قيد التنفيذ</value></data>
+  <data name="History_BringBack" xml:space="preserve"><value>إعادة</value></data>
+  <data name="History_Details" xml:space="preserve"><value>التفاصيل</value></data>
+  <data name="History_StepsTitle" xml:space="preserve"><value>العملية رقم {0}</value></data>
+  <data name="State_Planned" xml:space="preserve"><value>مخطط</value></data>
+  <data name="State_Copying" xml:space="preserve"><value>نسخ</value></data>
+  <data name="State_Copied" xml:space="preserve"><value>نُسخ</value></data>
+  <data name="State_Verified" xml:space="preserve"><value>تم التحقق</value></data>
+  <data name="State_OriginalRenamed" xml:space="preserve"><value>أُعيدت تسمية الأصل</value></data>
+  <data name="State_LinkCreated" xml:space="preserve"><value>أُنشئ الرابط</value></data>
+  <data name="State_LinkRemoved" xml:space="preserve"><value>أُزيل الرابط</value></data>
+  <data name="State_Swapped" xml:space="preserve"><value>تم الاستبدال</value></data>
+  <data name="State_Tested" xml:space="preserve"><value>تم الاختبار</value></data>
+  <data name="State_Completed" xml:space="preserve"><value>مكتمل</value></data>
+  <data name="State_RolledBack" xml:space="preserve"><value>تم التراجع</value></data>
+  <data name="State_Rejected" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="State_BroughtBack" xml:space="preserve"><value>تمت الإعادة</value></data>
+  <data name="State_NeedsAttention" xml:space="preserve"><value>يحتاج إلى انتباه</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>اللغة</value></data>
+  <data name="Settings_LanguageSystem" xml:space="preserve"><value>لغة Windows</value></data>
+  <data name="Settings_LanguageNote" xml:space="preserve"><value>تُعاد تحميل النافذة باللغة الجديدة.</value></data>
+  <data name="Settings_Theme" xml:space="preserve"><value>المظهر</value></data>
+  <data name="Settings_ThemeLight" xml:space="preserve"><value>فاتح</value></data>
+  <data name="Settings_ThemeDark" xml:space="preserve"><value>داكن</value></data>
+  <data name="Settings_ThemeSystem" xml:space="preserve"><value>استخدام إعداد Windows</value></data>
+  <data name="Settings_ThemeRestart" xml:space="preserve"><value>أعد تشغيل Files Save لتطبيق المظهر الجديد.</value></data>
+  <data name="Settings_RestartNow" xml:space="preserve"><value>إعادة التشغيل الآن</value></data>
+  <data name="Settings_Mode" xml:space="preserve"><value>الوضع</value></data>
+  <data name="Settings_ModeSimple" xml:space="preserve"><value>بسيط: خيارات آمنة وكلمات واضحة</value></data>
+  <data name="Settings_ModeAdvanced" xml:space="preserve"><value>متقدم: كل المجلدات والخيارات</value></data>
+  <data name="Settings_ModeNote" xml:space="preserve"><value>يَنقل الوضع البسيط المجلدات المؤكدة فقط من معلومات تثبيت التطبيق أو القواعد المجتمعية.</value></data>
+  <data name="Settings_AdvancedTitle" xml:space="preserve"><value>خيارات متقدمة</value></data>
+  <data name="Settings_VerifyHash" xml:space="preserve"><value>التحقق من النسخ بتجزئة SHA-256 (أبطأ، يقرأ كل شيء مرتين)</value></data>
+  <data name="Settings_KeepBackup" xml:space="preserve"><value>الاحتفاظ بالأصل كنسخة احتياطية بعد النقل</value></data>
+  <data name="Settings_FolderName" xml:space="preserve"><value>المجلد الذي يُنشأ على قرص الوجهة</value></data>
+  <data name="Settings_Data" xml:space="preserve"><value>البيانات والخصوصية</value></data>
+  <data name="Settings_DataPath" xml:space="preserve"><value>السجل والإعدادات: {0}</value></data>
+  <data name="Settings_Privacy" xml:space="preserve"><value>لا يرسل Files Save أي شيء عبر الإنترنت. تبقى قائمة تطبيقاتك وسجلك على هذا الجهاز.</value></data>
+  <data name="Settings_About" xml:space="preserve"><value>حول</value></data>
+  <data name="Settings_Version" xml:space="preserve"><value>Files Save {0} (ألفا)</value></data>
+  <data name="Settings_AboutText" xml:space="preserve"><value>مجاني ومفتوح المصدر. ينقل التطبيقات وبياناتها بين الأقراص باستخدام الروابط، ويمكنه التراجع عن أي نقل.</value></data>
+  <data name="Soon_Title" xml:space="preserve"><value>قادم في الإصدار التجريبي العام</value></data>
+  <data name="Soon_Folders" xml:space="preserve"><value>انقل التنزيلات والمستندات وسطح المكتب والصور والموسيقى ومقاطع الفيديو إلى قرص آخر بالطريقة التي يدعمها Windows، لتجدها كل التطبيقات هناك.</value></data>
+  <data name="Soon_Cleanup" xml:space="preserve"><value>اعثر على ذاكرات التخزين المؤقت والمجلدات المتبقية من التطبيقات المُلغى تثبيتها، مع تقييم أمان لكل منها، وأرسلها إلى سلة المحذوفات.</value></data>
+</root>

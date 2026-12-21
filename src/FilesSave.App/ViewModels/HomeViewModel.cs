@@ -1,0 +1,184 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using FilesSave.App.Controls;
+using FilesSave.App.Localization;
+using FilesSave.App.Services;
+using FilesSave.Core.FileSystem;
+using FilesSave.Core.Journal;
+using FilesSave.Core.Models;
+using FilesSave.Core.Moving;
+using FilesSave.Core.Planning;
+using Microsoft.UI.Xaml.Media;
+
+namespace FilesSave.App.ViewModels;
+
+public sealed record LegendItem(Brush Brush, string Text);
+
+public sealed class DriveCardViewModel
+{
+    public required string Name { get; init; }
+    public required string Detail { get; init; }
+    public required string FreeText { get; init; }
+    public required Brush FreeBrush { get; init; }
+    public required IReadOnlyList<UsageSegment> Segments { get; init; }
+    public required IReadOnlyList<LegendItem> Legend { get; init; }
+}
+
+public sealed class RecommendationViewModel
+{
+    public required InstalledApp App { get; init; }
+    public required string Name { get; init; }
+    public required string Detail { get; init; }
+    public required string Size { get; init; }
+    public string SafeText => L10n.T("Rating_Safe");
+    public string MoveText => L10n.T("Common_Move");
+}
+
+public sealed partial class HomeViewModel : ObservableObject
+{
+    public ObservableCollection<DriveCardViewModel> Drives { get; } = new();
+    public ObservableCollection<RecommendationViewModel> Recommendations { get; } = new();
+
+    [ObservableProperty] public partial string Subtitle { get; set; } = string.Empty;
+    [ObservableProperty] public partial bool ShowLowSpace { get; set; }
+    [ObservableProperty] public partial string LowSpaceTitle { get; set; } = string.Empty;
+    [ObservableProperty] public partial string LowSpaceMessage { get; set; } = string.Empty;
+    [ObservableProperty] public partial string RecommendationsSubtitle { get; set; } = string.Empty;
+    [ObservableProperty] public partial bool HasRecommendations { get; set; }
+    [ObservableProperty] public partial string EmptyRecommendationsText { get; set; } = string.Empty;
+    [ObservableProperty] public partial string AppsCount { get; set; } = "–";
+    [ObservableProperty] public partial string MovedCount { get; set; } = "–";
+    [ObservableProperty] public partial string HealthTitle { get; set; } = string.Empty;
+    [ObservableProperty] public partial string HealthDetail { get; set; } = string.Empty;
+    [ObservableProperty] public partial bool HealthOk { get; set; } = true;
+    [ObservableProperty] public partial bool IsBusy { get; set; }
+    [ObservableProperty] public partial bool ShowRecovery { get; set; }
+    [ObservableProperty] public partial string RecoveryMessage { get; set; } = string.Empty;
+
+    public string SystemDriveRoot { get; } = Path.GetPathRoot(Environment.SystemDirectory) ?? @"C:\";
+
+    [RelayCommand]
+    private Task RescanAsync() => AppServices.Inventory.RefreshAsync();
+
+    public void Refresh()
+    {
+        var inventory = AppServices.Inventory;
+        var apps = inventory.Apps;
+        var drives = (inventory.Drives.Count > 0 ? inventory.Drives : Volumes.All())
+            .Where(d => d.IsReady && d.DriveType == DriveType.Fixed)
+            .OrderBy(d => d.Root)
+            .ToList();
+        IsBusy = inventory.IsScanning || inventory.IsMeasuring;
+
+        Subtitle = inventory.IsScanning || !inventory.HasScanned
+            ? L10n.T("Home_Scanning")
+            : L10n.F("Home_Subtitle", inventory.LastScan!.Value.ToString("t"), apps.Count, drives.Count) +
+              (inventory.IsMeasuring ? " · " + L10n.T("Home_Measuring") : string.Empty);
+
+        // Recommendations
+        var recommendations = MovePlanner.Recommend(apps, SystemDriveRoot, 4);
+        var targetDrive = MovePlanner.DefaultTargetDrive(SystemDriveRoot, drives);
+        Recommendations.Clear();
+        foreach (var r in recommendations)
+        {
+            Recommendations.Add(new RecommendationViewModel
+            {
+                App = r.App,
+                Name = Fmt.Isolate(r.App.Name),
+                Detail = DescribeLocations(r.Locations) + " · " +
+                         (targetDrive is null ? L10n.T("Home_NoTargetDrive") : L10n.F("Home_MoveTo", Fmt.Drive(targetDrive.Root))),
+                Size = Fmt.Bytes(r.Bytes),
+            });
+        }
+        long totalFreeable = recommendations.Sum(r => r.Bytes);
+        HasRecommendations = Recommendations.Count > 0;
+        RecommendationsSubtitle = HasRecommendations
+            ? L10n.F("Home_RecSubtitle", Fmt.Bytes(totalFreeable), Fmt.Drive(SystemDriveRoot))
+            : L10n.T("Home_RecSubtitleNone");
+        EmptyRecommendationsText = inventory.IsScanning || inventory.IsMeasuring
+            ? L10n.T("Home_RecMeasuring")
+            : targetDrive is null ? L10n.T("Home_RecNoSecondDrive") : L10n.T("Home_RecNone");
+
+        // Drives
+        Drives.Clear();
+        foreach (var d in drives) Drives.Add(BuildDriveCard(d, apps, inventory.UserFolderBytesByDrive));
+
+        // Low space on the system drive
+        var system = drives.FirstOrDefault(d => string.Equals(d.Root, SystemDriveRoot, StringComparison.OrdinalIgnoreCase));
+        ShowLowSpace = system is not null && IsLow(system);
+        if (system is not null)
+        {
+            LowSpaceTitle = L10n.F("Home_LowSpaceTitle", Fmt.Drive(system.Root));
+            LowSpaceMessage = recommendations.Count > 0 && targetDrive is not null
+                ? L10n.F("Home_LowSpaceMessage", recommendations.Count, Fmt.Drive(targetDrive.Root), Fmt.Bytes(totalFreeable))
+                : L10n.F("Home_LowSpaceFree", Fmt.Bytes(system.FreeBytes));
+        }
+
+        // Summary
+        AppsCount = inventory.HasScanned ? apps.Count.ToString("N0") : "–";
+        var health = HealthChecker.Check(AppServices.Journal);
+        MovedCount = health.Count.ToString("N0");
+        int broken = health.Count(h => h.Status != LinkHealth.Ok);
+        HealthOk = broken == 0;
+        HealthTitle = health.Count == 0 ? L10n.T("Home_HealthNothing")
+            : broken == 0 ? L10n.F("Home_HealthOk", health.Count)
+            : L10n.F("Home_HealthBroken", broken);
+        HealthDetail = L10n.T("Home_HealthChecked");
+
+        var recovered = AppServices.RecoveredAtStartup;
+        ShowRecovery = recovered.Count > 0;
+        RecoveryMessage = recovered.Count == 0 ? string.Empty : L10n.F("Home_Recovered", recovered.Count);
+    }
+
+    public static bool IsLow(VolumeDetails drive) =>
+        drive.TotalBytes > 0 && (drive.FreeBytes < 20L * 1024 * 1024 * 1024 || drive.FreeBytes < drive.TotalBytes * 0.15);
+
+    private static string DescribeLocations(IReadOnlyList<AppLocation> locations)
+    {
+        bool program = locations.Any(l => l.Kind == LocationKind.Program);
+        bool data = locations.Any(l => l.Kind != LocationKind.Program);
+        return program && data ? L10n.T("Home_ProgramAndData") : program ? L10n.T("Kind_Program") : L10n.T("Home_DataOnly");
+    }
+
+    private DriveCardViewModel BuildDriveCard(VolumeDetails d, IReadOnlyList<InstalledApp> apps, IReadOnlyDictionary<string, long> userFolders)
+    {
+        long appsBytes = 0, dataBytes = 0;
+        foreach (var location in apps.SelectMany(a => a.Locations))
+        {
+            var physical = location.LinkTarget ?? location.Path;
+            if (!string.Equals(Path.GetPathRoot(physical), d.Root, StringComparison.OrdinalIgnoreCase)) continue;
+            if (location.Kind == LocationKind.Program) appsBytes += location.SizeBytes ?? 0;
+            else dataBytes += location.SizeBytes ?? 0;
+        }
+        long user = userFolders.GetValueOrDefault(d.Root);
+        long used = d.TotalBytes - d.FreeBytes;
+        long other = Math.Max(0, used - appsBytes - dataBytes - user);
+
+        Brush apps1 = Res.Brush("ChartAppsBrush"), data1 = Res.Brush("ChartAppDataBrush"),
+            user1 = Res.Brush("ChartUserFoldersBrush"), other1 = Res.Brush("ChartOtherBrush"), free1 = Res.Brush("ChartFreeBrush");
+
+        var label = string.IsNullOrWhiteSpace(d.Label) ? L10n.T("Home_LocalDisk") : d.Label;
+        bool isSystem = string.Equals(d.Root, SystemDriveRoot, StringComparison.OrdinalIgnoreCase);
+        return new DriveCardViewModel
+        {
+            Name = $"{Fmt.Isolate(label)} ({Fmt.Drive(d.Root)})",
+            Detail = $"{d.Format} · {Fmt.Bytes(d.TotalBytes)}" + (isSystem ? " · " + L10n.T("Home_SystemDrive") : string.Empty),
+            FreeText = L10n.F("Home_Free", Fmt.Bytes(d.FreeBytes)),
+            FreeBrush = IsLow(d) ? Res.Brush("SystemFillColorCautionBrush") : Res.Brush("TextFillColorPrimaryBrush"),
+            Segments =
+            [
+                new UsageSegment(apps1, appsBytes), new UsageSegment(data1, dataBytes),
+                new UsageSegment(user1, user), new UsageSegment(other1, other), new UsageSegment(free1, d.FreeBytes),
+            ],
+            Legend =
+            [
+                new LegendItem(apps1, $"{L10n.T("Legend_Apps")} · {Fmt.Bytes(appsBytes)}"),
+                new LegendItem(data1, $"{L10n.T("Legend_AppData")} · {Fmt.Bytes(dataBytes)}"),
+                new LegendItem(user1, $"{L10n.T("Legend_UserFolders")} · {Fmt.Bytes(user)}"),
+                new LegendItem(other1, $"{L10n.T("Legend_Other")} · {Fmt.Bytes(other)}"),
+                new LegendItem(free1, $"{L10n.T("Legend_Free")} · {Fmt.Bytes(d.FreeBytes)}"),
+            ],
+        };
+    }
+}

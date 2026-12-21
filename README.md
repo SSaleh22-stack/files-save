@@ -1,7 +1,25 @@
 # Files Save
 
 See every app installed on Windows, where it and its data live, and move any of it to another drive safely, with one-step undo.
-This is **Phase 1 (Prototype)** of the [PRD](https://claude.ai/artifact/Su4US6MYeeC4pHd9vm8bho): the scanner, the move engine with its crash-safe journal, and a command-line tool. The WinUI interface ([Figma designs](https://www.figma.com/design/QvUz0jWxBldz0Dg2QGQr1O)) is Phase 2.
+This is **Phase 2 (Alpha)** of the [PRD](https://claude.ai/artifact/Su4US6MYeeC4pHd9vm8bho): a WinUI 3 app built from the [Figma designs](https://www.figma.com/design/QvUz0jWxBldz0Dg2QGQr1O), on top of the Phase 1 scanner and move engine (also usable from the `fsave` command line).
+
+## The app
+
+```powershell
+.\build.ps1
+& ".\src\FilesSave.App\bin\Debug\net10.0-windows10.0.19041.0\win-x64\FilesSave.exe"
+```
+
+- **Home:** drive usage (apps, app data, user folders, other, free), a warning when the system drive runs low, the safe moves that free the most space, and a health summary.
+- **Apps:** every desktop and Store app with its icon, location, program and data sizes and rating; search, filters and sorting.
+- **App details:** every folder the app uses (Confirmed or Likely), target drive, and the live safety checks before a move.
+- **Move:** progress, speed and time left, each journaled step, and Cancel (which rolls back).
+- **History:** every move and undo, a link health check, Bring back, and each operation's steps.
+- **Settings:** English or Arabic (right-to-left), light or dark theme, Simple or Advanced mode, hash verification, keeping backups.
+
+Interrupted operations are finished or rolled back automatically when the app starts. Folders under Program Files need admin rights; the app offers to restart as administrator.
+
+To try a move without touching a real app, start it with `--demo-app "C:\path\to\some\test folder"`: that folder shows up as a movable "Demo App".
 
 ## Build and test
 
@@ -50,9 +68,11 @@ Every step is written to a SQLite journal (`%LOCALAPPDATA%\FilesSave\journal.db`
 | `src/FilesSave.Core/FileSystem` | Junctions (P/Invoke), never-touch list, tree copy/verify/delete, drives, open-file detection |
 | `src/FilesSave.Core/Moving` | Pre-flight checks, move engine, undo, recovery, health check |
 | `src/FilesSave.Core/Journal` | SQLite operation journal |
+| `src/FilesSave.Core/Planning` | Recommendations, target drives and target folder names |
 | `src/FilesSave.Cli` | The `fsave` command-line tool |
-| `tests/FilesSave.Core.Tests` | 56 tests, including failure and simulated power-cut at every step |
+| `src/FilesSave.App` | The WinUI 3 app (MVVM, English and Arabic in `Strings/*.resx`) |
+| `tests/FilesSave.Core.Tests` | 70 tests: failure and simulated power cut at every step, planner rules, and English/Arabic string parity |
 
-## Not in Phase 1 yet
+## Not built yet (public beta and later, per the PRD)
 
-Moving Store apps (Windows' own move API), user folders (Known Folder API), game libraries, the elevated helper, caches/leftover cleanup, and the WinUI app.
+Moving Store apps inside the app (Windows Settings does it today), user folders (Known Folder API), game libraries, cache and leftover cleanup, the separate elevated helper, a cached scan for instant start, an installer and code signing.
