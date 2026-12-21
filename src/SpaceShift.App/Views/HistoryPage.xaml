@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="SpaceShift.App.Views.HistoryPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:SpaceShift.App.Controls"
+    xmlns:l="using:SpaceShift.App.Localization"
+    xmlns:vm="using:SpaceShift.App.ViewModels">
+
+    <Grid Padding="{StaticResource PagePadding}" RowSpacing="16" MaxWidth="{StaticResource PageMaxWidth}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="{l:Loc Key=Nav_History}" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock Text="{l:Loc Key=History_Subtitle}" Style="{StaticResource SecondaryTextStyle}" />
+            </StackPanel>
+            <Button Grid.Column="1" Click="OpenJournalFolder_Click" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE838;" FontSize="14" />
+                    <TextBlock Text="{l:Loc Key=History_OpenJournal}" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <InfoBar Grid.Row="1" IsOpen="{x:Bind ViewModel.ShowHealth, Mode=OneWay}" Visibility="{x:Bind l:Ui.Visible(ViewModel.ShowHealth), Mode=OneWay}" IsClosable="False"
+                 Severity="{x:Bind ViewModel.HealthSeverity, Mode=OneWay}"
+                 Title="{x:Bind ViewModel.HealthTitle, Mode=OneWay}" Message="{x:Bind ViewModel.HealthMessage, Mode=OneWay}">
+            <InfoBar.ActionButton>
+                <Button Content="{l:Loc Key=History_RunAgain}" Click="RunAgain_Click" />
+            </InfoBar.ActionButton>
+        </InfoBar>
+
+        <Border Grid.Row="2" Style="{StaticResource CardStyle}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="36" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <SelectorBar x:Name="Filter" Margin="12,4,12,0" SelectionChanged="Filter_SelectionChanged">
+                    <SelectorBarItem Text="{l:Loc Key=History_FilterAll}" IsSelected="True" />
+                    <SelectorBarItem Text="{l:Loc Key=History_FilterMoves}" />
+                    <SelectorBarItem Text="{l:Loc Key=History_FilterUndone}" />
+                    <SelectorBarItem Text="{l:Loc Key=History_FilterProblems}" />
+                </SelectorBar>
+                <Grid Grid.Row="1" Padding="20,0,20,0" Background="{ThemeResource LayerFillColorAltBrush}"
+                      BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="90" />
+                        <ColumnDefinition Width="150" />
+                        <ColumnDefinition Width="140" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{l:Loc Key=History_ColWhen}" Style="{StaticResource ColumnHeaderStyle}" />
+                    <TextBlock Grid.Column="1" Text="{l:Loc Key=History_ColWhat}" Style="{StaticResource ColumnHeaderStyle}" />
+                    <TextBlock Grid.Column="2" Text="{l:Loc Key=History_ColSize}" Style="{StaticResource ColumnHeaderStyle}" />
+                    <TextBlock Grid.Column="3" Text="{l:Loc Key=History_ColResult}" Style="{StaticResource ColumnHeaderStyle}" />
+                </Grid>
+
+                <ListView Grid.Row="2" ItemsSource="{x:Bind ViewModel.Items}" SelectionMode="None" IsItemClickEnabled="True" ItemClick="List_ItemClick">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="Padding" Value="16,0" />
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:OperationItemViewModel">
+                            <Grid MinHeight="60">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="150" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="90" />
+                                    <ColumnDefinition Width="150" />
+                                    <ColumnDefinition Width="140" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{x:Bind When}" Style="{StaticResource SecondaryTextStyle}" VerticalAlignment="Center" />
+                                <Grid Grid.Column="1" ColumnSpacing="12" Padding="0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="32" Height="32" CornerRadius="6" Background="{ThemeResource SubtleFillColorSecondaryBrush}" VerticalAlignment="Center">
+                                        <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" MirroredWhenRightToLeft="True" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                        <TextBlock Text="{x:Bind Title}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{x:Bind Detail}" Style="{StaticResource CaptionSecondaryStyle}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Grid.Column="2" Text="{x:Bind Size}" VerticalAlignment="Center" />
+                                <c:Badge Grid.Column="3" Text="{x:Bind ResultText}" Tone="{x:Bind ResultTone}" />
+                                <Button Grid.Column="4" HorizontalAlignment="Right" Tag="{x:Bind Id}" Click="Action_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE7A7;" FontSize="14" Visibility="{x:Bind l:Ui.Visible(CanBringBack)}" />
+                                        <TextBlock Text="{x:Bind ActionText}" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+
+                <TextBlock Grid.Row="2" Text="{l:Loc Key=History_Empty}" Style="{StaticResource SecondaryTextStyle}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="420" TextAlignment="Center"
+                           Visibility="{x:Bind l:Ui.Visible(ViewModel.IsEmpty), Mode=OneWay}" />
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

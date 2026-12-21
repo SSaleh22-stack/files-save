@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- No console window: the helper only talks to the app over a pipe. -->
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>SpaceShift.Helper</RootNamespace>
+    <AssemblyName>SpaceShift.Helper</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\SpaceShift.App\Assets\AppIcon.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SpaceShift.Core\SpaceShift.Core.csproj" />
+  </ItemGroup>
+
+</Project>

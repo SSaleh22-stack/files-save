@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>SpaceShift.Cli</RootNamespace>
+    <AssemblyName>sshift</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SpaceShift.Core\SpaceShift.Core.csproj" />
+  </ItemGroup>
+
+</Project>

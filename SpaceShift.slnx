@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SpaceShift.Core/SpaceShift.Core.csproj" />
+    <Project Path="src/SpaceShift.Cli/SpaceShift.Cli.csproj" />
+    <Project Path="src/SpaceShift.Helper/SpaceShift.Helper.csproj" />
+    <Project Path="src/SpaceShift.App/SpaceShift.App.csproj">
+      <Platform Solution="*|Any CPU" Project="x64" />
+    </Project>
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SpaceShift.Core.Tests/SpaceShift.Core.Tests.csproj" />
+  </Folder>
+</Solution>

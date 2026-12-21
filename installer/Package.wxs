@@ -1,16 +1,17 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
 
-  <!-- Installs Files Save for all users into Program Files, so the elevated helper sits where only administrators can change it. -->
-  <Package Name="Files Save"
+  <!-- Installs SpaceShift for all users into Program Files, so the elevated helper sits where only administrators can change it. -->
+  <Package Name="SpaceShift"
            Manufacturer="SSaleh22-stack"
            Version="$(var.ProductVersion)"
            UpgradeCode="6F2D3C8A-5E41-4B7A-9C0D-2B8E4F1A7C35"
            Scope="perMachine"
            Compressed="yes">
 
-    <SummaryInformation Description="Files Save $(var.ProductVersion)" />
-    <MajorUpgrade DowngradeErrorMessage="A newer version of Files Save is already installed." />
+    <SummaryInformation Description="SpaceShift $(var.ProductVersion)" />
+    <!-- Same-version upgrades too, so SpaceShift replaces Files Save 1.0.0 (same UpgradeCode) instead of installing beside it. -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of SpaceShift is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
     <Icon Id="AppIcon" SourceFile="$(var.IconFile)" />
@@ -22,16 +23,16 @@
     <ui:WixUI Id="WixUI_Minimal" />
 
     <StandardDirectory Id="ProgramFiles64Folder">
-      <Directory Id="INSTALLFOLDER" Name="Files Save">
+      <Directory Id="INSTALLFOLDER" Name="SpaceShift">
         <Files Include="$(var.PublishDir)\**" />
       </Directory>
     </StandardDirectory>
 
     <StandardDirectory Id="ProgramMenuFolder">
       <Component Id="StartMenuShortcut">
-        <Shortcut Id="AppShortcut" Name="Files Save" Description="See where your apps live and move them to another drive"
-                  Target="[INSTALLFOLDER]FilesSave.exe" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" />
-        <RegistryValue Root="HKLM" Key="Software\Files Save" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+        <Shortcut Id="AppShortcut" Name="SpaceShift" Description="See where your apps live and move them to another drive"
+                  Target="[INSTALLFOLDER]SpaceShift.exe" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" />
+        <RegistryValue Root="HKLM" Key="Software\SpaceShift" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
       </Component>
     </StandardDirectory>
   </Package>

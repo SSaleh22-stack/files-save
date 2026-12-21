@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+**Changed**
+- **New name and icon:** Files Save is now **SpaceShift**, with a new icon (three usage bars). The program files are `SpaceShift.exe`, `SpaceShift.Helper.exe` and `sshift.exe` (the command line, before `fsave.exe`), and it installs into `C:\Program Files\SpaceShift`. Installing it replaces Files Save.
+- Your data moves with it: the first start renames `%LOCALAPPDATA%\FilesSave` to `%LOCALAPPDATA%\SpaceShift` (settings, history, undo), and the first administrator move takes over the helper's journal from `C:\Program Files\Files Save\data`, so earlier administrator moves can still be undone.
+
+**New**
+- **What's in Other?** on Home: what the "Other" part of a drive is made of (Windows, the page and hibernation files, program folders, temporary files…).
+- Home follows the Simple/Advanced switch.
+
 ## 1.0.0
 
 **New**

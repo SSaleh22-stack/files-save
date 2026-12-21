@@ -1,7 +1,7 @@
 # Writes docs/help.md and docs/help.ar.md from the app's Help strings, so the help on GitHub
 # always says the same as the help in the app. Run it after changing Help_* in the .resx files.
 $root = Split-Path $PSScriptRoot -Parent
-$strings = Join-Path $root "src\FilesSave.App\Strings"
+$strings = Join-Path $root "src\SpaceShift.App\Strings"
 
 foreach ($lang in @(@{ Resx = "Strings.resx"; Out = "help.md"; Other = "help.ar.md"; Dir = "" },
                     @{ Resx = "Strings.ar.resx"; Out = "help.ar.md"; Other = "help.md"; Dir = 'dir="rtl"' })) {
@@ -10,7 +10,7 @@ foreach ($lang in @(@{ Resx = "Strings.resx"; Out = "help.md"; Other = "help.ar.
     foreach ($d in $xml.root.data) { $t[$d.name] = $d.value }
     $lines = New-Object System.Collections.Generic.List[string]
     if ($lang.Dir) { $lines.Add("<div $($lang.Dir)>"); $lines.Add("") }
-    $lines.Add("# Files Save: $($t['Nav_Help'])")
+    $lines.Add("# SpaceShift: $($t['Nav_Help'])")
     $lines.Add("")
     # Lang_SwitchTo is the name of the other language, written in that language.
     $lines.Add($t['Help_Subtitle'] + " [" + $t['Lang_SwitchTo'] + "](" + $lang.Other + ")")

@@ -1,19 +1,21 @@
-# Files Save
+# SpaceShift
 
 See every app installed on Windows, where it and its data live, and move any of it to another drive safely, with one-step undo.
-Files Save also moves your Windows folders (Documents, Downloads…), asks Windows to move Microsoft Store apps, shows your game libraries, and cleans caches and folders that uninstalled apps left behind. English and Arabic (right to left).
+SpaceShift also moves your Windows folders (Documents, Downloads…), asks Windows to move Microsoft Store apps, shows your game libraries, and cleans caches and folders that uninstalled apps left behind. English and Arabic (right to left).
+
+SpaceShift was called **Files Save** up to version 1.0. Installing SpaceShift over Files Save replaces it, and your history, settings and undo carry over.
 
 **Version 1.0.** Help in [English](docs/help.md) and [Arabic](docs/help.ar.md), and in the app (Help, bottom left).
 
 ## Install
 
-1. Download `FilesSave-1.0.0-win-x64.msi` from [Releases](../../releases) (its SHA-256 is in the `.sha256` file next to it).
-2. Run it. It installs for all users into `C:\Program Files\Files Save` (one administrator prompt) and adds Files Save to the Start menu.
-3. Windows may show "Windows protected your PC" because Files Save isn't code-signed yet: choose **More info > Run anyway**.
+1. Download `SpaceShift-<version>-win-x64.msi` from [Releases](../../releases) (its SHA-256 is in the `.sha256` file next to it).
+2. Run it. It installs for all users into `C:\Program Files\SpaceShift` (one administrator prompt) and adds SpaceShift to the Start menu.
+3. Windows may show "Windows protected your PC" because SpaceShift isn't code-signed yet: choose **More info > Run anyway**.
 
-Nothing else needs installing: .NET and the Windows App SDK are included. Windows 10 (version 2004 or later) or Windows 11, 64-bit. `fsave.exe`, the command-line version, is installed next to the app.
+Nothing else needs installing: .NET and the Windows App SDK are included. Windows 10 (version 2004 or later) or Windows 11, 64-bit. `sshift.exe`, the command-line version, is installed next to the app.
 
-**Portable:** `FilesSave-1.0.0-win-x64.zip` runs from any folder without installing. It has no administrator helper, so to move folders under Program Files you restart it as administrator.
+**Portable:** `SpaceShift-<version>-win-x64.zip` runs from any folder without installing. It has no administrator helper, so to move folders under Program Files you restart it as administrator.
 
 ## What it does
 
@@ -27,7 +29,7 @@ Nothing else needs installing: .NET and the Windows App SDK are included. Window
 
 Interrupted operations are finished or rolled back automatically when the app starts. The last scan shows at once on the next start while a fresh one runs, and apps installed in the past week are marked **New**.
 
-**Administrator moves:** folders under Program Files and ProgramData need admin rights. Windows asks once, and the helper installed with Files Save (`FilesSave.Helper.exe`) does the move. The folder goes into `<drive>:\Program Files (Moved)`, which only administrators can change, so the link in Program Files can't be redirected by other users. The helper only runs from an administrators-only install folder, only obeys `FilesSave.exe` from that folder, only moves folders from Program Files and ProgramData into that protected folder, and only when nobody but administrators can change the folder, anything inside it or the folder holding it (folders other users can change, common in ProgramData, aren't moved with administrator rights). It re-checks every path itself (no links anywhere on the way) and keeps its own journal in `C:\Program Files\Files Save\data`, which only administrators can change. History shows a copy of each of its operations.
+**Administrator moves:** folders under Program Files and ProgramData need admin rights. Windows asks once, and the helper installed with SpaceShift (`SpaceShift.Helper.exe`) does the move. The folder goes into `<drive>:\Program Files (Moved)`, which only administrators can change, so the link in Program Files can't be redirected by other users. The helper only runs from an administrators-only install folder, only obeys `SpaceShift.exe` from that folder, only moves folders from Program Files and ProgramData into that protected folder, and only when nobody but administrators can change the folder, anything inside it or the folder holding it (folders other users can change, common in ProgramData, aren't moved with administrator rights). It re-checks every path itself (no links anywhere on the way) and keeps its own journal in `C:\Program Files\SpaceShift\data`, which only administrators can change. History shows a copy of each of its operations.
 
 **Link repair:** History checks every moved folder. When a drive got a new letter, or a link was changed to point elsewhere while the data is still there, **Repair link** points it at the data again without copying anything.
 
@@ -40,7 +42,7 @@ Interrupted operations are finished or rolled back automatically when the app st
 5. **Test:** the link must resolve to the copy and read the same.
 6. **Clean up:** the backup is deleted (or kept, in Advanced mode).
 
-Every step is written to a SQLite journal (`%LOCALAPPDATA%\FilesSave\journal.db`) **before** the next one runs. Any failure before step 6 rolls back to the untouched original. After a crash or power cut, recovery finishes or rolls back, deciding from what is actually on disk.
+Every step is written to a SQLite journal (`%LOCALAPPDATA%\SpaceShift\journal.db`) **before** the next one runs. Any failure before step 6 rolls back to the untouched original. After a crash or power cut, recovery finishes or rolls back, deciding from what is actually on disk.
 
 **Undo** copies the data back next to the link, verifies it, swaps the link for the real folder, then removes the copy on the other drive. Changes made after the move are kept.
 
@@ -48,36 +50,36 @@ Every step is written to a SQLite journal (`%LOCALAPPDATA%\FilesSave\journal.db`
 
 ## Privacy
 
-Your app list, history and settings stay in `%LOCALAPPDATA%\FilesSave`. The only network request is a daily download of the app rules from this repository (Settings can turn it off). **Report a problem** opens a pre-filled GitHub issue in your browser with your user name removed; nothing is sent until you submit it.
+Your app list, history and settings stay in `%LOCALAPPDATA%\SpaceShift`. The only network request is a daily download of the app rules from this repository (Settings can turn it off). **Report a problem** opens a pre-filled GitHub issue in your browser with your user name removed; nothing is sent until you submit it.
 
 ## App rules
 
 [`rules/apps.json`](rules/apps.json) lists where popular apps keep their data and how safe they are to move. The app only accepts downloaded rules that are signed with the project's key (`rules/apps.json.sig`, ECDSA P-256) and newer than the ones it has. To propose a rule, open an issue or a pull request; a maintainer signs the file:
 
 ```powershell
-fsave sign-rules rules/apps.json --key <path to the private key>
+sshift sign-rules rules/apps.json --key <path to the private key>
 ```
 
 ## Command line
 
 ```powershell
-fsave drives                         # drives, format and free space
-fsave scan --sizes                   # every app, its folders, size and rating
-fsave show "Discord"                 # one app's folders
-fsave check "C:\Path\To\Folder" D:   # safety checks only, changes nothing
-fsave move "C:\Path\To\Folder" D:    # moves to D:\Apps\Folder and leaves a link
-fsave folders --sizes                # your Windows folders and where they are
-fsave move-folder Downloads D:       # moves Downloads to D:\<user name>\Downloads
-fsave cleanup --leftovers            # caches and leftovers, with sizes
-fsave clean chrome-cache pip-cache   # to the Recycle Bin (add --delete to delete)
-fsave games                          # Steam and Epic Games libraries
-fsave store-move <package family> D: # asks Windows to move a Store app
-fsave history                        # every operation
-fsave undo 1                         # bring operation #1 back
-fsave health                         # check every moved folder still works
-fsave recover                        # finish or roll back interrupted operations
-fsave update-rules                   # download newer signed rules
-fsave report                         # open a pre-filled problem report
+sshift drives                             # drives, format and free space
+sshift scan --sizes                       # every app, its folders, size and rating
+sshift show "Discord"                     # one app's folders
+sshift check "C:\Path\To\Folder" D:       # safety checks only, changes nothing
+sshift move "C:\Path\To\Folder" D:        # moves to D:\Apps\Folder and leaves a link
+sshift folders --sizes                    # your Windows folders and where they are
+sshift move-folder Downloads D:           # moves Downloads to D:\<user name>\Downloads
+sshift cleanup --leftovers                # caches and leftovers, with sizes
+sshift clean chrome-cache pip-cache       # to the Recycle Bin (add --delete to delete)
+sshift games                              # Steam and Epic Games libraries
+sshift store-move <package family> D:     # asks Windows to move a Store app
+sshift history                            # every operation
+sshift undo 1                             # bring operation #1 back
+sshift health                             # check every moved folder still works
+sshift recover                            # finish or roll back interrupted operations
+sshift update-rules                       # download newer signed rules
+sshift report                             # open a pre-filled problem report
 ```
 
 ## Build from source
@@ -86,29 +88,29 @@ Needs the .NET 10 SDK (`build.ps1` uses `D:\Tools\dotnet` when it exists, otherw
 
 ```powershell
 .\build.ps1          # build and run the tests
-.\release.ps1        # tests, then artifacts\FilesSave-<version>-win-x64.msi and .zip
+.\release.ps1        # tests, then artifacts\SpaceShift-<version>-win-x64.msi and .zip
 .\tools\export-help.ps1   # docs\help.md and docs\help.ar.md from the app's Help strings
 ```
 
 | Path | What |
 | --- | --- |
-| `src/FilesSave.Core/Scanning` | Desktop apps (uninstall registry keys), Store apps (PackageManager), data-folder finder, ratings |
-| `src/FilesSave.Core/FileSystem` | Junctions (P/Invoke), never-touch list, tree copy/verify/delete, drives, open-file detection |
-| `src/FilesSave.Core/Moving` | Pre-flight checks, move engine, undo, recovery, health check |
-| `src/FilesSave.Core/UserFolders` | Known Folder moves with journal and recovery |
-| `src/FilesSave.Core/StoreApps` | Store app moves through Windows |
-| `src/FilesSave.Core/Cleanup` | Cache list (`cleanup.json`), leftover finder, Recycle Bin |
-| `src/FilesSave.Core/Games` | Steam and Epic Games library readers |
-| `src/FilesSave.Core/Rules` | Rules loading, signed updates |
-| `src/FilesSave.Core/Journal` | SQLite operation journal |
-| `src/FilesSave.Core/Elevation` | The helper's protocol, trust checks and host, and the app's side of it |
-| `src/FilesSave.Cli` | The `fsave` command-line tool |
-| `src/FilesSave.Helper` | `FilesSave.Helper.exe`, the elevated helper |
+| `src/SpaceShift.Core/Scanning` | Desktop apps (uninstall registry keys), Store apps (PackageManager), data-folder finder, ratings |
+| `src/SpaceShift.Core/FileSystem` | Junctions (P/Invoke), never-touch list, tree copy/verify/delete, drives, open-file detection |
+| `src/SpaceShift.Core/Moving` | Pre-flight checks, move engine, undo, recovery, health check |
+| `src/SpaceShift.Core/UserFolders` | Known Folder moves with journal and recovery |
+| `src/SpaceShift.Core/StoreApps` | Store app moves through Windows |
+| `src/SpaceShift.Core/Cleanup` | Cache list (`cleanup.json`), leftover finder, Recycle Bin |
+| `src/SpaceShift.Core/Games` | Steam and Epic Games library readers |
+| `src/SpaceShift.Core/Rules` | Rules loading, signed updates |
+| `src/SpaceShift.Core/Journal` | SQLite operation journal |
+| `src/SpaceShift.Core/Elevation` | The helper's protocol, trust checks and host, and the app's side of it |
+| `src/SpaceShift.Cli` | The `sshift` command-line tool |
+| `src/SpaceShift.Helper` | `SpaceShift.Helper.exe`, the elevated helper |
 | `installer` | The WiX MSI (all users, Program Files) |
 | `docs` | Help in English and Arabic, generated from the app's strings |
-| `src/FilesSave.App` | The WinUI 3 app (MVVM, English and Arabic in `Strings/*.resx`) |
+| `src/SpaceShift.App` | The WinUI 3 app (MVVM, English and Arabic in `Strings/*.resx`) |
 | `rules/` | The community rules file and its signature |
-| `tests/FilesSave.Core.Tests` | Failure and simulated power cut at every step, user folder moves against a fake Windows API, cleanup, game manifests, signed rules, string parity |
+| `tests/SpaceShift.Core.Tests` | Failure and simulated power cut at every step, user folder moves against a fake Windows API, cleanup, game manifests, signed rules, string parity |
 
 ## License
 

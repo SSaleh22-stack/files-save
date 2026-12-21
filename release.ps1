@@ -1,10 +1,10 @@
 # Builds the release: an all-users MSI installer and a portable zip, both self-contained (nothing else to install).
-# Usage:  .\release.ps1                 -> artifacts\FilesSave-<version>-win-x64.msi and .zip
+# Usage:  .\release.ps1                 -> artifacts\SpaceShift-<version>-win-x64.msi and .zip
 #
 # Signing switches on by itself once a certificate is configured, through environment variables:
-#   FILESSAVE_SIGN_THUMBPRINT   SHA-1 thumbprint of a code-signing certificate in your certificate store, or
-#   FILESSAVE_SIGN_DLIB + FILESSAVE_SIGN_METADATA   Azure Trusted Signing (signtool /dlib /dmdf)
-#   FILESSAVE_SIGN_TIMESTAMP    timestamp server (default http://timestamp.digicert.com)
+#   SPACESHIFT_SIGN_THUMBPRINT   SHA-1 thumbprint of a code-signing certificate in your certificate store, or
+#   SPACESHIFT_SIGN_DLIB + SPACESHIFT_SIGN_METADATA   Azure Trusted Signing (signtool /dlib /dmdf)
+#   SPACESHIFT_SIGN_TIMESTAMP    timestamp server (default http://timestamp.digicert.com)
 param([string]$Rid = "win-x64")
 
 $ErrorActionPreference = "Stop"
@@ -20,19 +20,19 @@ $platform = if ($Rid -eq "win-arm64") { "ARM64" } else { "x64" }
 
 $artifacts = Join-Path $PSScriptRoot "artifacts"
 $stage = Join-Path $artifacts "stage-$Rid"
-$portable = Join-Path $artifacts "FilesSave-$version-$Rid"
+$portable = Join-Path $artifacts "SpaceShift-$version-$Rid"
 foreach ($dir in $stage, $portable) { if (Test-Path $dir) { Remove-Item $dir -Recurse -Force } }
 New-Item -ItemType Directory -Force $stage | Out-Null
 
-& $dotnet test "$PSScriptRoot\tests\FilesSave.Core.Tests" -nologo -c Release
+& $dotnet test "$PSScriptRoot\tests\SpaceShift.Core.Tests" -nologo -c Release
 if ($LASTEXITCODE -ne 0) { throw "Tests failed; no release built." }
 
 # The command line and the helper first, then the app: all share the same .NET runtime files in one folder.
-& $dotnet publish "$PSScriptRoot\src\FilesSave.Cli" -nologo -c Release -r $Rid --self-contained true -o $stage
-if ($LASTEXITCODE -ne 0) { throw "Publishing fsave failed." }
-& $dotnet publish "$PSScriptRoot\src\FilesSave.Helper" -nologo -c Release -r $Rid --self-contained true -o $stage
+& $dotnet publish "$PSScriptRoot\src\SpaceShift.Cli" -nologo -c Release -r $Rid --self-contained true -o $stage
+if ($LASTEXITCODE -ne 0) { throw "Publishing sshift failed." }
+& $dotnet publish "$PSScriptRoot\src\SpaceShift.Helper" -nologo -c Release -r $Rid --self-contained true -o $stage
 if ($LASTEXITCODE -ne 0) { throw "Publishing the helper failed." }
-& $dotnet publish "$PSScriptRoot\src\FilesSave.App" -nologo -c Release -r $Rid -p:Platform=$platform --self-contained true -o $stage
+& $dotnet publish "$PSScriptRoot\src\SpaceShift.App" -nologo -c Release -r $Rid -p:Platform=$platform --self-contained true -o $stage
 if ($LASTEXITCODE -ne 0) { throw "Publishing the app failed." }
 
 Get-ChildItem $stage -Filter *.pdb -Recurse | Remove-Item -Force
@@ -48,11 +48,11 @@ function Find-SignTool {
         Where-Object { $_.Directory.Name -eq "x64" } | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
 }
 $signArgs = $null
-if ($env:FILESSAVE_SIGN_THUMBPRINT) { $signArgs = @("/sha1", $env:FILESSAVE_SIGN_THUMBPRINT) }
-elseif ($env:FILESSAVE_SIGN_DLIB -and $env:FILESSAVE_SIGN_METADATA) { $signArgs = @("/dlib", $env:FILESSAVE_SIGN_DLIB, "/dmdf", $env:FILESSAVE_SIGN_METADATA) }
+if ($env:SPACESHIFT_SIGN_THUMBPRINT) { $signArgs = @("/sha1", $env:SPACESHIFT_SIGN_THUMBPRINT) }
+elseif ($env:SPACESHIFT_SIGN_DLIB -and $env:SPACESHIFT_SIGN_METADATA) { $signArgs = @("/dlib", $env:SPACESHIFT_SIGN_DLIB, "/dmdf", $env:SPACESHIFT_SIGN_METADATA) }
 $signTool = if ($signArgs) { Find-SignTool } else { $null }
 if ($signArgs -and -not $signTool) { throw "Signing is configured but signtool.exe wasn't found (install the Windows SDK)." }
-$timestamp = if ($env:FILESSAVE_SIGN_TIMESTAMP) { $env:FILESSAVE_SIGN_TIMESTAMP } else { "http://timestamp.digicert.com" }
+$timestamp = if ($env:SPACESHIFT_SIGN_TIMESTAMP) { $env:SPACESHIFT_SIGN_TIMESTAMP } else { "http://timestamp.digicert.com" }
 function Sign-Files([string[]]$files) {
     if (-not $signTool) { return }
     & $signTool sign /fd SHA256 /tr $timestamp /td SHA256 @signArgs @files
@@ -60,18 +60,18 @@ function Sign-Files([string[]]$files) {
 }
 if ($signTool) {
     Write-Host "Signing with $signTool"
-    Sign-Files (Get-ChildItem $stage -File | Where-Object { $_.Name -in "FilesSave.exe", "FilesSave.Helper.exe", "fsave.exe" -or $_.Name -like "FilesSave*.dll" } | ForEach-Object FullName)
+    Sign-Files (Get-ChildItem $stage -File | Where-Object { $_.Name -in "SpaceShift.exe", "SpaceShift.Helper.exe", "sshift.exe" -or $_.Name -like "SpaceShift*.dll" } | ForEach-Object FullName)
 } else {
     Write-Host "Not signing: no certificate configured (see the top of release.ps1)."
 }
 
 # Smoke test: the command line starts from the release folder.
-& "$stage\fsave.exe" drives | Out-Null
-if ($LASTEXITCODE -ne 0) { throw "fsave.exe doesn't start from the release folder." }
+& "$stage\sshift.exe" drives | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "sshift.exe doesn't start from the release folder." }
 
 # ---------------------------------------------------------------- portable zip (no admin helper: it only runs from Program Files)
 Copy-Item $stage $portable -Recurse
-Get-ChildItem $portable -Filter "FilesSave.Helper.*" | Remove-Item -Force
+Get-ChildItem $portable -Filter "SpaceShift.Helper.*" | Remove-Item -Force
 $zip = "$portable.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path "$portable\*" -DestinationPath $zip -CompressionLevel Optimal
@@ -81,11 +81,11 @@ $rtf = Join-Path $artifacts "License.rtf"
 $escaped = (Get-Content "$PSScriptRoot\LICENSE" -Raw).Replace('\', '\\').Replace('{', '\{').Replace('}', '\}') -replace "`r?`n", "\par`r`n"
 Set-Content $rtf -Encoding ascii -Value ("{\rtf1\ansi\deff0{\fonttbl{\f0\fswiss Segoe UI;}}\fs18`r`n" + $escaped + "}")
 $msiOut = Join-Path $artifacts "msi-$Rid"
-& $dotnet build "$PSScriptRoot\installer\FilesSave.Installer.wixproj" -nologo -c Release -o $msiOut `
+& $dotnet build "$PSScriptRoot\installer\SpaceShift.Installer.wixproj" -nologo -c Release -o $msiOut `
     "-p:PublishDir=$stage" "-p:ProductVersion=$numeric" "-p:LicenseRtf=$rtf"
 if ($LASTEXITCODE -ne 0) { throw "Building the MSI failed." }
-$msi = Join-Path $artifacts "FilesSave-$version-$Rid.msi"
-Move-Item (Join-Path $msiOut "FilesSave.msi") $msi -Force
+$msi = Join-Path $artifacts "SpaceShift-$version-$Rid.msi"
+Move-Item (Join-Path $msiOut "SpaceShift.msi") $msi -Force
 Sign-Files @($msi)
 
 foreach ($file in $zip, $msi) {

@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="SpaceShift.App.Views.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:SpaceShift.App.Controls"
+    xmlns:l="using:SpaceShift.App.Localization"
+    xmlns:vm="using:SpaceShift.App.ViewModels">
+
+    <ScrollViewer>
+        <StackPanel Padding="{StaticResource PagePadding}" Spacing="20" MaxWidth="{StaticResource PageMaxWidth}">
+
+            <!-- Header -->
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{l:Loc Key=Home_Title}" Style="{StaticResource TitleTextBlockStyle}" />
+                    <TextBlock Text="{x:Bind ViewModel.Subtitle, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <ProgressRing IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}" Width="18" Height="18" />
+                    <c:ModeSwitch />
+                    <Button Command="{x:Bind ViewModel.RescanCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE72C;" FontSize="14" />
+                            <TextBlock Text="{l:Loc Key=Home_Rescan}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <InfoBar IsOpen="{x:Bind ViewModel.ShowModeNote, Mode=TwoWay}" Visibility="{x:Bind l:Ui.Visible(ViewModel.ShowModeNote), Mode=OneWay}" Severity="Informational"
+                     Title="{x:Bind ViewModel.ModeNoteTitle, Mode=OneWay}" Message="{x:Bind ViewModel.ModeNoteMessage, Mode=OneWay}" />
+
+            <InfoBar IsOpen="{x:Bind ViewModel.ShowElevatedRecovery, Mode=OneWay}" Visibility="{x:Bind l:Ui.Visible(ViewModel.ShowElevatedRecovery), Mode=OneWay}" IsClosable="False" Severity="Warning"
+                     Title="{l:Loc Key=Home_ElevatedTitle}" Message="{l:Loc Key=Home_ElevatedMessage}">
+                <InfoBar.ActionButton>
+                    <Button Content="{l:Loc Key=Home_ElevatedFinish}" Click="FinishElevated_Click" IsEnabled="{x:Bind l:Ui.Not(ViewModel.IsRecoveringElevated), Mode=OneWay}" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+            <InfoBar IsOpen="{x:Bind ViewModel.ShowRecovery, Mode=OneWay}" Visibility="{x:Bind l:Ui.Visible(ViewModel.ShowRecovery), Mode=OneWay}" Severity="Informational"
+                     Title="{l:Loc Key=Home_RecoveredTitle}" Message="{x:Bind ViewModel.RecoveryMessage, Mode=OneWay}">
+                <InfoBar.ActionButton>
+                    <Button Content="{l:Loc Key=Common_OpenHistory}" Click="OpenHistory_Click" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+
+            <InfoBar IsOpen="{x:Bind ViewModel.ShowLowSpace, Mode=OneWay}" Visibility="{x:Bind l:Ui.Visible(ViewModel.ShowLowSpace), Mode=OneWay}" IsClosable="False" Severity="Warning"
+                     Title="{x:Bind ViewModel.LowSpaceTitle, Mode=OneWay}" Message="{x:Bind ViewModel.LowSpaceMessage, Mode=OneWay}">
+                <InfoBar.ActionButton>
+                    <Button Content="{l:Loc Key=Home_ReviewMoves}" Style="{StaticResource AccentButtonStyle}" Click="ReviewMoves_Click" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+
+            <!-- Drives -->
+            <ItemsRepeater ItemsSource="{x:Bind ViewModel.Drives}">
+                <ItemsRepeater.Layout>
+                    <UniformGridLayout MinItemWidth="380" MinColumnSpacing="16" MinRowSpacing="16" ItemsStretch="Fill" />
+                </ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DriveCardViewModel">
+                        <Border Style="{StaticResource CardStyle}" Padding="20">
+                            <StackPanel Spacing="12">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xEDA2;" FontSize="20" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                        <TextBlock Text="{x:Bind Detail}" Style="{StaticResource CaptionSecondaryStyle}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="{x:Bind FreeText}" Foreground="{x:Bind FreeBrush}"
+                                               Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+                                </Grid>
+                                <c:UsageBar Segments="{x:Bind Segments}" />
+                                <ItemsControl ItemsSource="{x:Bind Legend}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <VariableSizedWrapGrid Orientation="Horizontal" ItemWidth="205" ItemHeight="22" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:LegendItem">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <Ellipse Width="8" Height="8" Fill="{x:Bind Brush}" VerticalAlignment="Center" />
+                                                <TextBlock Text="{x:Bind Text}" Style="{StaticResource CaptionSecondaryStyle}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <HyperlinkButton Content="{l:Loc Key=Home_WhatsInOther}" Tag="{x:Bind Drive}" Click="WhatsInOther_Click" Padding="0"
+                                                 Visibility="{x:Bind l:Ui.Visible(ShowOtherLink)}" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+
+            <!-- Advanced mode: what makes up "Other" on the system drive, right on Home -->
+            <Border Style="{StaticResource CardStyle}" Padding="20,16" Visibility="{x:Bind l:Ui.Visible(ViewModel.ShowOtherCard), Mode=OneWay}">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{x:Bind ViewModel.OtherCardTitle, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <TextBlock Text="{l:Loc Key=Other_Intro}" Style="{StaticResource CaptionSecondaryStyle}" TextWrapping="Wrap" />
+                    <c:OtherBreakdownView x:Name="OtherCard" Margin="0,8,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Recommendations and summary -->
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="300" />
+                </Grid.ColumnDefinitions>
+
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <Grid Padding="20,16" ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{l:Loc Key=Home_RecTitle}" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.RecommendationsSubtitle, Mode=OneWay}" Style="{StaticResource CaptionSecondaryStyle}" />
+                            </StackPanel>
+                            <HyperlinkButton Grid.Column="1" Content="{l:Loc Key=Home_SeeAll}" Click="ReviewMoves_Click" VerticalAlignment="Center" />
+                        </Grid>
+
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Recommendations}">
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="vm:RecommendationViewModel">
+                                    <Grid Style="{StaticResource CardRowStyle}" Padding="20,12" ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="90" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <c:AppTile App="{x:Bind App}" TileSize="32" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{x:Bind Detail}" Style="{StaticResource CaptionSecondaryStyle}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <c:Badge Grid.Column="2" Text="{x:Bind RatingText}" Tone="{x:Bind RatingTone}" />
+                                        <TextBlock Grid.Column="3" Text="{x:Bind Size}" Style="{StaticResource BodyStrongTextBlockStyle}"
+                                                   TextAlignment="Right" VerticalAlignment="Center" />
+                                        <Button Grid.Column="4" Content="{x:Bind MoveText}" Tag="{x:Bind App.Id}" Click="Recommendation_Click" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+
+                        <Grid Style="{StaticResource CardRowStyle}" Padding="20,16"
+                              Visibility="{x:Bind l:Ui.Collapsed(ViewModel.HasRecommendations), Mode=OneWay}">
+                            <TextBlock Text="{x:Bind ViewModel.EmptyRecommendationsText, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}" Padding="20">
+                    <StackPanel Spacing="16">
+                        <TextBlock Text="{l:Loc Key=Home_Summary}" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <StackPanel>
+                            <TextBlock Text="{x:Bind ViewModel.AppsCount, Mode=OneWay}" Style="{StaticResource TitleTextBlockStyle}" />
+                            <TextBlock Text="{l:Loc Key=Home_AppsFound}" Style="{StaticResource CaptionSecondaryStyle}" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="{x:Bind ViewModel.MovedCount, Mode=OneWay}" Style="{StaticResource TitleTextBlockStyle}" />
+                            <TextBlock Text="{l:Loc Key=Home_FoldersMoved}" Style="{StaticResource CaptionSecondaryStyle}" />
+                        </StackPanel>
+                        <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xEA18;" FontSize="20" VerticalAlignment="Center"
+                                      Foreground="{x:Bind l:Ui.HealthBrush(ViewModel.HealthOk), Mode=OneWay}" />
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{x:Bind ViewModel.HealthTitle, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+                                <TextBlock Text="{x:Bind ViewModel.HealthDetail, Mode=OneWay}" Style="{StaticResource CaptionSecondaryStyle}" />
+                            </StackPanel>
+                        </Grid>
+                        <HyperlinkButton Content="{l:Loc Key=Common_OpenHistory}" Click="OpenHistory_Click" Padding="0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
