@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
 
 **New**
 - **Check for updates** in Settings > Updates. The installed app downloads a newer release from GitHub, installs it only if the installer is signed with the project's key (the signature also covers the file name, so an old installer can't be passed off as a new one), and runs the installer after you confirm. It waits while a move is running or unfinished. The portable copy opens the release page instead. Nothing is checked unless you ask.
