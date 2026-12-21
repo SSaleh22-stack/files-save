@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 **Changed**
 - **New name and icon:** Files Save is now **SpaceShift**, with a new icon (three usage bars). The program files are `SpaceShift.exe`, `SpaceShift.Helper.exe` and `sshift.exe` (the command line, before `fsave.exe`), and it installs into `C:\Program Files\SpaceShift`. Installing it replaces Files Save.
@@ -9,6 +9,9 @@
 **New**
 - **What's in Other?** on Home: what the "Other" part of a drive is made of (Windows, the page and hibernation files, program folders, temporary files…).
 - Home follows the Simple/Advanced switch.
+
+**Fixed**
+- Apps that share one install folder (such as Office products) are no longer offered as separate moves, and the same folder is never recommended twice. Microsoft Office products are marked as not movable.
 
 ## 1.0.0
 

@@ -10,7 +10,7 @@
            Compressed="yes">
 
     <SummaryInformation Description="SpaceShift $(var.ProductVersion)" />
-    <!-- Same-version upgrades too, so SpaceShift replaces Files Save 1.0.0 (same UpgradeCode) instead of installing beside it. -->
+    <!-- Same-version upgrades too, so a package never installs beside one of the same version (Files Save 1.0.0 shares this UpgradeCode). -->
     <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of SpaceShift is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 

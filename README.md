@@ -5,7 +5,7 @@ SpaceShift also moves your Windows folders (Documents, Downloads…), asks Windo
 
 SpaceShift was called **Files Save** up to version 1.0. Installing SpaceShift over Files Save replaces it, and your history, settings and undo carry over.
 
-**Version 1.0.** Help in [English](docs/help.md) and [Arabic](docs/help.ar.md), and in the app (Help, bottom left).
+**Version 1.1.** Help in [English](docs/help.md) and [Arabic](docs/help.ar.md), and in the app (Help, bottom left).
 
 ## Install
 
