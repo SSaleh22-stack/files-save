@@ -32,6 +32,9 @@
                 </StackPanel>
             </Grid>
 
+            <InfoBar IsOpen="{x:Bind ViewModel.ShowModeNote, Mode=TwoWay}" Visibility="{x:Bind l:Ui.Visible(ViewModel.ShowModeNote), Mode=OneWay}" Severity="Informational"
+                     Title="{x:Bind ViewModel.ModeNoteTitle, Mode=OneWay}" Message="{x:Bind ViewModel.ModeNoteMessage, Mode=OneWay}" />
+
             <InfoBar IsOpen="{x:Bind ViewModel.ShowElevatedRecovery, Mode=OneWay}" Visibility="{x:Bind l:Ui.Visible(ViewModel.ShowElevatedRecovery), Mode=OneWay}" IsClosable="False" Severity="Warning"
                      Title="{l:Loc Key=Home_ElevatedTitle}" Message="{l:Loc Key=Home_ElevatedMessage}">
                 <InfoBar.ActionButton>
@@ -91,11 +94,22 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
+                                <HyperlinkButton Content="{l:Loc Key=Home_WhatsInOther}" Tag="{x:Bind Drive}" Click="WhatsInOther_Click" Padding="0"
+                                                 Visibility="{x:Bind l:Ui.Visible(ShowOtherLink)}" />
                             </StackPanel>
                         </Border>
                     </DataTemplate>
                 </ItemsRepeater.ItemTemplate>
             </ItemsRepeater>
+
+            <!-- Advanced mode: what makes up "Other" on the system drive, right on Home -->
+            <Border Style="{StaticResource CardStyle}" Padding="20,16" Visibility="{x:Bind l:Ui.Visible(ViewModel.ShowOtherCard), Mode=OneWay}">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{x:Bind ViewModel.OtherCardTitle, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <TextBlock Text="{l:Loc Key=Other_Intro}" Style="{StaticResource CaptionSecondaryStyle}" TextWrapping="Wrap" />
+                    <c:OtherBreakdownView x:Name="OtherCard" Margin="0,8,0,0" />
+                </StackPanel>
+            </Border>
 
             <!-- Recommendations and summary -->
             <Grid ColumnSpacing="16">
@@ -134,7 +148,7 @@
                                             <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
                                             <TextBlock Text="{x:Bind Detail}" Style="{StaticResource CaptionSecondaryStyle}" TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
-                                        <c:Badge Grid.Column="2" Text="{x:Bind SafeText}" Tone="Success" />
+                                        <c:Badge Grid.Column="2" Text="{x:Bind RatingText}" Tone="{x:Bind RatingTone}" />
                                         <TextBlock Grid.Column="3" Text="{x:Bind Size}" Style="{StaticResource BodyStrongTextBlockStyle}"
                                                    TextAlignment="Right" VerticalAlignment="Center" />
                                         <Button Grid.Column="4" Content="{x:Bind MoveText}" Tag="{x:Bind App.Id}" Click="Recommendation_Click" />

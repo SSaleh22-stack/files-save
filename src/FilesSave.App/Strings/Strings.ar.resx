@@ -430,4 +430,41 @@
   <data name="Check_NoLinks" xml:space="preserve"><value>لا روابط في المسار</value></data>
   <data name="Check_ProtectedTarget" xml:space="preserve"><value>مجلد هدف محمي</value></data>
   <data name="Check_AdminOnly" xml:space="preserve"><value>لا يغيّره إلا المسؤولون</value></data>
+  <data name="Home_WhatsInOther" xml:space="preserve"><value>ما الذي في «أخرى»؟</value></data>
+  <data name="Other_Title" xml:space="preserve"><value>ما الذي في «أخرى» على {0}</value></data>
+  <data name="Other_Intro" xml:space="preserve"><value>مساحة تشغلها أشياء ليست تطبيقات ولا بياناتها ولا مجلدات Windows الخاصة بك. تُحسب الأحجام لما هو موجود فعلاً على القرص، وهي تقريبية.</value></data>
+  <data name="Other_Measuring" xml:space="preserve"><value>جارٍ قياس القرص. قد يستغرق ذلك دقيقة.</value></data>
+  <data name="Other_Windows" xml:space="preserve"><value>Windows</value></data>
+  <data name="Other_WindowsDetail" xml:space="preserve"><value>نظام Windows نفسه وتحديثاته ومكوناته. تُحسب بعض الملفات في مكانين، لذا يشغل فعلياً أقل قليلاً.</value></data>
+  <data name="Other_PageFile" xml:space="preserve"><value>ملف الصفحات (pagefile.sys)</value></data>
+  <data name="Other_PageFileDetail" xml:space="preserve"><value>ذاكرة افتراضية يستخدمها Windows عندما تنفد ذاكرة RAM. يحدد Windows حجمه.</value></data>
+  <data name="Other_Hibernation" xml:space="preserve"><value>ملف الإسبات (hiberfil.sys)</value></data>
+  <data name="Other_HibernationDetail" xml:space="preserve"><value>يحفظ الذاكرة للإسبات وبدء التشغيل السريع. إيقاف الإسبات في Windows يزيله.</value></data>
+  <data name="Other_Swap" xml:space="preserve"><value>ملف التبديل (swapfile.sys)</value></data>
+  <data name="Other_SwapDetail" xml:space="preserve"><value>تستخدمه تطبيقات المتجر عندما تنفد الذاكرة. يديره Windows.</value></data>
+  <data name="Other_RecycleBin" xml:space="preserve"><value>سلة المحذوفات</value></data>
+  <data name="Other_RecycleBinDetail" xml:space="preserve"><value>ملفات محذوفة. أفرغ سلة المحذوفات لتحرير هذه المساحة.</value></data>
+  <data name="Other_OtherAccountDetail" xml:space="preserve"><value>مجلد حساب آخر على هذا الجهاز.</value></data>
+  <data name="Other_PhoneLink" xml:space="preserve"><value>الارتباط بالهاتف (CrossDevice)</value></data>
+  <data name="Other_PhoneLinkDetail" xml:space="preserve"><value>ملفات هاتفك التي فتحتها على هذا الجهاز. لا تُحسب الملفات الموجودة في السحابة فقط.</value></data>
+  <data name="Other_Unexplained" xml:space="preserve"><value>نقاط الاستعادة وبيانات النظام</value></data>
+  <data name="Other_UnexplainedDetail" xml:space="preserve"><value>نقاط استعادة النظام وبيانات Windows والملفات التي لا يستطيع Files Save قراءتها.</value></data>
+  <data name="Other_Smaller" xml:space="preserve"><value>{0} عنصراً آخر</value></data>
+  <data name="Other_SmallerDetail" xml:space="preserve"><value>كل ما تبقى، مجموعاً معاً.</value></data>
+  <data name="Other_TempDetail" xml:space="preserve"><value>ملفات مؤقتة. يمكنك مسح القديم منها من صفحة التنظيف.</value></data>
+  <data name="Other_CacheDetail" xml:space="preserve"><value>حزم منزّلة محفوظة لإعادة استخدامها. يمكنك مسحها من صفحة التنظيف.</value></data>
+  <data name="Other_StoreDataDetail" xml:space="preserve"><value>بيانات تطبيقات Microsoft Store. يديرها Windows.</value></data>
+  <data name="Other_WslDetail" xml:space="preserve"><value>قرص Linux الافتراضي (WSL).</value></data>
+  <data name="Other_GitDetail" xml:space="preserve"><value>مستودع Git.</value></data>
+  <data name="Other_MicrosoftDetail" xml:space="preserve"><value>بيانات Windows وتطبيقات Microsoft.</value></data>
+  <data name="Other_FolderDetail" xml:space="preserve"><value>لا ينتمي هذا المجلد إلى أي تطبيق مثبت.</value></data>
+  <data name="Mode_NoteAdvancedTitle" xml:space="preserve"><value>الوضع المتقدم مفعّل</value></data>
+  <data name="Mode_NoteAdvanced" xml:space="preserve"><value>يمكنك اختيار كل مجلدات التطبيق، بما فيها المحتملة. تشمل التوصيات عمليات النقل المصنفة «بحذر»، وتعرض الرئيسية ما في «أخرى»، وتحوي الإعدادات التحقق بالبصمة والنسخ الاحتياطية، ويمكن للتنظيف الحذف نهائياً.</value></data>
+  <data name="Mode_NoteSimpleTitle" xml:space="preserve"><value>الوضع البسيط مفعّل</value></data>
+  <data name="Mode_NoteSimple" xml:space="preserve"><value>المجلدات المؤكدة وعمليات النقل الآمنة فقط، مع الإعدادات الموصى بها. انتقل إلى الوضع المتقدم لتختار كل التفاصيل بنفسك.</value></data>
+  <data name="Other_MicrosoftProgramsDetail" xml:space="preserve"><value>برامج Microsoft مثل Edge وأداة تحديثه وWebView2.</value></data>
+  <data name="Other_ProgramFolderDetail" xml:space="preserve"><value>ملفات برامج لا ينتمي إليها أي تطبيق مثبت.</value></data>
+  <data name="Other_MicrosoftSharedDetail" xml:space="preserve"><value>بيانات يتشاركها Windows وبرامج Microsoft.</value></data>
+  <data name="Other_SharedFolderDetail" xml:space="preserve"><value>بيانات مشتركة لا ينتمي إليها أي تطبيق مثبت.</value></data>
+  <data name="Home_RecSubtitleAdvanced" xml:space="preserve"><value>عمليات نقل تحرر حتى {0} على {1}، بما فيها المصنفة «بحذر»</value></data>
 </root>

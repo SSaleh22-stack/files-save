@@ -50,8 +50,19 @@ public sealed class AppInventory
                     .Select(o => o.App.Name)
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .ToList();
+                // A differently named app installed in this very folder (Office's per-language entries, suites):
+                // moving the folder for one app moves it for all of them.
+                var sharing = installs
+                    .Where(o => !ReferenceEquals(o.App, app)
+                                && !string.Equals(o.App.Name, app.Name, StringComparison.OrdinalIgnoreCase)
+                                && PathSafety.AreSame(o.Path, location.Path))
+                    .Select(o => o.App.Name)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList();
                 if (others.Count > 0)
                     location.BlockedReason = "Also holds other apps: " + string.Join(", ", others.Take(3)) + (others.Count > 3 ? "…" : "");
+                else if (sharing.Count > 0)
+                    location.BlockedReason = "Also used by: " + string.Join(", ", sharing.Take(3)) + (sharing.Count > 3 ? "…" : "");
                 else if (PathSafety.IsProtected(location.Path, out var why))
                     location.BlockedReason = why;
             }

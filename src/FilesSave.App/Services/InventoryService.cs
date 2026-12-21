@@ -6,6 +6,9 @@ using FilesSave.Core.Sizing;
 
 namespace FilesSave.App.Services;
 
+/// <summary>A drive's used space by kind, in bytes.</summary>
+public sealed record DriveUsage(long Apps, long Data, long User, long Other);
+
 /// <summary>
 /// Shows the last scan at once (from the saved copy), then scans installed apps again and measures their
 /// folders and the user folders in the background. Raises <see cref="Changed"/> on the UI thread as results arrive.
@@ -41,6 +44,53 @@ public sealed partial class InventoryService : ObservableObject
     public bool HasScanned => LastScan is not null;
 
     public InstalledApp? Find(string id) => Apps.FirstOrDefault(a => a.Id == id);
+
+    private readonly Dictionary<string, Task<IReadOnlyList<OtherItem>>> _otherByDrive = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>How a drive's used space splits into apps, app data, the user's Windows folders and everything else.</summary>
+    public DriveUsage UsageOf(VolumeDetails drive)
+    {
+        long apps = 0, data = 0;
+        foreach (var location in Apps.SelectMany(a => a.Locations))
+        {
+            var physical = location.LinkTarget ?? location.Path;
+            if (!string.Equals(Path.GetPathRoot(physical), drive.Root, StringComparison.OrdinalIgnoreCase)) continue;
+            if (location.Kind == LocationKind.Program) apps += location.SizeBytes ?? 0;
+            else data += location.SizeBytes ?? 0;
+        }
+        long user = UserFolderBytesByDrive.GetValueOrDefault(drive.Root);
+        long used = drive.TotalBytes - drive.FreeBytes;
+        return new DriveUsage(apps, data, user, Math.Max(0, used - apps - data - user));
+    }
+
+    /// <summary>
+    /// What makes up a drive's "Other" space (measured once per scan; takes a minute on a full drive).
+    /// </summary>
+    public Task<IReadOnlyList<OtherItem>> OtherBreakdownAsync(VolumeDetails drive, IProgress<string>? progress = null)
+    {
+        if (_otherByDrive.TryGetValue(drive.Root, out var running) && !running.IsFaulted) return running;
+        var attributed = Apps.SelectMany(a => a.Locations.Select(l => l.LinkTarget ?? l.Path))
+            .Concat(UserFolderPaths())
+            .ToList();
+        long other = UsageOf(drive).Other;
+        var task = Task.Run(() => OtherBreakdown.Compute(drive.Root, attributed, other, progress));
+        _otherByDrive[drive.Root] = task;
+        return task;
+    }
+
+    private static IEnumerable<string> UserFolderPaths()
+    {
+        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        return new[]
+        {
+            Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
+            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+            Path.Combine(profile, "Downloads"),
+            Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
+            Environment.GetFolderPath(Environment.SpecialFolder.MyMusic),
+            Environment.GetFolderPath(Environment.SpecialFolder.MyVideos),
+        }.Where(f => !string.IsNullOrEmpty(f));
+    }
 
     public bool IsNew(InstalledApp app) => NewAppIds.Contains(app.Id);
 
@@ -85,6 +135,7 @@ public sealed partial class InventoryService : ObservableObject
             Drives = drives;
             LastScan = DateTime.Now;
             IsFromCache = false;
+            _otherByDrive.Clear();
         }
         finally
         {
@@ -166,16 +217,7 @@ public sealed partial class InventoryService : ObservableObject
 
     private static Dictionary<string, long> MeasureUserFolders()
     {
-        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        var folders = new[]
-        {
-            Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
-            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-            Path.Combine(profile, "Downloads"),
-            Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
-            Environment.GetFolderPath(Environment.SpecialFolder.MyMusic),
-            Environment.GetFolderPath(Environment.SpecialFolder.MyVideos),
-        };
+        var folders = UserFolderPaths();
         var result = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
         foreach (var folder in folders.Where(f => !string.IsNullOrEmpty(f) && Directory.Exists(f)).Distinct(StringComparer.OrdinalIgnoreCase))
         {

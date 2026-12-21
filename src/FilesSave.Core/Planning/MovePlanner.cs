@@ -24,11 +24,15 @@ public static class MovePlanner
             .ToList();
     }
 
-    /// <summary>Apps rated Safe whose confirmed folders on the system drive free the most space, largest first.</summary>
-    public static IReadOnlyList<Recommendation> Recommend(IEnumerable<InstalledApp> apps, string systemDriveRoot, int max = 4)
+    /// <summary>
+    /// Apps rated Safe (and Caution when <paramref name="includeCaution"/>) whose confirmed folders on the system
+    /// drive free the most space, largest first.
+    /// </summary>
+    public static IReadOnlyList<Recommendation> Recommend(IEnumerable<InstalledApp> apps, string systemDriveRoot, int max = 4,
+        bool includeCaution = false)
     {
         return apps
-            .Where(a => a.Rating == Rating.Safe)
+            .Where(a => a.Rating == Rating.Safe || (includeCaution && a.Rating == Rating.Caution))
             .Select(a =>
             {
                 var locations = MovableLocations(a, systemDriveRoot);
@@ -37,8 +41,22 @@ public static class MovePlanner
             })
             .Where(r => r.Locations.Count > 0 && r.Bytes > 0)
             .OrderByDescending(r => r.Bytes)
+            .Where(NotAlreadyRecommended())
             .Take(max)
             .ToList();
+    }
+
+    /// <summary>Skips a recommendation whose folders overlap one already listed (the same folder counted for two apps).</summary>
+    private static Func<Recommendation, bool> NotAlreadyRecommended()
+    {
+        var taken = new List<string>();
+        return r =>
+        {
+            var paths = r.Locations.Select(l => PathSafety.Normalize(l.Path)).ToList();
+            if (paths.Any(p => taken.Any(t => PathSafety.IsSameOrUnder(p, t) || PathSafety.IsSameOrUnder(t, p)))) return false;
+            taken.AddRange(paths);
+            return true;
+        };
     }
 
     /// <summary>Drives a folder can be moved to: ready, internal, NTFS or ReFS, and not the folder's own drive.</summary>

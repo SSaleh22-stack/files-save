@@ -430,4 +430,41 @@
   <data name="Check_NoLinks" xml:space="preserve"><value>No links on the way</value></data>
   <data name="Check_ProtectedTarget" xml:space="preserve"><value>Protected target folder</value></data>
   <data name="Check_AdminOnly" xml:space="preserve"><value>Only administrators can change it</value></data>
+  <data name="Home_WhatsInOther" xml:space="preserve"><value>What's in Other?</value></data>
+  <data name="Other_Title" xml:space="preserve"><value>What's in Other on {0}</value></data>
+  <data name="Other_Intro" xml:space="preserve"><value>Space used by things that aren't apps, their data or your Windows folders. Sizes count only what's really on the disk and are approximate.</value></data>
+  <data name="Other_Measuring" xml:space="preserve"><value>Measuring the drive. This can take a minute.</value></data>
+  <data name="Other_Windows" xml:space="preserve"><value>Windows</value></data>
+  <data name="Other_WindowsDetail" xml:space="preserve"><value>Windows itself, its updates and components. Some files are counted in two places, so it really takes a little less.</value></data>
+  <data name="Other_PageFile" xml:space="preserve"><value>Page file (pagefile.sys)</value></data>
+  <data name="Other_PageFileDetail" xml:space="preserve"><value>Virtual memory Windows uses when RAM runs short. Windows sets its size.</value></data>
+  <data name="Other_Hibernation" xml:space="preserve"><value>Hibernation file (hiberfil.sys)</value></data>
+  <data name="Other_HibernationDetail" xml:space="preserve"><value>Keeps memory for hibernation and fast startup. Turning hibernation off in Windows removes it.</value></data>
+  <data name="Other_Swap" xml:space="preserve"><value>Swap file (swapfile.sys)</value></data>
+  <data name="Other_SwapDetail" xml:space="preserve"><value>Used by Store apps when memory runs short. Windows manages it.</value></data>
+  <data name="Other_RecycleBin" xml:space="preserve"><value>Recycle Bin</value></data>
+  <data name="Other_RecycleBinDetail" xml:space="preserve"><value>Deleted files. Empty the Recycle Bin to free this space.</value></data>
+  <data name="Other_OtherAccountDetail" xml:space="preserve"><value>Another account's folder on this PC.</value></data>
+  <data name="Other_PhoneLink" xml:space="preserve"><value>Phone Link (CrossDevice)</value></data>
+  <data name="Other_PhoneLinkDetail" xml:space="preserve"><value>Your phone's files that you opened on this PC. Files that are only in the cloud don't count.</value></data>
+  <data name="Other_Unexplained" xml:space="preserve"><value>Restore points and system data</value></data>
+  <data name="Other_UnexplainedDetail" xml:space="preserve"><value>System restore points, Windows data and files Files Save can't read.</value></data>
+  <data name="Other_Smaller" xml:space="preserve"><value>{0} more items</value></data>
+  <data name="Other_SmallerDetail" xml:space="preserve"><value>Everything else, added up.</value></data>
+  <data name="Other_TempDetail" xml:space="preserve"><value>Temporary files. You can clear old ones on the Cleanup page.</value></data>
+  <data name="Other_CacheDetail" xml:space="preserve"><value>Downloaded packages kept for reuse. You can clear it on the Cleanup page.</value></data>
+  <data name="Other_StoreDataDetail" xml:space="preserve"><value>Data of Microsoft Store apps. Windows manages it.</value></data>
+  <data name="Other_WslDetail" xml:space="preserve"><value>Linux (WSL) virtual disk.</value></data>
+  <data name="Other_GitDetail" xml:space="preserve"><value>A Git repository.</value></data>
+  <data name="Other_MicrosoftDetail" xml:space="preserve"><value>Data of Windows and Microsoft apps.</value></data>
+  <data name="Other_FolderDetail" xml:space="preserve"><value>No installed app claims this folder.</value></data>
+  <data name="Mode_NoteAdvancedTitle" xml:space="preserve"><value>Advanced mode is on</value></data>
+  <data name="Mode_NoteAdvanced" xml:space="preserve"><value>You can pick every folder of an app, likely ones included. Recommendations include moves rated Caution, Home shows what's in Other, Settings has hash checks and backups, and Cleanup can delete permanently.</value></data>
+  <data name="Mode_NoteSimpleTitle" xml:space="preserve"><value>Simple mode is on</value></data>
+  <data name="Mode_NoteSimple" xml:space="preserve"><value>Only confirmed folders and safe moves, with recommended settings. Switch to Advanced to choose every detail yourself.</value></data>
+  <data name="Other_MicrosoftProgramsDetail" xml:space="preserve"><value>Microsoft programs such as Edge, its updater and WebView2.</value></data>
+  <data name="Other_ProgramFolderDetail" xml:space="preserve"><value>Program files no installed app claims.</value></data>
+  <data name="Other_MicrosoftSharedDetail" xml:space="preserve"><value>Data that Windows and Microsoft programs share.</value></data>
+  <data name="Other_SharedFolderDetail" xml:space="preserve"><value>Shared data no installed app claims.</value></data>
+  <data name="Home_RecSubtitleAdvanced" xml:space="preserve"><value>Moves that free up to {0} on {1}, including ones rated Caution</value></data>
 </root>

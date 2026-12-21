@@ -19,18 +19,72 @@ public sealed partial class HomePage : Page
     {
         AppServices.Inventory.Changed += OnInventoryChanged;
         AppServices.Inventory.PropertyChanged += OnInventoryPropertyChanged;
-        ViewModel.Refresh();
+        AppServices.ModeChanged += OnModeChanged;
+        RefreshAll();
     }
 
     protected override void OnNavigatedFrom(NavigationEventArgs e)
     {
         AppServices.Inventory.Changed -= OnInventoryChanged;
         AppServices.Inventory.PropertyChanged -= OnInventoryPropertyChanged;
+        AppServices.ModeChanged -= OnModeChanged;
     }
 
-    private void OnInventoryChanged(object? sender, EventArgs e) => ViewModel.Refresh();
+    private void OnInventoryChanged(object? sender, EventArgs e) => RefreshAll();
 
-    private void OnInventoryPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => ViewModel.Refresh();
+    private void OnInventoryPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => RefreshAll();
+
+    private void OnModeChanged(object? sender, EventArgs e)
+    {
+        ViewModel.OnModeChanged();
+        LoadOtherCard();
+    }
+
+    private void RefreshAll()
+    {
+        ViewModel.Refresh();
+        LoadOtherCard();
+    }
+
+    private VolumeDetailsKey? _otherCardFor;
+
+    /// <summary>In Advanced mode, measures the system drive's "Other" once per scan and shows it on Home.</summary>
+    private async void LoadOtherCard()
+    {
+        if (!ViewModel.ShowOtherCard || ViewModel.SystemDrive is not { } drive) return;
+        var key = new VolumeDetailsKey(drive.Root, AppServices.Inventory.LastScan);
+        if (_otherCardFor == key) return;
+        _otherCardFor = key;
+        await OtherCard.LoadAsync(drive);
+    }
+
+    private sealed record VolumeDetailsKey(string Root, DateTime? Scan);
+
+    /// <summary>Explains a drive's "Other" space in a dialog (works in both modes).</summary>
+    private async void WhatsInOther_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: FilesSave.Core.FileSystem.VolumeDetails drive }) return;
+        var view = new Controls.OtherBreakdownView();
+        var body = new StackPanel { Spacing = 8 };
+        body.Children.Add(new TextBlock
+        {
+            Text = Localization.L10n.T("Other_Intro"), TextWrapping = TextWrapping.Wrap,
+            Style = (Style)Application.Current.Resources["CaptionSecondaryStyle"],
+        });
+        body.Children.Add(view);
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = Localization.L10n.F("Other_Title", Localization.Fmt.Drive(drive.Root)),
+            Content = new ScrollViewer { Content = body, MaxHeight = 520 },
+            CloseButtonText = Localization.L10n.T("Common_Close"),
+            FlowDirection = Localization.L10n.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
+        };
+        dialog.Resources["ContentDialogMaxWidth"] = 760.0;
+        var shown = dialog.ShowAsync();
+        await view.LoadAsync(drive);
+        await shown;
+    }
 
     private void ReviewMoves_Click(object sender, RoutedEventArgs e) => AppServices.Window?.Navigate("apps", AppsQuery.SafeOnSystemDrive);
 

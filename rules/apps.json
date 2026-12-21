@@ -3,7 +3,7 @@
   // "match.name" and "match.publisher" are case-insensitive regular expressions.
   // Paths may use environment variables and one * wildcard in the last folder name.
   // Ratings: "safe", "caution", "notMovable".
-  "version": 1,
+  "version": 2,
   "apps": [
     {
       "id": "spotify",
@@ -104,7 +104,7 @@
     },
     {
       "id": "microsoft-365",
-      "match": { "name": "^Microsoft (365|Office)" },
+      "match": { "name": "^Microsoft (365|Office|OneNote|Project|Visio)\\b" },
       "rating": "notMovable",
       "reason": "Runs from a Windows service (Click-to-Run) that expects its own path"
     },

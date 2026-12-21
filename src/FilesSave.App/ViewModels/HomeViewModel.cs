@@ -23,6 +23,9 @@ public sealed class DriveCardViewModel
     public required Brush FreeBrush { get; init; }
     public required IReadOnlyList<UsageSegment> Segments { get; init; }
     public required IReadOnlyList<LegendItem> Legend { get; init; }
+    public required VolumeDetails Drive { get; init; }
+    /// <summary>Offer "What's in Other?" when Other is big enough to wonder about.</summary>
+    public bool ShowOtherLink { get; init; }
 }
 
 public sealed class RecommendationViewModel
@@ -31,7 +34,8 @@ public sealed class RecommendationViewModel
     public required string Name { get; init; }
     public required string Detail { get; init; }
     public required string Size { get; init; }
-    public string SafeText => L10n.T("Rating_Safe");
+    public string RatingText => Fmt.Rating(App.Rating);
+    public BadgeTone RatingTone => Fmt.RatingTone(App.Rating);
     public string MoveText => L10n.T("Common_Move");
 }
 
@@ -57,6 +61,24 @@ public sealed partial class HomeViewModel : ObservableObject
     [ObservableProperty] public partial bool IsBusy { get; set; }
     [ObservableProperty] public partial bool ShowRecovery { get; set; }
     [ObservableProperty] public partial string RecoveryMessage { get; set; } = string.Empty;
+    [ObservableProperty] public partial bool ShowModeNote { get; set; }
+    [ObservableProperty] public partial string ModeNoteTitle { get; set; } = string.Empty;
+    [ObservableProperty] public partial string ModeNoteMessage { get; set; } = string.Empty;
+    [ObservableProperty] public partial bool ShowOtherCard { get; set; }
+    [ObservableProperty] public partial string OtherCardTitle { get; set; } = string.Empty;
+
+    /// <summary>The system drive, for the Advanced-mode "What's in Other" card.</summary>
+    public VolumeDetails? SystemDrive { get; private set; }
+
+    /// <summary>Says what the mode just switched to changes, since most of it shows on other pages.</summary>
+    public void OnModeChanged()
+    {
+        bool advanced = AppServices.IsAdvanced;
+        ModeNoteTitle = L10n.T(advanced ? "Mode_NoteAdvancedTitle" : "Mode_NoteSimpleTitle");
+        ModeNoteMessage = L10n.T(advanced ? "Mode_NoteAdvanced" : "Mode_NoteSimple");
+        ShowModeNote = true;
+        Refresh();
+    }
 
     public string SystemDriveRoot { get; } = Path.GetPathRoot(Environment.SystemDirectory) ?? @"C:\";
 
@@ -79,7 +101,8 @@ public sealed partial class HomeViewModel : ObservableObject
               (inventory.IsMeasuring ? " · " + L10n.T("Home_Measuring") : string.Empty);
 
         // Recommendations
-        var recommendations = MovePlanner.Recommend(apps, SystemDriveRoot, 4);
+        // Advanced mode also suggests apps rated Caution (each shows its rating).
+        var recommendations = MovePlanner.Recommend(apps, SystemDriveRoot, 4, includeCaution: AppServices.IsAdvanced);
         var targetDrive = MovePlanner.DefaultTargetDrive(SystemDriveRoot, drives);
         Recommendations.Clear();
         foreach (var r in recommendations)
@@ -96,7 +119,7 @@ public sealed partial class HomeViewModel : ObservableObject
         long totalFreeable = recommendations.Sum(r => r.Bytes);
         HasRecommendations = Recommendations.Count > 0;
         RecommendationsSubtitle = HasRecommendations
-            ? L10n.F("Home_RecSubtitle", Fmt.Bytes(totalFreeable), Fmt.Drive(SystemDriveRoot))
+            ? L10n.F(AppServices.IsAdvanced ? "Home_RecSubtitleAdvanced" : "Home_RecSubtitle", Fmt.Bytes(totalFreeable), Fmt.Drive(SystemDriveRoot))
             : L10n.T("Home_RecSubtitleNone");
         EmptyRecommendationsText = inventory.IsScanning || inventory.IsMeasuring
             ? L10n.T("Home_RecMeasuring")
@@ -108,6 +131,9 @@ public sealed partial class HomeViewModel : ObservableObject
 
         // Low space on the system drive
         var system = drives.FirstOrDefault(d => string.Equals(d.Root, SystemDriveRoot, StringComparison.OrdinalIgnoreCase));
+        SystemDrive = system;
+        ShowOtherCard = AppServices.IsAdvanced && system is not null && inventory.HasScanned && !inventory.IsMeasuring;
+        OtherCardTitle = system is null ? string.Empty : L10n.F("Other_Title", Fmt.Drive(system.Root));
         ShowLowSpace = system is not null && IsLow(system);
         if (system is not null)
         {
@@ -146,17 +172,8 @@ public sealed partial class HomeViewModel : ObservableObject
 
     private DriveCardViewModel BuildDriveCard(VolumeDetails d, IReadOnlyList<InstalledApp> apps, IReadOnlyDictionary<string, long> userFolders)
     {
-        long appsBytes = 0, dataBytes = 0;
-        foreach (var location in apps.SelectMany(a => a.Locations))
-        {
-            var physical = location.LinkTarget ?? location.Path;
-            if (!string.Equals(Path.GetPathRoot(physical), d.Root, StringComparison.OrdinalIgnoreCase)) continue;
-            if (location.Kind == LocationKind.Program) appsBytes += location.SizeBytes ?? 0;
-            else dataBytes += location.SizeBytes ?? 0;
-        }
-        long user = userFolders.GetValueOrDefault(d.Root);
-        long used = d.TotalBytes - d.FreeBytes;
-        long other = Math.Max(0, used - appsBytes - dataBytes - user);
+        var usage = AppServices.Inventory.UsageOf(d);
+        long appsBytes = usage.Apps, dataBytes = usage.Data, user = usage.User, other = usage.Other;
 
         Brush apps1 = Res.Brush("ChartAppsBrush"), data1 = Res.Brush("ChartAppDataBrush"),
             user1 = Res.Brush("ChartUserFoldersBrush"), other1 = Res.Brush("ChartOtherBrush"), free1 = Res.Brush("ChartFreeBrush");
@@ -182,6 +199,8 @@ public sealed partial class HomeViewModel : ObservableObject
                 new LegendItem(other1, $"{L10n.T("Legend_Other")} · {Fmt.Bytes(other)}"),
                 new LegendItem(free1, $"{L10n.T("Legend_Free")} · {Fmt.Bytes(d.FreeBytes)}"),
             ],
+            Drive = d,
+            ShowOtherLink = other >= 1L * 1024 * 1024 * 1024 && AppServices.Inventory.HasScanned && !AppServices.Inventory.IsMeasuring,
         };
     }
 }
