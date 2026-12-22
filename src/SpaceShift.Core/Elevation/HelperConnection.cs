@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
+using SpaceShift.Core.ExternalDrives;
 using SpaceShift.Core.Moving;
 
 namespace SpaceShift.Core.Elevation;
@@ -79,10 +80,20 @@ public sealed class HelperConnection : IAsyncDisposable
             : new HelperOutcome(new MoveResult(reply.Operation.Id, reply.Operation.State, string.Empty), reply.Operation, reply.Steps ?? []);
     }
 
+    /// <summary>Erases an external drive and formats it anew.</summary>
+    public async Task<DriveResetResult> ResetDriveAsync(ExternalDrive drive, DriveResetOptions options, IProgress<int>? percent, CancellationToken ct)
+    {
+        var reply = await RequestAsync(new HelperRequest
+        {
+            Type = HelperRequestType.ResetDrive, Source = drive.Root, DriveIdentity = drive.Identity, ResetOptions = options,
+        }, null, ct, percent);
+        return reply.DriveReset ?? throw new HelperException("The helper sent no result.");
+    }
+
     private static HelperOutcome ToOutcome(HelperMessage reply) =>
         new(reply.Result ?? throw new HelperException("The helper sent no result."), reply.Operation, reply.Steps ?? []);
 
-    private async Task<HelperMessage> RequestAsync(HelperRequest request, IProgress<MoveProgress>? progress, CancellationToken ct)
+    private async Task<HelperMessage> RequestAsync(HelperRequest request, IProgress<MoveProgress>? progress, CancellationToken ct, IProgress<int>? percent = null)
     {
         await _busy.WaitAsync(ct);
         try
@@ -101,9 +112,12 @@ public sealed class HelperConnection : IAsyncDisposable
                     case HelperMessageType.Progress when message.Progress is not null:
                         progress?.Report(message.Progress);
                         break;
+                    case HelperMessageType.Progress when message.Percent is { } p:
+                        percent?.Report(p);
+                        break;
                     case HelperMessageType.Error:
                         throw new HelperException(message.Error ?? "The helper reported an error.");
-                    case HelperMessageType.Result or HelperMessageType.Recovered or HelperMessageType.Status:
+                    case HelperMessageType.Result or HelperMessageType.Recovered or HelperMessageType.Status or HelperMessageType.DriveReset:
                         return message;
                 }
             }

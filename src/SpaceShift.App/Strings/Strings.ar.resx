@@ -426,7 +426,7 @@
   <data name="Help_9_Body" xml:space="preserve"><value>تستمر المجلدات المنقولة في العمل بعد إزالة SpaceShift، لأن الروابط جزء من Windows. إذا أردت إعادة كل شيء إلى قرصه الأصلي، فأعد عمليات النقل من السجل قبل الإزالة. تبقى سجلات المساعد في مجلد البرنامج حتى يتمكن تثبيت لاحق من إعادة عمليات النقل.</value></data>
   <data name="Help_10_Title" xml:space="preserve"><value>الخصوصية</value></data>
   <data name="Help_10_Body" xml:space="preserve"><value>تبقى قائمة تطبيقاتك وسجلك وإعداداتك على هذا الجهاز. ينزّل SpaceShift قواعد التطبيقات من GitHub مرة يومياً، ويمكنك إيقاف ذلك من الإعدادات. ولا يبحث عن إصدار جديد إلا عندما تختار «التحقق من وجود تحديثات». يفتح الإبلاغ عن مشكلة نموذجاً مملوءاً في متصفحك مع حذف اسم المستخدم، ولا يُرسل شيء حتى ترسله أنت.</value></data>
-  <data name="Help_Count" xml:space="preserve"><value>11</value></data>
+  <data name="Help_Count" xml:space="preserve"><value>13</value></data>
   <data name="Check_NoLinks" xml:space="preserve"><value>لا روابط في المسار</value></data>
   <data name="Check_ProtectedTarget" xml:space="preserve"><value>مجلد هدف محمي</value></data>
   <data name="Check_AdminOnly" xml:space="preserve"><value>لا يغيّره إلا المسؤولون</value></data>
@@ -490,4 +490,167 @@
   <data name="Update_ConfirmBody" xml:space="preserve"><value>سيُغلق SpaceShift ويُفتح المثبّت، وسيطلب Windows إذن المسؤول. تبقى مجلداتك المنقولة وسجلك وإعداداتك كما هي.</value></data>
   <data name="Help_11_Title" xml:space="preserve"><value>تحديث SpaceShift</value></data>
   <data name="Help_11_Body" xml:space="preserve"><value>من الإعدادات &gt; التحديثات، اختر «التحقق من وجود تحديثات». إذا وُجد إصدار أحدث، فإن «تنزيل وتثبيت» يجلبه من صفحة المشروع على GitHub ولا يثبّته إلا إذا كان موقّعاً بمفتاح المشروع، فلا يستطيع أحد غيره تمرير مثبّت على أنه تحديث. يُغلق SpaceShift ويُفتح المثبّت ويطلب Windows إذن المسؤول، وتبقى مجلداتك المنقولة وسجلك وإعداداتك كما هي. انتظر حتى ينتهي أي نقل قبل التحديث. لا تستطيع النسخة المحمولة تحديث نفسها، فنزّل الإصدار الجديد من صفحة الإصدار بدلاً من ذلك.</value></data>
+  <data name="Nav_External" xml:space="preserve"><value>الأقراص الخارجية</value></data>
+  <data name="Ext_Subtitle" xml:space="preserve"><value>افحص ذاكرة USB أو قرصاً خارجياً أو بطاقة ذاكرة بحثاً عن الفيروسات، واعرف ما يشغل مساحته، أو أعد تعيينه ليعود فارغاً.</value></data>
+  <data name="Ext_NoneTitle" xml:space="preserve"><value>لا يوجد قرص خارجي متصل</value></data>
+  <data name="Ext_None" xml:space="preserve"><value>وصّل ذاكرة USB أو قرصاً صلباً خارجياً أو بطاقة ذاكرة، وسيظهر هنا تلقائياً.</value></data>
+  <data name="Ext_ConnectedTitle" xml:space="preserve"><value>تم توصيل {0}</value></data>
+  <data name="Ext_ConnectedMessage" xml:space="preserve"><value>افحصه بحثاً عن الفيروسات قبل فتح ملفاته.</value></data>
+  <data name="Ext_ConnectedUnreadable" xml:space="preserve"><value>لا يستطيع Windows قراءة هذا القرص.</value></data>
+  <data name="Ext_ShowDrive" xml:space="preserve"><value>عرض القرص</value></data>
+  <data name="Ext_Unnamed" xml:space="preserve"><value>قرص خارجي</value></data>
+  <data name="Ext_Connection_Usb" xml:space="preserve"><value>USB</value></data>
+  <data name="Ext_Connection_FireWire" xml:space="preserve"><value>FireWire</value></data>
+  <data name="Ext_Connection_MemoryCard" xml:space="preserve"><value>بطاقة ذاكرة</value></data>
+  <data name="Ext_WriteProtected" xml:space="preserve"><value>محمي من الكتابة</value></data>
+  <data name="Ext_CantRead" xml:space="preserve"><value>لا يستطيع Windows قراءة هذا القرص</value></data>
+  <data name="Ext_CantReadDetail" xml:space="preserve"><value>قد يكون مقفلاً بواسطة BitLocker، أو مهيأً لنظام Mac أو Linux، أو جديداً، أو تالفاً. إذا كنت تحتاج إلى محتواه فجرّبه أولاً على الجهاز الذي جاء منه. إعادة التعيين تجعله صالحاً للاستخدام لكنها تمحو كل شيء.</value></data>
+  <data name="Ext_Scan" xml:space="preserve"><value>فحص الفيروسات</value></data>
+  <data name="Ext_ShowUsage" xml:space="preserve"><value>عرض ما يشغل المساحة</value></data>
+  <data name="Ext_Open" xml:space="preserve"><value>فتح</value></data>
+  <data name="Ext_ResetButton" xml:space="preserve"><value>إعادة تعيين القرص…</value></data>
+  <data name="Ext_Scanning" xml:space="preserve"><value>يفحص Microsoft Defender كل الملفات. قد يستغرق القرص الكبير أو البطيء وقتاً طويلاً، ويمكنك متابعة استخدام SpaceShift.</value></data>
+  <data name="Ext_Removing" xml:space="preserve"><value>يزيل Microsoft Defender التهديدات، ثم يُفحص القرص مرة أخرى…</value></data>
+  <data name="Ext_Measuring" xml:space="preserve"><value>جارٍ القياس…</value></data>
+  <data name="Ext_MeasuringFiles" xml:space="preserve"><value>جارٍ القياس… {0} ملف حتى الآن</value></data>
+  <data name="Ext_Resetting" xml:space="preserve"><value>جارٍ إعادة تعيين القرص. لا تفصله، وأبقِ SpaceShift مفتوحاً.</value></data>
+  <data name="Ext_ResettingPercent" xml:space="preserve"><value>جارٍ محو كل شيء: {0}%. لا تفصل القرص، وأبقِ SpaceShift مفتوحاً.</value></data>
+  <data name="Ext_CleanTitle" xml:space="preserve"><value>لم يُعثر على تهديدات</value></data>
+  <data name="Ext_Clean" xml:space="preserve"><value>فُحص في {0}. لم يجد Microsoft Defender شيئاً، ولا توجد علامات على حيل USB الشائعة.</value></data>
+  <data name="Ext_ThreatsTitle" xml:space="preserve"><value>التهديدات التي عُثر عليها: {0}</value></data>
+  <data name="Ext_Threats" xml:space="preserve"><value>لا تفتح ملفات من هذا القرص. دع Microsoft Defender يزيل التهديدات، أو أعد تعيين القرص إذا كنت لا تحتاج إلى محتواه.</value></data>
+  <data name="Ext_SuspiciousTitle" xml:space="preserve"><value>لا فيروسات معروفة، لكن توجد ملفات مشبوهة: {0}</value></data>
+  <data name="Ext_Suspicious" xml:space="preserve"><value>تستخدم هذه الملفات حيلاً تستخدمها فيروسات USB. قد تكون غير ضارة، لكن لا تفتح أياً منها إلا إذا كنت تعرف ما هو.</value></data>
+  <data name="Ext_NoDefenderTitle" xml:space="preserve"><value>Microsoft Defender متوقف</value></data>
+  <data name="Ext_NoDefender" xml:space="preserve"><value>لم يُفحص القرص بحثاً عن الفيروسات. إذا كنت تستخدم برنامج حماية آخر فافحص القرص به.</value></data>
+  <data name="Ext_ScanFailedTitle" xml:space="preserve"><value>لم يكتمل الفحص</value></data>
+  <data name="Ext_ScanFailed" xml:space="preserve"><value>لا يمكن اعتبار القرص آمناً. حاول مرة أخرى. ({0})</value></data>
+  <data name="Ext_BadgeThreat" xml:space="preserve"><value>تهديد</value></data>
+  <data name="Ext_BadgeSuspicious" xml:space="preserve"><value>مشبوه</value></data>
+  <data name="Ext_ThreatDetail" xml:space="preserve"><value>اكتشفه Microsoft Defender.</value></data>
+  <data name="Ext_Suspicion_AutoRun" xml:space="preserve"><value>يشغّل برنامجاً تلقائياً</value></data>
+  <data name="Ext_Suspicion_AutoRun_Detail" xml:space="preserve"><value>يطلب هذا الملف من Windows تشغيل برنامج عند توصيل القرص. يتجاهله Windows الحديث على أقراص USB، لكن الأجهزة القديمة قد لا تتجاهله.</value></data>
+  <data name="Ext_Suspicion_DisguisedProgram" xml:space="preserve"><value>برنامج متنكر في شكل مستند</value></data>
+  <data name="Ext_Suspicion_DisguisedProgram_Detail" xml:space="preserve"><value>يوحي اسمه بأنه صورة أو مستند، لكن فتحه يشغّل برنامجاً.</value></data>
+  <data name="Ext_Suspicion_CommandShortcut" xml:space="preserve"><value>اختصار ينفذ أوامر</value></data>
+  <data name="Ext_Suspicion_CommandShortcut_Detail" xml:space="preserve"><value>فتح هذا الاختصار ينفذ أوامر بدلاً من مجرد فتح ملف أو مجلد.</value></data>
+  <data name="Ext_Suspicion_FolderImpostor" xml:space="preserve"><value>ينتحل مكان مجلد مخفي</value></data>
+  <data name="Ext_Suspicion_FolderImpostor_Detail" xml:space="preserve"><value>يوجد بجانبه مجلد مخفي بالاسم نفسه. تخفي فيروسات USB مجلداتك وتضع نفسها مكانها.</value></data>
+  <data name="Ext_Suspicion_HiddenProgram" xml:space="preserve"><value>برنامج مخفي</value></data>
+  <data name="Ext_Suspicion_HiddenProgram_Detail" xml:space="preserve"><value>برنامج في المستوى الأعلى من القرص مخفي عن العرض.</value></data>
+  <data name="Ext_ShowFile" xml:space="preserve"><value>إظهار في المجلد</value></data>
+  <data name="Ext_RemoveThreats" xml:space="preserve"><value>إزالة التهديدات</value></data>
+  <data name="Ext_OpenSecurity" xml:space="preserve"><value>فتح أمن Windows</value></data>
+  <data name="Ext_RemoveTitle" xml:space="preserve"><value>هل تسمح لـ Microsoft Defender بإزالة التهديدات؟</value></data>
+  <data name="Ext_RemoveBody" xml:space="preserve"><value>سيعزل Microsoft Defender الملفات المصابة على {0} أو يحذفها، ثم يُفحص القرص مرة أخرى. يمكنك رؤية ما فعله في أمن Windows &gt; سجل الحماية.</value></data>
+  <data name="Ext_Used" xml:space="preserve"><value>مستخدم</value></data>
+  <data name="Ext_GroupMedia" xml:space="preserve"><value>الصور والفيديو والموسيقى</value></data>
+  <data name="Ext_GroupDocuments" xml:space="preserve"><value>المستندات</value></data>
+  <data name="Ext_GroupPrograms" xml:space="preserve"><value>البرامج والملفات المضغوطة</value></data>
+  <data name="Ext_ContentsTitle" xml:space="preserve"><value>ما يشغل أكبر مساحة</value></data>
+  <data name="Ext_ContentsSummary" xml:space="preserve"><value>الملفات: {0} · {1}</value></data>
+  <data name="Ext_ContentsUnreadable" xml:space="preserve"><value>مجلدات تعذرت قراءتها: {0}.</value></data>
+  <data name="Ext_Empty" xml:space="preserve"><value>لا توجد ملفات على هذا القرص.</value></data>
+  <data name="Ext_MeasureFailed" xml:space="preserve"><value>تعذر قياس القرص: {0}</value></data>
+  <data name="Ext_ResetTitle" xml:space="preserve"><value>إعادة تعيين {0}؟</value></data>
+  <data name="Ext_ResetWarnTitle" xml:space="preserve"><value>سيُمحى كل شيء على هذا القرص</value></data>
+  <data name="Ext_ResetWarn" xml:space="preserve"><value>يحتوي {0} على {1} من الملفات. لن تذهب إلى سلة المحذوفات ولا يستطيع SpaceShift استعادتها. انسخ ما تحتاج إليه أولاً.</value></data>
+  <data name="Ext_ResetWarnUnreadable" xml:space="preserve"><value>لا يستطيع Windows عرض محتوى {0}، لكنه قد يحتوي على ملفات. لا يستطيع SpaceShift استعادتها.</value></data>
+  <data name="Ext_ResetApps" xml:space="preserve"><value>تطبيقات أو ألعاب مثبتة تحفظ ملفات على هذا القرص: {0}. ستتوقف عن العمل.</value></data>
+  <data name="Ext_ResetPartOnly" xml:space="preserve"><value>سعة الجهاز كاملاً {0} وهو مقسّم إلى أجزاء. سيُعاد تعيين {1} فقط.</value></data>
+  <data name="Ext_ResetName" xml:space="preserve"><value>الاسم الجديد (اختياري)</value></data>
+  <data name="Ext_ResetNamePlaceholder" xml:space="preserve"><value>مثال: ذاكرتي</value></data>
+  <data name="Ext_ResetNameBad" xml:space="preserve"><value>استخدم {0} حرفاً كحد أقصى، دون رموز مثل * ? / \ : أو نقطة.</value></data>
+  <data name="Ext_ResetFormat" xml:space="preserve"><value>التنسيق</value></data>
+  <data name="Ext_Format_ExFat" xml:space="preserve"><value>exFAT: لأنظمة Windows وMac ومعظم الأجهزة (مستحسن)</value></data>
+  <data name="Ext_Format_Ntfs" xml:space="preserve"><value>NTFS: الأفضل لقرص يُستخدم مع Windows فقط</value></data>
+  <data name="Ext_Format_Fat32" xml:space="preserve"><value>FAT32: للأجهزة القديمة؛ ملفات حتى 4 جيجابايت</value></data>
+  <data name="Ext_ResetEraseAll" xml:space="preserve"><value>الكتابة فوق القرص بالكامل حتى لا يمكن استعادة الملفات. اختر هذا قبل إعطاء القرص لشخص آخر. قد يستغرق ساعات.</value></data>
+  <data name="Ext_ResetUnderstood" xml:space="preserve"><value>أفهم أن كل شيء على {0} سيُمحى</value></data>
+  <data name="Ext_ResetConfirm" xml:space="preserve"><value>محو وإعادة تعيين</value></data>
+  <data name="Ext_ResetDeclined" xml:space="preserve"><value>لم يُمنح إذن المسؤول. لم يُمحَ شيء.</value></data>
+  <data name="Ext_Reset_Done" xml:space="preserve"><value>أُعيد تعيين القرص</value></data>
+  <data name="Ext_Reset_DoneDetail" xml:space="preserve"><value>أصبح فارغاً وجاهزاً للاستخدام.</value></data>
+  <data name="Ext_Reset_DoneNoName" xml:space="preserve"><value>أصبح فارغاً وجاهزاً للاستخدام، لكن Windows لم يقبل الاسم الجديد. يمكنك تغيير اسمه من مستكشف الملفات.</value></data>
+  <data name="Ext_Reset_Refused" xml:space="preserve"><value>لم يُعَد تعيين القرص</value></data>
+  <data name="Ext_Reset_Failed" xml:space="preserve"><value>لم تكتمل إعادة التعيين</value></data>
+  <data name="Ext_Reset_Cancelled" xml:space="preserve"><value>أُوقفت إعادة التعيين</value></data>
+  <data name="Ext_BlockedTitle" xml:space="preserve"><value>لا يمكن إعادة تعيين {0}</value></data>
+  <data name="Ext_Blocked_WriteProtected" xml:space="preserve"><value>القرص محمي من الكتابة. في كثير من بطاقات الذاكرة وبعض أقراص USB مفتاح قفل صغير على الجانب: حرّكه ثم وصّل القرص مرة أخرى.</value></data>
+  <data name="Ext_Blocked_HoldsMovedFolders" xml:space="preserve"><value>على هذا القرص مجلدات نقلتها باستخدام SpaceShift وما زالت التطبيقات تستخدمها. أعدها من السجل أولاً.</value></data>
+  <data name="Ext_Blocked_HoldsUserFolders" xml:space="preserve"><value>أحد مجلدات Windows الخاصة بك (مثل المستندات أو الصور) موجود على هذا القرص. أعده من مجلدات المستخدم أولاً.</value></data>
+  <data name="Ext_Blocked_UsedByWindows" xml:space="preserve"><value>يستخدم Windows هذا القرص.</value></data>
+  <data name="Ext_Blocked_HoldsThisApp" xml:space="preserve"><value>يعمل SpaceShift من هذا القرص. انسخه إلى الكمبيوتر وشغّله من هناك.</value></data>
+  <data name="Ext_AdminTitle" xml:space="preserve"><value>تتطلب إعادة تعيين القرص صلاحيات المسؤول</value></data>
+  <data name="Ext_AdminBody" xml:space="preserve"><value>لا تتضمن نسخة SpaceShift المحمولة مساعد المسؤول. أعد تشغيلها كمسؤول ثم أعد تعيين القرص.</value></data>
+  <data name="Ext_AdminRestart" xml:space="preserve"><value>إعادة التشغيل كمسؤول</value></data>
+  <data name="History_DriveReset" xml:space="preserve"><value>أُعيد تعيين القرص {0}</value></data>
+  <data name="History_DriveResetStopped" xml:space="preserve"><value>توقفت إعادة تعيين القرص {0}</value></data>
+  <data name="Help_12_Title" xml:space="preserve"><value>الأقراص الخارجية</value></data>
+  <data name="Help_12_Body" xml:space="preserve"><value>وصّل ذاكرة USB أو قرصاً خارجياً أو بطاقة ذاكرة وسيظهر في الأقراص الخارجية. يستخدم فحص الفيروسات Microsoft Defender، وهو جزء من Windows، ويبحث أيضاً عن الحيل التي تستخدمها فيروسات USB، مثل البرامج المتنكرة في شكل صور. الفحص يعرض النتائج فقط، ولا يُزال شيء ما لم تختر إزالة التهديدات. يعرض خيار عرض ما يشغل المساحة أنواع الملفات وأكبر المجلدات. تمحو إعادة تعيين القرص كل شيء وتهيئ القرص، ويطلب Windows إذن المسؤول. لا يمكن التراجع عن إعادة التعيين. لا يتيح SpaceShift ذلك إلا للأقراص الموجودة خارج الكمبيوتر، ويتحقق قبل المحو مباشرة من أنه القرص نفسه، ويرفض إذا كانت عليه مجلدات منقولة أو مجلدات Windows الخاصة بك.</value></data>
+  <data name="Nav_Map" xml:space="preserve"><value>خريطة القرص</value></data>
+  <data name="Map_Drive" xml:space="preserve"><value>{0} {1} &#x200F;· {2} مستخدمة من {3}</value></data>
+  <data name="Map_LocalDisk" xml:space="preserve"><value>قرص محلي</value></data>
+  <data name="Map_ChooseDrive" xml:space="preserve"><value>القرص المراد فحصه</value></data>
+  <data name="Map_Scan" xml:space="preserve"><value>فحص</value></data>
+  <data name="Map_Scanning" xml:space="preserve"><value>جارٍ الفحص: {0} ملف، {1} حتى الآن</value></data>
+  <data name="Map_Failed" xml:space="preserve"><value>لم يكتمل الفحص: {0}</value></data>
+  <data name="Map_Summary" xml:space="preserve"><value>{0} مستخدمة من {1}، و{2} متاحة. عدد الملفات {3}، واستغرق الفحص {4} ث.</value></data>
+  <data name="Map_StartTitle" xml:space="preserve"><value>اعرف ما الذي يملأ قرصك</value></data>
+  <data name="Map_StartBody" xml:space="preserve"><value>اختر قرصاً ثم «فحص». يظهر كل ملف على شكل مربع، وكلما كبر المربع زادت المساحة التي يشغلها الملف. الفحص للعرض فقط ولا يغيّر شيئاً.</value></data>
+  <data name="Map_Hint" xml:space="preserve"><value>أشِر إلى مربع لترى اسمه. انقر للعثور عليه في القائمة، أو انقر نقراً مزدوجاً للتكبير.</value></data>
+  <data name="Map_Hidden" xml:space="preserve"><value>غير ظاهر لـ SpaceShift</value></data>
+  <data name="Map_HiddenDetail" xml:space="preserve"><value>مساحة مستخدمة لا تنتمي إلى أي ملف يستطيع SpaceShift قراءته: نقاط الاستعادة، والمجلدات التي يحميها Windows، والحسابات الأخرى، وسجلات القرص نفسه.</value></data>
+  <data name="Map_Unreadable" xml:space="preserve"><value>لا يسمح Windows لـ SpaceShift بقراءة هذا المجلد</value></data>
+  <data name="Map_FolderDetail" xml:space="preserve"><value>{0} · عدد الملفات: {1}</value></data>
+  <data name="Map_CountedElsewhere" xml:space="preserve"><value>{0}، محسوب من قبل باسم آخر</value></data>
+  <data name="Map_FullSize" xml:space="preserve"><value>الحجم الكامل {0}</value></data>
+  <data name="Map_NoExtension" xml:space="preserve"><value>بلا نوع</value></data>
+  <data name="Map_More" xml:space="preserve"><value>{0} عنصر آخر (انقر نقراً مزدوجاً للعرض)</value></data>
+  <data name="Map_OpenClose" xml:space="preserve"><value>فتح المجلد أو إغلاقه</value></data>
+  <data name="Map_ColName" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Map_ColShare" xml:space="preserve"><value>النسبة</value></data>
+  <data name="Map_ColShareTip" xml:space="preserve"><value>النسبة من المجلد الذي يحتويه</value></data>
+  <data name="Map_ColSize" xml:space="preserve"><value>الحجم</value></data>
+  <data name="Map_ColFiles" xml:space="preserve"><value>الملفات</value></data>
+  <data name="Map_TreeName" xml:space="preserve"><value>المجلدات والملفات، الأكبر أولاً</value></data>
+  <data name="Map_Types" xml:space="preserve"><value>أنواع الملفات</value></data>
+  <data name="Map_AllTypes" xml:space="preserve"><value>عرض الكل</value></data>
+  <data name="Map_MapName" xml:space="preserve"><value>خريطة ملفات القرص</value></data>
+  <data name="Map_ShowInExplorer" xml:space="preserve"><value>إظهار في مستكشف الملفات</value></data>
+  <data name="Map_CopyPath" xml:space="preserve"><value>نسخ المسار</value></data>
+  <data name="Map_ZoomIn" xml:space="preserve"><value>تكبير هذا المجلد</value></data>
+  <data name="Map_ZoomOut" xml:space="preserve"><value>تصغير</value></data>
+  <data name="Help_13_Title" xml:space="preserve"><value>خريطة القرص</value></data>
+  <data name="Help_13_Body" xml:space="preserve"><value>اختر قرصاً في خريطة القرص ثم «فحص». يظهر كل ملف على شكل مربع، وكلما كبر المربع زادت المساحة التي يشغلها الملف، والألوان تدل على أنواع الملفات. أشِر إلى مربع لترى اسمه ومساره وحجمه. انقر عليه للعثور عليه في قائمة المجلدات، وانقر نقراً مزدوجاً للتكبير، وبالزر الأيمن لإظهاره في مستكشف الملفات. اختر نوع ملفات لإبراز ملفاته وحدها. الأحجام هي المساحة المشغولة فعلاً على القرص: الملف الذي يعرضه Windows في مكانين يُحسب مرة واحدة، والملفات الموجودة في السحابة أو على هاتفك فقط لا تُحسب، لذلك قد تكون الأرقام أقل مما تعرضه أدوات أخرى. «غير ظاهر لـ SpaceShift» مساحة مستخدمة لا تنتمي إلى أي ملف يستطيع SpaceShift قراءته، مثل نقاط الاستعادة والمجلدات التي يحميها Windows. لحذف ملف أو مجلد، حدده ثم اختر «حذف»، أو اضغط مفتاح Delete، أو انقر عليه بالزر الأيمن. يسألك SpaceShift أولاً ثم ينقله إلى سلة المحذوفات، ولا تتوفر المساحة إلا بعد تفريغها. ويرفض حذف ما يحتاج إليه Windows أو حسابك أو برنامج مثبّت، والمجلدات التي نقلها، وكل ما لا تتسع له سلة المحذوفات لأن حذفه سيكون نهائياً.</value></data>
+  <data name="Map_RecycledDetail" xml:space="preserve"><value>في سلة المحذوفات، ويشغل المساحة حتى تفرغها.</value></data>
+  <data name="Map_Delete" xml:space="preserve"><value>حذف…</value></data>
+  <data name="Map_DeleteTip" xml:space="preserve"><value>إرسال الملف أو المجلد المحدد إلى سلة المحذوفات</value></data>
+  <data name="Map_DeleteTitle" xml:space="preserve"><value>هل تريد نقل {0} إلى سلة المحذوفات؟</value></data>
+  <data name="Map_DeleteFile" xml:space="preserve"><value>{0}. يمكنك استعادته من سلة المحذوفات، ولا تتوفر المساحة إلا بعد تفريغها.</value></data>
+  <data name="Map_DeleteFolder" xml:space="preserve"><value>المجلد وكل ما فيه. عدد الملفات: {0}. الحجم: {1}. يمكنك استعادته من سلة المحذوفات، ولا تتوفر المساحة إلا بعد تفريغها.</value></data>
+  <data name="Map_DeleteConfirm" xml:space="preserve"><value>نقل إلى سلة المحذوفات</value></data>
+  <data name="Map_CantDeleteTitle" xml:space="preserve"><value>لا يمكن حذف {0} من هنا</value></data>
+  <data name="Map_Warn_App" xml:space="preserve"><value>يستخدم {0} هذا العنصر. قد يفقد التطبيق إعداداته أو يتوقف عن العمل. لإزالة التطبيق نفسه، ألغِ تثبيته من إعدادات Windows.</value></data>
+  <data name="Map_Warn_AppData" xml:space="preserve"><value>تحفظ التطبيقات بياناتها في هذا المكان. قد يفقد التطبيق صاحب هذه البيانات إعداداته أو يتوقف عن العمل.</value></data>
+  <data name="Map_Warn_Cloud" xml:space="preserve"><value>هذا العنصر في OneDrive، لذلك سيُزال أيضاً من السحابة ومن أجهزتك الأخرى.</value></data>
+  <data name="Map_Warn_MakesRoom" xml:space="preserve"><value>سلة المحذوفات ممتلئة تقريباً. قد يزيل Windows أقدم العناصر فيها نهائياً لتوفير مكان.</value></data>
+  <data name="Map_Block_System" xml:space="preserve"><value>يحتاج إليه Windows أو أحد الحسابات على هذا الكمبيوتر.</value></data>
+  <data name="Map_Block_UserFolder" xml:space="preserve"><value>هذا أحد مجلداتك الرئيسية، مثل سطح المكتب أو المستندات أو OneDrive، أو يحتوي على أحدها. يمكنك حذف ما بداخله.</value></data>
+  <data name="Map_Block_Program" xml:space="preserve"><value>ينتمي هذا إلى برنامج مثبّت. ألغِ تثبيت البرنامج من إعدادات Windows بدلاً من ذلك.</value></data>
+  <data name="Map_Block_Moved" xml:space="preserve"><value>نقل SpaceShift تطبيقاً أو بياناته إلى هنا، أو يحتوي هذا المجلد على رابط إليه. أعِده من السجل أولاً.</value></data>
+  <data name="Map_Block_SpaceShift" xml:space="preserve"><value>هذا جزء من SpaceShift نفسه.</value></data>
+  <data name="Map_Block_Phone" xml:space="preserve"><value>هذه ملفات هاتفك التي يعرضها تطبيق Phone Link. حذفها من هنا يحذفها من الهاتف.</value></data>
+  <data name="Map_Block_OddName" xml:space="preserve"><value>قد يخلط Windows بين هذا الاسم وملف آخر. احذفه من مستكشف الملفات بدلاً من ذلك.</value></data>
+  <data name="Map_Block_Changed" xml:space="preserve"><value>تغيّر هذا العنصر أو لم يعد موجوداً منذ الفحص. افحص القرص مرة أخرى.</value></data>
+  <data name="Map_Block_NoRecycleBin" xml:space="preserve"><value>لا توجد سلة محذوفات لهذا القرص، لذلك سيكون الحذف نهائياً، ولا يفعل SpaceShift ذلك. يمكنك حذفه من مستكشف الملفات.</value></data>
+  <data name="Map_Block_TooBig" xml:space="preserve"><value>حجمه أكبر من سعة سلة المحذوفات، لذلك سيكون الحذف نهائياً، ولا يفعل SpaceShift ذلك. يمكنك حذفه من مستكشف الملفات.</value></data>
+  <data name="Map_Deleted" xml:space="preserve"><value>أصبح {0} في سلة المحذوفات</value></data>
+  <data name="Map_DeletedDetail" xml:space="preserve"><value>أفرغ سلة المحذوفات لتوفير {0}.</value></data>
+  <data name="Map_DeletedForGood" xml:space="preserve"><value>حُذف {0} نهائياً</value></data>
+  <data name="Map_DeletedForGoodDetail" xml:space="preserve"><value>لم يضعه Windows في سلة المحذوفات، لذلك لا يمكن استعادته منها.</value></data>
+  <data name="Map_NotDeleted" xml:space="preserve"><value>لم يُحذف {0}</value></data>
+  <data name="Map_DeleteFailed" xml:space="preserve"><value>يستخدمه برنامج حالياً أو لا يسمح Windows بحذفه. أغلق البرنامج وحاول مرة أخرى.</value></data>
+  <data name="Map_DeleteFailedFolder" xml:space="preserve"><value>يستخدم برنامج شيئاً بداخله أو لا يسمح Windows بحذفه. أغلق البرنامج وحاول مرة أخرى. قد تكون بعض الملفات في سلة المحذوفات بالفعل، فأعِد الفحص لترى ما تبقى.</value></data>
+  <data name="History_Recycled" xml:space="preserve"><value>أُرسل {0} إلى سلة المحذوفات</value></data>
 </root>

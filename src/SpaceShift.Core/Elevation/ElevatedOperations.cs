@@ -1,3 +1,4 @@
+using SpaceShift.Core.ExternalDrives;
 using SpaceShift.Core.FileSystem;
 using SpaceShift.Core.Journal;
 using SpaceShift.Core.Moving;
@@ -55,6 +56,10 @@ public sealed class ElevatedOperations
             _local.ApplyMirror(localMoveId, outcome.Operation, outcome.Steps, ElevatedTag.For(outcome.Operation.Id));
         return outcome.Result with { OperationId = localMoveId };
     }
+
+    /// <summary>Erases an external drive through the helper, which checks again that it is the drive the person confirmed.</summary>
+    public Task<DriveResetResult> ResetDriveAsync(ExternalDrive drive, DriveResetOptions options, IProgress<int>? percent, CancellationToken ct) =>
+        _helper.ResetDriveAsync(drive, options, percent, ct);
 
     /// <summary>
     /// Lets the helper finish or roll back its interrupted operations, then brings the app's copies up to date,

@@ -88,5 +88,5 @@ public sealed partial class CleanupPage : Page
     }
 
     private void OpenRecycleBin_Click(object sender, RoutedEventArgs e) =>
-        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", "shell:RecycleBinFolder") { UseShellExecute = true });
+        ShellActions.OpenRecycleBin();
 }

@@ -28,15 +28,18 @@ public sealed class OperationItemViewModel
             OperationKind.MoveUserFolder => stopped ? L10n.F("History_MoveStopped", FolderName(op.Tag)) : L10n.F("History_FolderMoved", FolderName(op.Tag)),
             OperationKind.MoveStoreApp => stopped ? L10n.F("History_MoveStopped", StoreName(op.Tag)) : L10n.F("History_Moved", StoreName(op.Tag)),
             OperationKind.Cleanup => L10n.F("History_Cleaned", CleanupName(op.Tag)),
+            OperationKind.Recycle => L10n.F("History_Recycled", Fmt.Isolate(op.Tag)),
+            OperationKind.ResetDrive => L10n.F(stopped ? "History_DriveResetStopped" : "History_DriveReset", Fmt.Drive(op.Source)),
             _ => op.Kind.ToString(),
         };
-        Detail = Fmt.Ltr(op.Kind == OperationKind.Cleanup ? op.Source : $"{op.Source} → {op.Target}");
+        Detail = Fmt.Ltr(op.Kind is OperationKind.Cleanup or OperationKind.Recycle ? op.Source : $"{op.Source} → {op.Target}");
         Size = op.Bytes is null ? "—" : Fmt.Bytes(op.Bytes.Value);
         Glyph = op.Kind switch
         {
             OperationKind.BringBack => "\uE7A7",
             OperationKind.MoveUserFolder when op.RelatedId is not null => "\uE7A7",
-            OperationKind.Cleanup => "\uE74D",
+            OperationKind.Cleanup or OperationKind.Recycle => "\uE74D",
+            OperationKind.ResetDrive => "\uE88E",
             OperationKind.MoveStoreApp => "\uE719",
             _ when op.State is OperationState.Completed or OperationState.BroughtBack => "\uE72A",
             _ => "\uE7BA",

@@ -24,6 +24,8 @@ Nothing else needs installing: .NET and the Windows App SDK are included. Window
 - **App details:** every folder the app uses (Confirmed or Likely), the target drive, and the safety checks, live, before a move. For Store apps, **Move with Windows** asks Windows' own mover to do it.
 - **User folders:** move Desktop, Documents, Downloads, Pictures, Music and Videos to another drive the way Windows does it (the Location tab), and move them back. Folders backed up by OneDrive are left alone. Steam and Epic Games libraries are listed with their games and sizes, with how to move them in the launcher.
 - **Cleanup:** caches apps rebuild by themselves (browsers, Discord, VS Code, pip, npm, Gradle, Temp, crash dumps…), with a rating, the programs to close first, and Recycle Bin by default. **Look for leftovers** finds folders no installed app seems to use.
+- **Disk map:** scan a drive and see every file as a block sized by the space it takes, with a folder list and file types beside it. Point at a block for its name, path and size; double-click to zoom in. Delete a file or folder from there: it asks first and only ever uses the Recycle Bin.
+- **External drives:** USB drives, external disks and memory cards appear when you connect them. Scan one for viruses with Microsoft Defender (and for tricks USB viruses use, such as programs dressed up as photos), see what fills it, or reset it: erase everything and format it anew.
 - **History:** every move, undo and cleanup, a link health check, Bring back, and each operation's journaled steps.
 - **Settings:** language, theme, Simple or Advanced mode, hash verification, keeping backups, rule updates, **Check for updates**, and **Report a problem**.
 - **Updates:** Settings > Updates checks this repository for a newer release. The installed app downloads it, checks that it is signed with the project's key, and runs the installer; the portable copy opens the release page instead.
@@ -31,6 +33,8 @@ Nothing else needs installing: .NET and the Windows App SDK are included. Window
 Interrupted operations are finished or rolled back automatically when the app starts. The last scan shows at once on the next start while a fresh one runs, and apps installed in the past week are marked **New**.
 
 **Administrator moves:** folders under Program Files and ProgramData need admin rights. Windows asks once, and the helper installed with SpaceShift (`SpaceShift.Helper.exe`) does the move. The folder goes into `<drive>:\Program Files (Moved)`, which only administrators can change, so the link in Program Files can't be redirected by other users. The helper only runs from an administrators-only install folder, only obeys `SpaceShift.exe` from that folder, only moves folders from Program Files and ProgramData into that protected folder, and only when nobody but administrators can change the folder, anything inside it or the folder holding it (folders other users can change, common in ProgramData, aren't moved with administrator rights). It re-checks every path itself (no links anywhere on the way) and keeps its own journal in `C:\Program Files\SpaceShift\data`, which only administrators can change. History shows a copy of each of its operations.
+
+**Resetting an external drive** also needs admin rights and goes through the helper. Only drives connected by USB, FireWire or a card slot count as external, never the disk Windows runs from. The helper looks at the drive again right before erasing: it must be the very drive you confirmed (volume, device serial number, size and contents ID), and `format.com` is given the volume's ID, not its letter. A drive that holds moved folders or your Windows folders is refused. A reset can't be undone.
 
 **Link repair:** History checks every moved folder. When a drive got a new letter, or a link was changed to point elsewhere while the data is still there, **Repair link** points it at the data again without copying anything.
 
@@ -73,6 +77,9 @@ sshift folders --sizes                    # your Windows folders and where they 
 sshift move-folder Downloads D:           # moves Downloads to D:\<user name>\Downloads
 sshift cleanup --leftovers                # caches and leftovers, with sizes
 sshift clean chrome-cache pip-cache       # to the Recycle Bin (add --delete to delete)
+sshift external                           # connected external drives
+sshift scan-drive E:                      # viruses (Microsoft Defender) and USB tricks
+sshift drive-usage E:                     # what fills an external drive
 sshift games                              # Steam and Epic Games libraries
 sshift store-move <package family> D:     # asks Windows to move a Store app
 sshift history                            # every operation
@@ -103,6 +110,8 @@ Needs the .NET 10 SDK (`build.ps1` uses `D:\Tools\dotnet` when it exists, otherw
 | `src/SpaceShift.Core/UserFolders` | Known Folder moves with journal and recovery |
 | `src/SpaceShift.Core/StoreApps` | Store app moves through Windows |
 | `src/SpaceShift.Core/Cleanup` | Cache list (`cleanup.json`), leftover finder, Recycle Bin |
+| `src/SpaceShift.Core/DiskMap` | Fast drive scan, block layout and drawing for the disk map |
+| `src/SpaceShift.Core/ExternalDrives` | Finding external drives, Defender scan and USB tricks, usage, reset (format) |
 | `src/SpaceShift.Core/Games` | Steam and Epic Games library readers |
 | `src/SpaceShift.Core/Rules` | Rules loading, signed updates |
 | `src/SpaceShift.Core/Updates` | Checking GitHub for a newer release, downloading it, checking its signature |

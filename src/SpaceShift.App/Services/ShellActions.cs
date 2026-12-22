@@ -12,6 +12,16 @@ public static class ShellActions
         Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true });
     }
 
+    /// <summary>Opens the folder a file or folder is in, with it selected. Never opens the file itself.</summary>
+    public static void ShowInFolder(string path)
+    {
+        if (!File.Exists(path) && !Directory.Exists(path)) return;
+        Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true });
+    }
+
+    public static void OpenRecycleBin() =>
+        Process.Start(new ProcessStartInfo("explorer.exe", "shell:RecycleBinFolder") { UseShellExecute = true });
+
     /// <summary>Puts text on the clipboard (a folder path, for example).</summary>
     public static void CopyText(string text)
     {

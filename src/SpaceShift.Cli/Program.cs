@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using SpaceShift.Core;
+using SpaceShift.Core.ExternalDrives;
 using SpaceShift.Core.FileSystem;
 using SpaceShift.Core.Journal;
 using SpaceShift.Core.Models;
@@ -45,6 +46,9 @@ public static class Program
           cleanup [--leftovers]           Caches that are safe to remove, and folders no app seems to use
           clean <item id>... [--delete] [--yes]
                                           Remove caches by id (to the Recycle Bin unless --delete)
+          external                        Connected USB drives, external disks and memory cards
+          scan-drive <drive>              Check an external drive for viruses (Microsoft Defender) and USB tricks
+          drive-usage <drive>             What fills an external drive
           games                           Steam and Epic Games libraries and their games
           store-move <package family> <drive> [--yes]
                                           Move a Microsoft Store app with Windows' own mover
@@ -104,6 +108,9 @@ public static class Program
                 "move-folder" => await MoveFolderAsync(a, cts.Token),
                 "cleanup" => await CleanupAsync(a, cts.Token),
                 "clean" => Clean(a, cts.Token),
+                "external" => External(),
+                "scan-drive" => await ScanDriveAsync(a, cts.Token),
+                "drive-usage" => DriveUsage(a, cts.Token),
                 "games" => Games(),
                 "store-move" => await StoreMoveAsync(a, cts.Token),
                 "update-rules" => await UpdateRulesAsync(cts.Token),
@@ -388,6 +395,8 @@ public static class Program
                     OperationKind.MoveUserFolder => "Move " + o.Tag,
                     OperationKind.MoveStoreApp => "Move Store app",
                     OperationKind.Cleanup => "Clean up",
+                    OperationKind.ResetDrive => "Reset drive",
+                    OperationKind.Recycle => "Delete",
                     _ => o.Kind.ToString(),
                 },
                 Bytes.Format(o.Bytes),
@@ -552,6 +561,62 @@ public static class Program
         }
         if (recycle) Console.WriteLine("The space is freed when the Recycle Bin is emptied.");
         return failures == 0 ? 0 : 1;
+    }
+
+    // ---------------------------------------------------------------- external drives
+
+    private static int External()
+    {
+        var drives = ExternalDriveFinder.List();
+        if (drives.Count == 0)
+        {
+            Console.WriteLine("No external drive is connected.");
+            return 0;
+        }
+        Ui.Table(["Drive", "Name", "Device", "Connection", "Format", "Free", "Size"],
+            drives.Select(d => new[]
+            {
+                d.Root, d.Label ?? "", d.Product ?? "", d.Connection.ToString(), d.IsReadable ? d.Format ?? "" : "can't be read",
+                d.IsReadable ? Bytes.Format(d.FreeBytes) : "", Bytes.Format(d.IsReadable ? d.TotalBytes : d.DeviceBytes),
+            }));
+        return 0;
+    }
+
+    private static ExternalDrive ExternalArg(Args a)
+    {
+        var name = a.Positional(0, "drive");
+        return ExternalDriveFinder.Get(name) ?? throw new UsageException($"{name} isn't an external drive (see 'sshift external').");
+    }
+
+    private static async Task<int> ScanDriveAsync(Args a, CancellationToken ct)
+    {
+        var drive = ExternalArg(a);
+        Ui.Progress($"Checking {drive.Root}…");
+        var report = await DriveSafetyScanner.ScanAsync(drive, ct);
+        Ui.ClearProgress();
+        switch (report.Virus.Status)
+        {
+            case VirusScanStatus.Clean: Ui.Ok("Microsoft Defender found no threats."); break;
+            case VirusScanStatus.ThreatsFound: Ui.Error($"Microsoft Defender found {report.Virus.Threats.Count} threat(s)."); break;
+            case VirusScanStatus.Unavailable: Ui.Warn("Microsoft Defender is off or not installed: scan this drive with your own antivirus."); break;
+            default: Ui.Error("The virus scan didn't finish: " + report.Virus.Error); break;
+        }
+        foreach (var t in report.Virus.Threats) Console.WriteLine($"  {t.Name}: {string.Join(", ", t.Files)}");
+        foreach (var s in report.Suspicions) Ui.Warn($"{s.Kind}: {s.Path}");
+        if (report.UnreadableFolders > 0) Console.WriteLine($"{report.UnreadableFolders} folder(s) couldn't be read by SpaceShift.");
+        return report.IsClean ? 0 : 1;
+    }
+
+    private static int DriveUsage(Args a, CancellationToken ct)
+    {
+        var drive = ExternalArg(a);
+        var report = DriveContents.Measure(drive.Root, new InlineProgress<long>(n => Ui.Progress($"{n} files")), ct);
+        Ui.ClearProgress();
+        Console.WriteLine($"{Bytes.Format(drive.UsedBytes)} used of {Bytes.Format(drive.TotalBytes)}, {report.Files} files");
+        Ui.Table(["Kind", "Size"], report.ByGroup.Select(g => new[] { g.Key.ToString(), Bytes.Format(g.Value) }));
+        Console.WriteLine();
+        Ui.Table(["Biggest", "Size"], report.Items.Take(15).Select(i => new[] { i.Path, Bytes.Format(i.Bytes) }));
+        return 0;
     }
 
     // ---------------------------------------------------------------- games and Store apps

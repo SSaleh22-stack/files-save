@@ -186,6 +186,16 @@ public class LocalizationTests
         foreach (var kind in Enum.GetNames<LocationKind>()) used.Add("Kind_" + kind);
         foreach (var state in Enum.GetNames<Journal.OperationState>()) used.Add("State_" + state);
         foreach (var folder in Enum.GetNames<UserFolders.UserFolder>()) used.Add("Folder_" + folder);
+        foreach (var c in Enum.GetNames<ExternalDrives.DriveConnection>()) used.Add("Ext_Connection_" + c);
+        foreach (var f in Enum.GetNames<ExternalDrives.DriveFormat>()) used.Add("Ext_Format_" + f);
+        foreach (var o in Enum.GetNames<ExternalDrives.DriveResetOutcome>()) used.Add("Ext_Reset_" + o);
+        foreach (var b in Enum.GetNames<ExternalDrives.ResetBlock>().Where(b => b != "None")) used.Add("Ext_Blocked_" + b);
+        foreach (var b in Enum.GetNames<DiskMap.DeleteBlock>().Where(b => b != "None")) used.Add("Map_Block_" + b);
+        foreach (var k in Enum.GetNames<ExternalDrives.SuspicionKind>())
+        {
+            used.Add("Ext_Suspicion_" + k);
+            used.Add("Ext_Suspicion_" + k + "_Detail");
+        }
         var helpCount = XDocument.Load(Path.Combine(app, "Strings", "Strings.resx")).Root!.Elements("data")
             .Where(e => (string?)e.Attribute("name") == "Help_Count").Select(e => int.Parse((string)e.Element("value")!)).Single();
         for (int i = 1; i <= helpCount; i++)

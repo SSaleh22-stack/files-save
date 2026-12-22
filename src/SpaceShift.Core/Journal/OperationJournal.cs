@@ -17,6 +17,10 @@ public enum OperationKind
     MoveStoreApp,
     /// <summary>Caches or leftovers removed. Tag = what was cleaned.</summary>
     Cleanup,
+    /// <summary>An external drive erased and formatted anew. Can't be undone. Tag = the drive's name.</summary>
+    ResetDrive,
+    /// <summary>A file or folder sent to the Recycle Bin from the disk map. Tag = its name.</summary>
+    Recycle,
 }
 
 public enum OperationState

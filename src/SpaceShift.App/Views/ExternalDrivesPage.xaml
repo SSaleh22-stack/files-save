@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="SpaceShift.App.Views.ExternalDrivesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:SpaceShift.App.Controls"
+    xmlns:l="using:SpaceShift.App.Localization"
+    xmlns:vm="using:SpaceShift.App.ViewModels">
+
+    <Page.Resources>
+        <DataTemplate x:Key="FindingTemplate" x:DataType="vm:FindingViewModel">
+            <Grid Style="{StaticResource CardRowStyle}" Padding="0,10" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="2">
+                    <TextBlock Text="{x:Bind Title}" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+                    <TextBlock Text="{x:Bind Detail}" Style="{StaticResource CaptionSecondaryStyle}" TextWrapping="Wrap" />
+                    <TextBlock Text="{x:Bind PathText}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                               TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                </StackPanel>
+                <c:Badge Grid.Column="1" Text="{x:Bind BadgeText}" Tone="{x:Bind BadgeTone}" />
+                <Button Grid.Column="2" Style="{StaticResource SubtleButtonStyle}" Padding="8" Tag="{x:Bind Path}" Click="ShowFile_Click"
+                        Visibility="{x:Bind l:Ui.Visible(CanShow)}" AutomationProperties.Name="{l:Loc Key=Ext_ShowFile}"
+                        ToolTipService.ToolTip="{l:Loc Key=Ext_ShowFile}">
+                    <FontIcon Glyph="&#xE838;" FontSize="16" />
+                </Button>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="BiggestTemplate" x:DataType="vm:DriveItemRow">
+            <Grid Style="{StaticResource CardRowStyle}" Padding="0,6" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="100" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Grid.Column="1" Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="{x:Bind Size}" Style="{StaticResource BodyStrongTextBlockStyle}" TextAlignment="Right" VerticalAlignment="Center" />
+                <Button Grid.Column="3" Style="{StaticResource SubtleButtonStyle}" Padding="8" Tag="{x:Bind Path}" Click="ShowFile_Click"
+                        AutomationProperties.Name="{l:Loc Key=Ext_ShowFile}" ToolTipService.ToolTip="{l:Loc Key=Ext_ShowFile}">
+                    <FontIcon Glyph="&#xE838;" FontSize="16" />
+                </Button>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="DriveTemplate" x:DataType="vm:DriveItemViewModel">
+            <Border Style="{StaticResource CardStyle}" Padding="20">
+                <StackPanel Spacing="14">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Glyph="&#xE88E;" FontSize="22" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="{x:Bind Name, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{x:Bind Detail, Mode=OneWay}" Style="{StaticResource CaptionSecondaryStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Text="{x:Bind FreeText, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <!-- Usage -->
+                    <StackPanel Spacing="8" Visibility="{x:Bind l:Ui.Visible(IsReadable), Mode=OneWay}">
+                        <c:UsageBar Segments="{x:Bind Segments, Mode=OneWay}" />
+                        <ItemsControl ItemsSource="{x:Bind Legend, Mode=OneWay}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <VariableSizedWrapGrid Orientation="Horizontal" ItemWidth="250" ItemHeight="22" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:LegendItem">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <Ellipse Width="8" Height="8" Fill="{x:Bind Brush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{x:Bind Text}" Style="{StaticResource CaptionSecondaryStyle}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                    <InfoBar IsOpen="True" IsClosable="False" Severity="Warning" Visibility="{x:Bind l:Ui.Collapsed(IsReadable), Mode=OneWay}"
+                             Title="{l:Loc Key=Ext_CantRead}" Message="{l:Loc Key=Ext_CantReadDetail}" />
+
+                    <!-- Actions -->
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button Style="{StaticResource AccentButtonStyle}" Click="Scan_Click" AutomationProperties.Name="{l:Loc Key=Ext_Scan}" IsEnabled="{x:Bind CanScan, Mode=OneWay}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xEA18;" FontSize="14" />
+                                <TextBlock Text="{l:Loc Key=Ext_Scan}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="1" Click="Measure_Click" AutomationProperties.Name="{l:Loc Key=Ext_ShowUsage}" IsEnabled="{x:Bind CanScan, Mode=OneWay}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE9D9;" FontSize="14" />
+                                <TextBlock Text="{l:Loc Key=Ext_ShowUsage}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="2" Content="{l:Loc Key=Ext_Open}" Click="Open_Click" Visibility="{x:Bind l:Ui.Visible(IsReadable), Mode=OneWay}" />
+                        <Button Grid.Column="4" Click="Reset_Click" AutomationProperties.Name="{l:Loc Key=Ext_ResetButton}" IsEnabled="{x:Bind CanReset, Mode=OneWay}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE777;" FontSize="14" />
+                                <TextBlock Text="{l:Loc Key=Ext_ResetButton}" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <!-- What is running -->
+                    <Grid ColumnSpacing="12" Visibility="{x:Bind l:Ui.Visible(IsBusy), Mode=OneWay}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ProgressRing IsActive="{x:Bind IsBusy, Mode=OneWay}" Width="18" Height="18" />
+                        <TextBlock Grid.Column="1" Text="{x:Bind TaskText, Mode=OneWay}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                        <Button Grid.Column="2" Content="{l:Loc Key=Common_Cancel}" Click="Cancel_Click" Visibility="{x:Bind l:Ui.Visible(CanCancel), Mode=OneWay}" />
+                    </Grid>
+
+                    <InfoBar IsOpen="{x:Bind ShowReset, Mode=OneWay}" Visibility="{x:Bind l:Ui.Visible(ShowReset), Mode=OneWay}" IsClosable="False"
+                             Severity="{x:Bind ResetSeverity, Mode=OneWay}" Title="{x:Bind ResetTitle, Mode=OneWay}" Message="{x:Bind ResetMessage, Mode=OneWay}" />
+
+                    <!-- Scan result -->
+                    <StackPanel Spacing="4" Visibility="{x:Bind l:Ui.Visible(ShowResult), Mode=OneWay}">
+                        <InfoBar IsOpen="{x:Bind ShowResult, Mode=OneWay}" IsClosable="False" Severity="{x:Bind ResultSeverity, Mode=OneWay}"
+                                 Title="{x:Bind ResultTitle, Mode=OneWay}" Message="{x:Bind ResultMessage, Mode=OneWay}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,4" Visibility="{x:Bind l:Ui.Visible(CanRemoveThreats), Mode=OneWay}">
+                            <Button Content="{l:Loc Key=Ext_RemoveThreats}" Style="{StaticResource AccentButtonStyle}" Click="RemoveThreats_Click" />
+                            <Button Content="{l:Loc Key=Ext_OpenSecurity}" Click="OpenSecurity_Click" />
+                        </StackPanel>
+                        <ItemsRepeater ItemsSource="{x:Bind Findings}" ItemTemplate="{StaticResource FindingTemplate}" />
+                    </StackPanel>
+
+                    <!-- What takes the space -->
+                    <StackPanel Spacing="6" Visibility="{x:Bind l:Ui.Visible(ShowContents), Mode=OneWay}">
+                        <TextBlock Text="{l:Loc Key=Ext_ContentsTitle}" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock Text="{x:Bind ContentsText, Mode=OneWay}" Style="{StaticResource CaptionSecondaryStyle}" TextWrapping="Wrap" />
+                        <ItemsRepeater ItemsSource="{x:Bind Biggest}" ItemTemplate="{StaticResource BiggestTemplate}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </Page.Resources>
+
+    <ScrollViewer>
+        <StackPanel Padding="{StaticResource PagePadding}" Spacing="16" MaxWidth="{StaticResource PageMaxWidth}">
+            <StackPanel>
+                <TextBlock Text="{l:Loc Key=Nav_External}" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock Text="{l:Loc Key=Ext_Subtitle}" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" MaxWidth="760" HorizontalAlignment="Left" />
+            </StackPanel>
+
+            <Border Style="{StaticResource CardStyle}" Padding="20,48" Visibility="{x:Bind l:Ui.Visible(ViewModel.IsEmpty), Mode=OneWay}">
+                <StackPanel Spacing="8" HorizontalAlignment="Center">
+                    <FontIcon Glyph="&#xE88E;" FontSize="36" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                    <TextBlock Text="{l:Loc Key=Ext_NoneTitle}" Style="{StaticResource BodyStrongTextBlockStyle}" HorizontalAlignment="Center" />
+                    <TextBlock Text="{l:Loc Key=Ext_None}" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="480" />
+                </StackPanel>
+            </Border>
+
+            <ItemsControl ItemsSource="{x:Bind ViewModel.Drives}" ItemTemplate="{StaticResource DriveTemplate}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="16" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

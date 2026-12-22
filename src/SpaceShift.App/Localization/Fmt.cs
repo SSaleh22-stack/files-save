@@ -41,6 +41,9 @@ public static class Fmt
     public static string Isolate(string? text) =>
         string.IsNullOrEmpty(text) || !L10n.IsRightToLeft ? text ?? string.Empty : "\u2068" + text + "\u2069";
 
+    /// <summary>A line that begins with a path or Latin name but is still Arabic: without the mark it would run left to right.</summary>
+    public static string Line(string text) => L10n.IsRightToLeft ? "\u200F" + text : text;
+
     public static string When(DateTime utc)
     {
         var local = utc.ToLocalTime();

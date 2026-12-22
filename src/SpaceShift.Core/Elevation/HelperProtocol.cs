@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using SpaceShift.Core.ExternalDrives;
 using SpaceShift.Core.Journal;
 using SpaceShift.Core.Moving;
 
@@ -27,7 +28,7 @@ public static class ElevatedTag
         tag is not null && tag.StartsWith(MirrorPrefix, StringComparison.Ordinal) && long.TryParse(tag[MirrorPrefix.Length..], out var id) ? id : null;
 }
 
-public enum HelperRequestType { Move, BringBack, Repair, Recover, Status, Cancel, Exit }
+public enum HelperRequestType { Move, BringBack, Repair, Recover, Status, ResetDrive, Cancel, Exit }
 
 public sealed class HelperRequest
 {
@@ -40,9 +41,12 @@ public sealed class HelperRequest
     /// <summary>The app's own record of this operation.</summary>
     public long? AppOperationId { get; set; }
     public MoveOptions? Options { get; set; }
+    /// <summary>ResetDrive: <see cref="ExternalDrive.Identity"/> of the drive the person confirmed. Source = its letter.</summary>
+    public string? DriveIdentity { get; set; }
+    public DriveResetOptions? ResetOptions { get; set; }
 }
 
-public enum HelperMessageType { Hello, Progress, Result, Recovered, Status, Error }
+public enum HelperMessageType { Hello, Progress, Result, Recovered, Status, DriveReset, Error }
 
 public sealed class HelperMessage
 {
@@ -51,6 +55,8 @@ public sealed class HelperMessage
     public string? Token { get; set; }
     public string? Version { get; set; }
     public MoveProgress? Progress { get; set; }
+    public int? Percent { get; set; }
+    public DriveResetResult? DriveReset { get; set; }
     public MoveResult? Result { get; set; }
     public Operation? Operation { get; set; }
     public List<OperationStep>? Steps { get; set; }
@@ -90,6 +96,10 @@ public sealed class HelperPolicy
     /// someone could swap things inside it while the helper works there with administrator rights.
     /// </summary>
     public bool RequireAdminOnlySource { get; init; } = true;
+
+    /// <summary>Erases an external drive after checking it again. Tests replace it so no drive is ever touched.</summary>
+    public Func<string, string, DriveResetOptions, IProgress<int>, CancellationToken, Task<DriveResetResult>> ResetDrive { get; init; } =
+        (root, identity, options, percent, ct) => DriveReset.RunAsync(root, identity, options, percent, ct);
 
     public static HelperPolicy Installed { get; } = new();
 }

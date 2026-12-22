@@ -1,5 +1,7 @@
 using SpaceShift.Core;
+using SpaceShift.App.ViewModels;
 using SpaceShift.Core.Elevation;
+using SpaceShift.Core.ExternalDrives;
 using SpaceShift.Core.Journal;
 using SpaceShift.Core.Moving;
 using SpaceShift.Core.Rules;
@@ -19,6 +21,12 @@ public static class AppServices
     public static RulesDatabase Rules { get; private set; } = RulesUpdater.LoadBest();
 
     public static InventoryService Inventory { get; } = new();
+
+    /// <summary>Connected external drives and what is being done with them. Lives as long as the app, so a scan goes on while another page is open.</summary>
+    public static ExternalDrivesViewModel ExternalDrives { get; } = new();
+
+    /// <summary>The last scanned disk map. Lives as long as the app, so it is still there after opening another page.</summary>
+    public static DiskMapViewModel DiskMap { get; } = new();
 
     public static OperationJournal Journal => _journal ??= new OperationJournal(OperationJournal.DefaultPath);
 
@@ -68,6 +76,7 @@ public static class AppServices
         var items = CreateEngine().Recover().ToList();
         items.AddRange(CreateUserFolderMover().Recover());
         items.AddRange(StoreAppMover.Recover(Journal));
+        items.AddRange(DriveReset.Recover(Journal));
         return items;
     }
 

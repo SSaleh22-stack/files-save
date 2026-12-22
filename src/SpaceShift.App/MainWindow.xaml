@@ -66,6 +66,15 @@
                 <NavigationViewItem Content="{l:Loc Key=Nav_UserFolders}" Tag="folders">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE8B7;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <NavigationViewItem Content="{l:Loc Key=Nav_Map}" Tag="map">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xF246;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="{l:Loc Key=Nav_External}" Tag="external">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE88E;" /></NavigationViewItem.Icon>
+                    <NavigationViewItem.InfoBadge>
+                        <InfoBadge x:Name="ExternalBadge" Visibility="Collapsed" />
+                    </NavigationViewItem.InfoBadge>
+                </NavigationViewItem>
                 <NavigationViewItem Content="{l:Loc Key=Nav_Cleanup}" Tag="cleanup">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE74D;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
@@ -79,7 +88,18 @@
                 </NavigationViewItem>
             </NavigationView.FooterMenuItems>
 
-            <Frame x:Name="ContentFrame" />
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <InfoBar x:Name="ConnectedBar" IsOpen="False" Severity="Informational" Margin="36,12,36,0" MaxWidth="1240">
+                    <InfoBar.ActionButton>
+                        <Button x:Name="ConnectedScanButton" Content="{l:Loc Key=Ext_Scan}" Click="ConnectedScan_Click" />
+                    </InfoBar.ActionButton>
+                </InfoBar>
+                <Frame x:Name="ContentFrame" Grid.Row="1" />
+            </Grid>
         </NavigationView>
     </Grid>
 </Window>

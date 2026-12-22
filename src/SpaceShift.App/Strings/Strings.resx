@@ -426,7 +426,7 @@
   <data name="Help_9_Body" xml:space="preserve"><value>Moved folders keep working after SpaceShift is removed, because the links are part of Windows. If you want everything back on its original drive, bring the moves back in History before uninstalling. The helper's records stay in the program folder so a later install can still bring moves back.</value></data>
   <data name="Help_10_Title" xml:space="preserve"><value>Privacy</value></data>
   <data name="Help_10_Body" xml:space="preserve"><value>Your app list, history and settings stay on this PC. SpaceShift downloads the app rules from GitHub once a day, and you can turn that off in Settings. It looks for a new version only when you choose Check for updates. Reporting a problem opens a pre-filled form in your browser with your user name removed; nothing is sent until you submit it.</value></data>
-  <data name="Help_Count" xml:space="preserve"><value>11</value></data>
+  <data name="Help_Count" xml:space="preserve"><value>13</value></data>
   <data name="Check_NoLinks" xml:space="preserve"><value>No links on the way</value></data>
   <data name="Check_ProtectedTarget" xml:space="preserve"><value>Protected target folder</value></data>
   <data name="Check_AdminOnly" xml:space="preserve"><value>Only administrators can change it</value></data>
@@ -490,4 +490,167 @@
   <data name="Update_ConfirmBody" xml:space="preserve"><value>SpaceShift closes and the installer opens. Windows asks for administrator permission. Your moved folders, history and settings stay as they are.</value></data>
   <data name="Help_11_Title" xml:space="preserve"><value>Updating SpaceShift</value></data>
   <data name="Help_11_Body" xml:space="preserve"><value>In Settings &gt; Updates, choose Check for updates. If there is a newer version, Download and install fetches it from the project's GitHub page and installs it only if it is signed with the project's key, so nobody else can pass off an installer as an update. SpaceShift closes, the installer opens and Windows asks for administrator permission; your moved folders, history and settings stay as they are. Wait until a move has finished before updating. The portable copy can't update itself: download the new version from the release page instead.</value></data>
+  <data name="Nav_External" xml:space="preserve"><value>External drives</value></data>
+  <data name="Ext_Subtitle" xml:space="preserve"><value>Check a USB drive, external disk or memory card for viruses, see what fills it, or reset it to start fresh.</value></data>
+  <data name="Ext_NoneTitle" xml:space="preserve"><value>No external drive is connected</value></data>
+  <data name="Ext_None" xml:space="preserve"><value>Connect a USB drive, an external hard disk or a memory card, and it appears here by itself.</value></data>
+  <data name="Ext_ConnectedTitle" xml:space="preserve"><value>{0} was connected</value></data>
+  <data name="Ext_ConnectedMessage" xml:space="preserve"><value>Check it for viruses before you open its files.</value></data>
+  <data name="Ext_ConnectedUnreadable" xml:space="preserve"><value>Windows can't read this drive.</value></data>
+  <data name="Ext_ShowDrive" xml:space="preserve"><value>Show drive</value></data>
+  <data name="Ext_Unnamed" xml:space="preserve"><value>External drive</value></data>
+  <data name="Ext_Connection_Usb" xml:space="preserve"><value>USB</value></data>
+  <data name="Ext_Connection_FireWire" xml:space="preserve"><value>FireWire</value></data>
+  <data name="Ext_Connection_MemoryCard" xml:space="preserve"><value>Memory card</value></data>
+  <data name="Ext_WriteProtected" xml:space="preserve"><value>Write-protected</value></data>
+  <data name="Ext_CantRead" xml:space="preserve"><value>Windows can't read this drive</value></data>
+  <data name="Ext_CantReadDetail" xml:space="preserve"><value>It may be locked with BitLocker, made for a Mac or Linux, new, or damaged. If you need what is on it, try it on the device it came from first. Resetting it makes it usable again but erases everything.</value></data>
+  <data name="Ext_Scan" xml:space="preserve"><value>Scan for viruses</value></data>
+  <data name="Ext_ShowUsage" xml:space="preserve"><value>See what's using space</value></data>
+  <data name="Ext_Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Ext_ResetButton" xml:space="preserve"><value>Reset drive…</value></data>
+  <data name="Ext_Scanning" xml:space="preserve"><value>Microsoft Defender is checking every file. A big or slow drive can take a long time; you can keep using SpaceShift.</value></data>
+  <data name="Ext_Removing" xml:space="preserve"><value>Microsoft Defender is removing the threats, then the drive is checked again…</value></data>
+  <data name="Ext_Measuring" xml:space="preserve"><value>Measuring…</value></data>
+  <data name="Ext_MeasuringFiles" xml:space="preserve"><value>Measuring… {0} files so far</value></data>
+  <data name="Ext_Resetting" xml:space="preserve"><value>Resetting the drive. Don't unplug it, and keep SpaceShift open.</value></data>
+  <data name="Ext_ResettingPercent" xml:space="preserve"><value>Erasing everything: {0}%. Don't unplug the drive, and keep SpaceShift open.</value></data>
+  <data name="Ext_CleanTitle" xml:space="preserve"><value>No threats found</value></data>
+  <data name="Ext_Clean" xml:space="preserve"><value>Checked at {0}. Microsoft Defender found nothing, and there are no signs of common USB tricks.</value></data>
+  <data name="Ext_ThreatsTitle" xml:space="preserve"><value>Threats found: {0}</value></data>
+  <data name="Ext_Threats" xml:space="preserve"><value>Don't open files from this drive. Let Microsoft Defender remove the threats, or reset the drive if you don't need what is on it.</value></data>
+  <data name="Ext_SuspiciousTitle" xml:space="preserve"><value>No known viruses, but suspicious files: {0}</value></data>
+  <data name="Ext_Suspicious" xml:space="preserve"><value>These use tricks that USB viruses use. They may be harmless; don't open one unless you know what it is.</value></data>
+  <data name="Ext_NoDefenderTitle" xml:space="preserve"><value>Microsoft Defender is turned off</value></data>
+  <data name="Ext_NoDefender" xml:space="preserve"><value>The drive was not checked for viruses. If you use another antivirus, scan the drive with it.</value></data>
+  <data name="Ext_ScanFailedTitle" xml:space="preserve"><value>The scan didn't finish</value></data>
+  <data name="Ext_ScanFailed" xml:space="preserve"><value>The drive can't be called safe. Try again. ({0})</value></data>
+  <data name="Ext_BadgeThreat" xml:space="preserve"><value>Threat</value></data>
+  <data name="Ext_BadgeSuspicious" xml:space="preserve"><value>Suspicious</value></data>
+  <data name="Ext_ThreatDetail" xml:space="preserve"><value>Detected by Microsoft Defender.</value></data>
+  <data name="Ext_Suspicion_AutoRun" xml:space="preserve"><value>Starts a program by itself</value></data>
+  <data name="Ext_Suspicion_AutoRun_Detail" xml:space="preserve"><value>This file asks Windows to run a program when the drive is connected. Today’s Windows ignores it on USB drives, but older PCs may not.</value></data>
+  <data name="Ext_Suspicion_DisguisedProgram" xml:space="preserve"><value>Program made to look like a document</value></data>
+  <data name="Ext_Suspicion_DisguisedProgram_Detail" xml:space="preserve"><value>Its name suggests a photo or document, but opening it runs a program.</value></data>
+  <data name="Ext_Suspicion_CommandShortcut" xml:space="preserve"><value>Shortcut that runs commands</value></data>
+  <data name="Ext_Suspicion_CommandShortcut_Detail" xml:space="preserve"><value>Opening this shortcut runs commands instead of just opening a file or folder.</value></data>
+  <data name="Ext_Suspicion_FolderImpostor" xml:space="preserve"><value>Stands in for a hidden folder</value></data>
+  <data name="Ext_Suspicion_FolderImpostor_Detail" xml:space="preserve"><value>A folder with the same name is hidden next to it. USB viruses hide your folders and put themselves in their place.</value></data>
+  <data name="Ext_Suspicion_HiddenProgram" xml:space="preserve"><value>Hidden program</value></data>
+  <data name="Ext_Suspicion_HiddenProgram_Detail" xml:space="preserve"><value>A program at the top of the drive is hidden from view.</value></data>
+  <data name="Ext_ShowFile" xml:space="preserve"><value>Show in folder</value></data>
+  <data name="Ext_RemoveThreats" xml:space="preserve"><value>Remove threats</value></data>
+  <data name="Ext_OpenSecurity" xml:space="preserve"><value>Open Windows Security</value></data>
+  <data name="Ext_RemoveTitle" xml:space="preserve"><value>Let Microsoft Defender remove the threats?</value></data>
+  <data name="Ext_RemoveBody" xml:space="preserve"><value>Microsoft Defender will quarantine or delete the infected files on {0}, then the drive is checked again. You can see what it did in Windows Security &gt; Protection history.</value></data>
+  <data name="Ext_Used" xml:space="preserve"><value>Used</value></data>
+  <data name="Ext_GroupMedia" xml:space="preserve"><value>Photos, videos and music</value></data>
+  <data name="Ext_GroupDocuments" xml:space="preserve"><value>Documents</value></data>
+  <data name="Ext_GroupPrograms" xml:space="preserve"><value>Programs and archives</value></data>
+  <data name="Ext_ContentsTitle" xml:space="preserve"><value>What takes the most space</value></data>
+  <data name="Ext_ContentsSummary" xml:space="preserve"><value>Files: {0} · {1}</value></data>
+  <data name="Ext_ContentsUnreadable" xml:space="preserve"><value>Folders that couldn't be read: {0}.</value></data>
+  <data name="Ext_Empty" xml:space="preserve"><value>There are no files on this drive.</value></data>
+  <data name="Ext_MeasureFailed" xml:space="preserve"><value>The drive couldn't be measured: {0}</value></data>
+  <data name="Ext_ResetTitle" xml:space="preserve"><value>Reset {0}?</value></data>
+  <data name="Ext_ResetWarnTitle" xml:space="preserve"><value>Everything on this drive will be erased</value></data>
+  <data name="Ext_ResetWarn" xml:space="preserve"><value>{0} has {1} of files. They don't go to the Recycle Bin and SpaceShift can't bring them back. Copy anything you need first.</value></data>
+  <data name="Ext_ResetWarnUnreadable" xml:space="preserve"><value>Windows can't show what is on {0}, but it may hold files. SpaceShift can't bring them back.</value></data>
+  <data name="Ext_ResetApps" xml:space="preserve"><value>Installed apps or games that keep files on this drive: {0}. They will stop working.</value></data>
+  <data name="Ext_ResetPartOnly" xml:space="preserve"><value>The whole device is {0} and is split into parts. Only {1} is reset.</value></data>
+  <data name="Ext_ResetName" xml:space="preserve"><value>New name (optional)</value></data>
+  <data name="Ext_ResetNamePlaceholder" xml:space="preserve"><value>For example: My USB</value></data>
+  <data name="Ext_ResetNameBad" xml:space="preserve"><value>Use up to {0} characters, without symbols such as * ? / \ : or a dot.</value></data>
+  <data name="Ext_ResetFormat" xml:space="preserve"><value>Format</value></data>
+  <data name="Ext_Format_ExFat" xml:space="preserve"><value>exFAT: for Windows, Mac and most devices (recommended)</value></data>
+  <data name="Ext_Format_Ntfs" xml:space="preserve"><value>NTFS: best for a disk used only with Windows</value></data>
+  <data name="Ext_Format_Fat32" xml:space="preserve"><value>FAT32: for older devices; files up to 4 GB</value></data>
+  <data name="Ext_ResetEraseAll" xml:space="preserve"><value>Overwrite the whole drive so files can't be recovered. Choose this before giving the drive away. It can take hours.</value></data>
+  <data name="Ext_ResetUnderstood" xml:space="preserve"><value>I understand that everything on {0} will be erased</value></data>
+  <data name="Ext_ResetConfirm" xml:space="preserve"><value>Erase and reset</value></data>
+  <data name="Ext_ResetDeclined" xml:space="preserve"><value>Administrator permission was not given. Nothing was erased.</value></data>
+  <data name="Ext_Reset_Done" xml:space="preserve"><value>The drive was reset</value></data>
+  <data name="Ext_Reset_DoneDetail" xml:space="preserve"><value>It is empty and ready to use.</value></data>
+  <data name="Ext_Reset_DoneNoName" xml:space="preserve"><value>It is empty and ready to use, but Windows didn't accept the new name. You can rename it in File Explorer.</value></data>
+  <data name="Ext_Reset_Refused" xml:space="preserve"><value>The drive was not reset</value></data>
+  <data name="Ext_Reset_Failed" xml:space="preserve"><value>The reset didn't finish</value></data>
+  <data name="Ext_Reset_Cancelled" xml:space="preserve"><value>The reset was stopped</value></data>
+  <data name="Ext_BlockedTitle" xml:space="preserve"><value>{0} can't be reset</value></data>
+  <data name="Ext_Blocked_WriteProtected" xml:space="preserve"><value>The drive is write-protected. Many memory cards and some USB drives have a small lock switch on the side: slide it, then connect the drive again.</value></data>
+  <data name="Ext_Blocked_HoldsMovedFolders" xml:space="preserve"><value>Folders you moved with SpaceShift are on this drive, and apps still use them. Bring them back in History first.</value></data>
+  <data name="Ext_Blocked_HoldsUserFolders" xml:space="preserve"><value>One of your Windows folders (such as Documents or Pictures) is on this drive. Move it back in User folders first.</value></data>
+  <data name="Ext_Blocked_UsedByWindows" xml:space="preserve"><value>Windows uses this drive.</value></data>
+  <data name="Ext_Blocked_HoldsThisApp" xml:space="preserve"><value>SpaceShift is running from this drive. Copy it to the PC and start it there.</value></data>
+  <data name="Ext_AdminTitle" xml:space="preserve"><value>Resetting a drive needs an administrator</value></data>
+  <data name="Ext_AdminBody" xml:space="preserve"><value>The portable SpaceShift has no administrator helper. Restart it as administrator, then reset the drive.</value></data>
+  <data name="Ext_AdminRestart" xml:space="preserve"><value>Restart as administrator</value></data>
+  <data name="History_DriveReset" xml:space="preserve"><value>Reset drive {0}</value></data>
+  <data name="History_DriveResetStopped" xml:space="preserve"><value>Reset of drive {0} stopped</value></data>
+  <data name="Help_12_Title" xml:space="preserve"><value>External drives</value></data>
+  <data name="Help_12_Body" xml:space="preserve"><value>Connect a USB drive, external disk or memory card and it appears in External drives. Scan for viruses uses Microsoft Defender, which is part of Windows, and also looks for tricks that USB viruses use, such as programs dressed up as photos. Scanning only reports; nothing is removed unless you choose Remove threats. See what's using space shows the kinds of files and the biggest folders. Reset drive erases everything and formats the drive, and Windows asks for administrator permission. A reset can't be undone. SpaceShift only offers this for drives outside the PC, checks right before erasing that it is still the same drive, and refuses while moved folders or your Windows folders are on it.</value></data>
+  <data name="Nav_Map" xml:space="preserve"><value>Disk map</value></data>
+  <data name="Map_Drive" xml:space="preserve"><value>{0} {1} · {2} of {3} used</value></data>
+  <data name="Map_LocalDisk" xml:space="preserve"><value>Local disk</value></data>
+  <data name="Map_ChooseDrive" xml:space="preserve"><value>Drive to scan</value></data>
+  <data name="Map_Scan" xml:space="preserve"><value>Scan</value></data>
+  <data name="Map_Scanning" xml:space="preserve"><value>Scanning: {0} files, {1} so far</value></data>
+  <data name="Map_Failed" xml:space="preserve"><value>The scan didn't finish: {0}</value></data>
+  <data name="Map_Summary" xml:space="preserve"><value>{0} of {1} used, {2} free. {3} files, scanned in {4} s.</value></data>
+  <data name="Map_StartTitle" xml:space="preserve"><value>See what fills your drive</value></data>
+  <data name="Map_StartBody" xml:space="preserve"><value>Choose a drive and select Scan. Every file becomes a block: the bigger the block, the more space it takes. Scanning only looks; nothing is changed.</value></data>
+  <data name="Map_Hint" xml:space="preserve"><value>Point at a block to see its name. Click to find it in the list, double-click to zoom in.</value></data>
+  <data name="Map_Hidden" xml:space="preserve"><value>Hidden from SpaceShift</value></data>
+  <data name="Map_HiddenDetail" xml:space="preserve"><value>Used space that isn't in any file SpaceShift may read: restore points, folders Windows protects, other accounts and the drive's own records.</value></data>
+  <data name="Map_Unreadable" xml:space="preserve"><value>Windows doesn't let SpaceShift look in this folder</value></data>
+  <data name="Map_FolderDetail" xml:space="preserve"><value>{0} · {1} files</value></data>
+  <data name="Map_CountedElsewhere" xml:space="preserve"><value>{0}, already counted under another name</value></data>
+  <data name="Map_FullSize" xml:space="preserve"><value>full size {0}</value></data>
+  <data name="Map_NoExtension" xml:space="preserve"><value>No file type</value></data>
+  <data name="Map_More" xml:space="preserve"><value>{0} more (double-click to show)</value></data>
+  <data name="Map_OpenClose" xml:space="preserve"><value>Open or close folder</value></data>
+  <data name="Map_ColName" xml:space="preserve"><value>Name</value></data>
+  <data name="Map_ColShare" xml:space="preserve"><value>Share</value></data>
+  <data name="Map_ColShareTip" xml:space="preserve"><value>Share of the folder it is in</value></data>
+  <data name="Map_ColSize" xml:space="preserve"><value>Size</value></data>
+  <data name="Map_ColFiles" xml:space="preserve"><value>Files</value></data>
+  <data name="Map_TreeName" xml:space="preserve"><value>Folders and files, biggest first</value></data>
+  <data name="Map_Types" xml:space="preserve"><value>File types</value></data>
+  <data name="Map_AllTypes" xml:space="preserve"><value>Show all</value></data>
+  <data name="Map_MapName" xml:space="preserve"><value>Map of the files on the drive</value></data>
+  <data name="Map_ShowInExplorer" xml:space="preserve"><value>Show in File Explorer</value></data>
+  <data name="Map_CopyPath" xml:space="preserve"><value>Copy path</value></data>
+  <data name="Map_ZoomIn" xml:space="preserve"><value>Zoom in to this folder</value></data>
+  <data name="Map_ZoomOut" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="Help_13_Title" xml:space="preserve"><value>Disk map</value></data>
+  <data name="Help_13_Body" xml:space="preserve"><value>Choose a drive in Disk map and select Scan. Every file becomes a block, and the bigger the block, the more space it takes; the colours are file types. Point at a block to see its name, path and size. Click it to find it in the folder list, double-click to zoom in, and right-click to show it in File Explorer. Choose a file type to pick out only those files. The sizes are the space really taken on the disk: a file Windows lists in two places counts once, and files that are only in the cloud or on your phone count as nothing, so the numbers can be lower than in other tools. Hidden from SpaceShift is used space that is in no file SpaceShift may read, such as restore points and folders Windows protects. To delete a file or folder, pick it and select Delete, press the Delete key, or right-click it. SpaceShift asks first, then moves it to the Recycle Bin; the space is free once you empty that. It refuses what Windows, your account or an installed program needs, folders it has moved, and anything the Recycle Bin can't take, because that would be gone for good.</value></data>
+  <data name="Map_RecycledDetail" xml:space="preserve"><value>In the Recycle Bin. It takes space until you empty that.</value></data>
+  <data name="Map_Delete" xml:space="preserve"><value>Delete…</value></data>
+  <data name="Map_DeleteTip" xml:space="preserve"><value>Send the picked file or folder to the Recycle Bin</value></data>
+  <data name="Map_DeleteTitle" xml:space="preserve"><value>Move {0} to the Recycle Bin?</value></data>
+  <data name="Map_DeleteFile" xml:space="preserve"><value>{0}. You can restore it from the Recycle Bin. The space is free once you empty that.</value></data>
+  <data name="Map_DeleteFolder" xml:space="preserve"><value>The folder and everything in it. Files: {0}. Size: {1}. You can restore it from the Recycle Bin. The space is free once you empty that.</value></data>
+  <data name="Map_DeleteConfirm" xml:space="preserve"><value>Move to Recycle Bin</value></data>
+  <data name="Map_CantDeleteTitle" xml:space="preserve"><value>{0} can't be deleted here</value></data>
+  <data name="Map_Warn_App" xml:space="preserve"><value>{0} uses this. The app may lose settings or stop working. To remove the app itself, uninstall it in Windows Settings.</value></data>
+  <data name="Map_Warn_AppData" xml:space="preserve"><value>Apps keep their data in this place. The app this belongs to may lose settings or stop working.</value></data>
+  <data name="Map_Warn_Cloud" xml:space="preserve"><value>This is in OneDrive, so it is also removed from the cloud and your other devices.</value></data>
+  <data name="Map_Warn_MakesRoom" xml:space="preserve"><value>The Recycle Bin is nearly full. Windows may permanently remove the oldest items in it to make room.</value></data>
+  <data name="Map_Block_System" xml:space="preserve"><value>Windows or an account on this PC needs it.</value></data>
+  <data name="Map_Block_UserFolder" xml:space="preserve"><value>This is one of your main folders, such as Desktop, Documents or OneDrive, or holds one. You can delete what is inside it.</value></data>
+  <data name="Map_Block_Program" xml:space="preserve"><value>This belongs to an installed program. Uninstall the program in Windows Settings instead.</value></data>
+  <data name="Map_Block_Moved" xml:space="preserve"><value>SpaceShift moved an app or its data here, or this folder holds its link. Bring it back from History first.</value></data>
+  <data name="Map_Block_SpaceShift" xml:space="preserve"><value>This belongs to SpaceShift itself.</value></data>
+  <data name="Map_Block_Phone" xml:space="preserve"><value>These are the files on your phone, shown by Phone Link. Deleting them here would delete them on the phone.</value></data>
+  <data name="Map_Block_OddName" xml:space="preserve"><value>Windows could mistake this name for another file. Delete it in File Explorer instead.</value></data>
+  <data name="Map_Block_Changed" xml:space="preserve"><value>It has changed or is gone since the scan. Scan the drive again.</value></data>
+  <data name="Map_Block_NoRecycleBin" xml:space="preserve"><value>This drive has no Recycle Bin, so deleting would be permanent. SpaceShift doesn't do that. You can delete it in File Explorer.</value></data>
+  <data name="Map_Block_TooBig" xml:space="preserve"><value>It is too big for the Recycle Bin, so deleting would be permanent. SpaceShift doesn't do that. You can delete it in File Explorer.</value></data>
+  <data name="Map_Deleted" xml:space="preserve"><value>{0} is in the Recycle Bin</value></data>
+  <data name="Map_DeletedDetail" xml:space="preserve"><value>Empty the Recycle Bin to free {0}.</value></data>
+  <data name="Map_DeletedForGood" xml:space="preserve"><value>{0} was deleted permanently</value></data>
+  <data name="Map_DeletedForGoodDetail" xml:space="preserve"><value>Windows didn't put it in the Recycle Bin, so it can't be restored from there.</value></data>
+  <data name="Map_NotDeleted" xml:space="preserve"><value>{0} was not deleted</value></data>
+  <data name="Map_DeleteFailed" xml:space="preserve"><value>A program is using it, or Windows doesn't allow it. Close the program and try again.</value></data>
+  <data name="Map_DeleteFailedFolder" xml:space="preserve"><value>A program is using something in it, or Windows doesn't allow it. Close the program and try again. Some files may already be in the Recycle Bin; scan again to see what is left.</value></data>
+  <data name="History_Recycled" xml:space="preserve"><value>Sent {0} to the Recycle Bin</value></data>
 </root>

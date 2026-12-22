@@ -1,6 +1,8 @@
 using SpaceShift.App.Localization;
 using SpaceShift.App.Services;
+using SpaceShift.App.ViewModels;
 using SpaceShift.App.Views;
+using SpaceShift.Core.ExternalDrives;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -40,10 +42,63 @@ public sealed partial class MainWindow : Window
         AppWindow.Resize(new SizeInt32((int)(1280 * scale), (int)(820 * scale)));
         CaptionInset.Width = new GridLength(Math.Max(138, AppWindow.TitleBar.RightInset / scale));
 
+        WatchExternalDrives();
         Navigate(startPage ?? "home", parameter);
     }
 
-    /// <summary>Shows a page by its tag: home, apps, app, move, history, settings, folders, cleanup.</summary>
+    // ---- external drives
+
+    private ExternalDrive? _connected;
+
+    private void WatchExternalDrives()
+    {
+        var external = AppServices.ExternalDrives;
+        void UpdateBadge()
+        {
+            ExternalBadge.Value = external.Drives.Count;
+            ExternalBadge.Visibility = external.Drives.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            // The drive the notice is about was unplugged.
+            if (_connected is not null && external.Find(_connected) is null) HideConnected();
+        }
+        void OnConnected(object? sender, ExternalDrive drive)
+        {
+            if (CurrentPageTag == "external") return; // It just appeared on the page in front of them.
+            _connected = drive;
+            ConnectedBar.Title = L10n.F("Ext_ConnectedTitle", DriveItemViewModel.NameOf(drive));
+            ConnectedBar.Message = L10n.T(drive.IsReadable ? "Ext_ConnectedMessage" : "Ext_ConnectedUnreadable");
+            ConnectedScanButton.Content = L10n.T(drive.IsReadable ? "Ext_Scan" : "Ext_ShowDrive");
+            ConnectedBar.IsOpen = true;
+        }
+        void OnUpdated(object? sender, EventArgs e) => UpdateBadge();
+
+        external.Updated += OnUpdated;
+        external.Connected += OnConnected;
+        var watcher = new DeviceWatcher(WinRT.Interop.WindowNative.GetWindowHandle(this), external.RefreshSoon);
+        Closed += (_, _) =>
+        {
+            external.Updated -= OnUpdated;
+            external.Connected -= OnConnected;
+            watcher.Dispose();
+        };
+        external.Relocalize();
+        UpdateBadge();
+        external.RefreshSoon();
+    }
+
+    private void HideConnected()
+    {
+        _connected = null;
+        ConnectedBar.IsOpen = false;
+    }
+
+    private void ConnectedScan_Click(object sender, RoutedEventArgs e)
+    {
+        var item = _connected is null ? null : AppServices.ExternalDrives.Find(_connected);
+        Navigate("external");
+        if (item is { CanScan: true }) _ = item.ScanAsync();
+    }
+
+    /// <summary>Shows a page by its tag: home, apps, app, move, history, settings, folders, cleanup, external, map.</summary>
     public void Navigate(string page, object? parameter = null)
     {
         Type type = page switch
@@ -55,9 +110,12 @@ public sealed partial class MainWindow : Window
             "settings" => typeof(SettingsPage),
             "folders" => typeof(FoldersPage),
             "cleanup" => typeof(CleanupPage),
+            "external" => typeof(ExternalDrivesPage),
+            "map" => typeof(DiskMapPage),
             "help" => typeof(HelpPage),
             _ => typeof(HomePage),
         };
+        if (page == "external") HideConnected();
         ContentFrame.Navigate(type, parameter, new DrillInNavigationTransitionInfo());
         SelectNavItem(page switch { "app" or "move" => "apps", _ => page });
     }
@@ -69,6 +127,8 @@ public sealed partial class MainWindow : Window
         SettingsPage => "settings",
         FoldersPage => "folders",
         CleanupPage => "cleanup",
+        ExternalDrivesPage => "external",
+        DiskMapPage => "map",
         HelpPage => "help",
         _ => "home",
     };
@@ -80,6 +140,7 @@ public sealed partial class MainWindow : Window
         if (Nav.SettingsItem is NavigationViewItem settings) settings.IsEnabled = !locked;
         SearchBox.IsEnabled = !locked;
         LanguageButton.IsEnabled = !locked;
+        ConnectedScanButton.IsEnabled = !locked;
     }
 
     private void SelectNavItem(string tag)

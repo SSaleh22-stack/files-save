@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+**New**
+- **External drives:** a new page for USB drives, external disks and memory cards. A notice offers a scan when one is connected.
+  - **Scan for viruses** checks every file with Microsoft Defender and looks for common USB tricks (autorun programs, programs dressed up as documents, shortcuts that run commands, files standing in for hidden folders). It only reports; **Remove threats** lets Defender act.
+  - **See what's using space** shows the kinds of files and the biggest folders.
+  - **Reset drive** erases everything and formats the drive (exFAT, NTFS, or FAT32 up to 32 GB), quickly or by overwriting it all. Windows asks for administrator permission. Drives that hold moved folders or your Windows folders are refused.
+- `sshift external`, `scan-drive` and `drive-usage`.
+- **Disk map:** a new page that shows what fills a drive as a map of blocks, one per file, next to a folder list and a list of file types.
+  - Point at a block to see the file's name, path and size. Click to find it in the list, double-click to zoom in, right-click to show it in File Explorer or copy its path.
+  - Choose a file type to pick out only those files on the map.
+  - Sizes are the space really taken: files Windows lists in two places count once, and cloud-only files count as nothing. Used space that can't be read is shown as its own block.
+  - **Delete** a file or folder with the button, the Delete key or the right-click menu. After a question it goes to the Recycle Bin, never straight off the disk, and History keeps a record. What Windows, your account or an installed program needs is refused, and so are folders SpaceShift moved and anything the Recycle Bin can't take.
+
 ## 1.2.0
 
 **New**

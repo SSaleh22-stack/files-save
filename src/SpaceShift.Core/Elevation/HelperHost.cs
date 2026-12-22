@@ -1,4 +1,5 @@
 using System.Text;
+using SpaceShift.Core.ExternalDrives;
 using SpaceShift.Core.FileSystem;
 using SpaceShift.Core.Journal;
 using SpaceShift.Core.Moving;
@@ -97,6 +98,7 @@ public sealed class HelperHost
                 HelperRequestType.Repair => Repair(request),
                 HelperRequestType.Recover => Recover(request),
                 HelperRequestType.Status => Status(request),
+                HelperRequestType.ResetDrive => await ResetDriveAsync(request, ct),
                 _ => Error(request.Id, "Unknown request."),
             };
             await SendAsync(message);
@@ -154,6 +156,31 @@ public sealed class HelperHost
         var result = await engine.BringBackAsync(move.Id, Progress(request.Id), ct,
             request.AppOperationId is long app ? ElevatedTag.Mirror(app) : null);
         return Outcome(request.Id, result);
+    }
+
+    /// <summary>Erases an external drive. It must still be the same external drive the person confirmed.</summary>
+    private async Task<HelperMessage> ResetDriveAsync(HelperRequest request, CancellationToken ct)
+    {
+        if (request.Source is not { Length: 3 } root || request.DriveIdentity is null || request.ResetOptions is null)
+            return Error(request.Id, "The drive to reset is missing.");
+        DriveReset.Recover(_journal);
+        // The helper's own journal decides: folders it moved there still have links in Program Files pointing at them.
+        if (ExternalDriveFinder.Get(root) is { } drive && DriveReset.FindBlock(drive, _journal) is not ResetBlock.None and var block)
+            return Error(request.Id, $"This drive can't be reset because it is still in use ({block}). Nothing was erased.");
+
+        var op = _journal.Create(OperationKind.ResetDrive, root, DriveReset.FormatName(request.ResetOptions.Format), new MoveOptions(), tag: request.ResetOptions.Label);
+        DriveResetResult result;
+        try
+        {
+            var percent = new InlineProgress<int>(p => _ = SendAsync(new HelperMessage { Id = request.Id, Type = HelperMessageType.Progress, Percent = p }));
+            result = await _policy.ResetDrive(root, request.DriveIdentity, request.ResetOptions, percent, ct);
+        }
+        catch (Exception ex)
+        {
+            result = new DriveResetResult(DriveResetOutcome.Failed, ex.Message);
+        }
+        _journal.Advance(op.Id, DriveReset.StateFor(result.Outcome), result.Message);
+        return new HelperMessage { Id = request.Id, Type = HelperMessageType.DriveReset, DriveReset = result };
     }
 
     private HelperMessage Repair(HelperRequest request)
