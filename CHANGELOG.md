@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0
 
 **New**
 - **External drives:** a new page for USB drives, external disks and memory cards. A notice offers a scan when one is connected.

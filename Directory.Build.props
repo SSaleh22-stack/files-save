@@ -10,7 +10,7 @@
     <Copyright>Copyright (c) 2026 SSaleh22-stack. All rights reserved.</Copyright>
     <!-- No startup hooks: DOTNET_STARTUP_HOOKS must not be able to load code into SpaceShift or its helper. -->
     <StartupHookSupport>false</StartupHookSupport>
-    <VersionPrefix>1.2.0</VersionPrefix>
+    <VersionPrefix>1.3.0</VersionPrefix>
     <!-- P/Invoke via DllImport is deliberate in this prototype. -->
     <NoWarn>$(NoWarn);SYSLIB1054;CA1416</NoWarn>
   </PropertyGroup>
