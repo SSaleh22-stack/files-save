@@ -116,6 +116,25 @@ public class DataFolderFinderTests
         Assert.Equal("fabrikam", app.RuleId);
     }
 
+    [Fact]
+    public void A_name_match_does_not_replace_a_confirmed_folder_inside_it()
+    {
+        using var area = new TempArea();
+        var local = area.P("Local");
+        var data = Path.Combine(local, "Contoso", "Browser", "User Data");
+        Directory.CreateDirectory(data);
+        var json = "{ \"apps\": [ { \"id\": \"browser\", \"match\": { \"name\": \"^Contoso Browser$\" }, \"rating\": \"caution\", " +
+                   "\"locations\": [ { \"kind\": \"localData\", \"path\": \"" + data.Replace("\\", "\\\\") + "\" } ] } ] }";
+        var finder = new DataFolderFinder(RulesDatabase.FromJson(json), [(local, LocationKind.LocalData)]);
+        var app = new InstalledApp { Id = "t", Name = "Contoso Browser", Publisher = "Contoso LLC", Kind = AppKind.Desktop, Scope = AppScope.Machine };
+
+        finder.Populate(app);
+
+        var location = Assert.Single(app.Locations);
+        Assert.Equal(Confidence.Confirmed, location.Confidence);
+        Assert.EndsWith(@"Contoso\Browser\User Data", location.Path);
+    }
+
     [Theory]
     [InlineData("Contoso Widget Studio 3.2.1 (x64)", "Contoso Widget Studio")]
     [InlineData("Python 3.14.0 (64-bit)", "Python")]

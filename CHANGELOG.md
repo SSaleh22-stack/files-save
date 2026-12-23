@@ -11,6 +11,7 @@
 
 **Fixed**
 - **Disk map:** after a Store app was moved to a drive, nothing on that drive could be deleted. Now only the drive's WindowsApps folder is protected.
+- **App details:** a folder found only by name no longer takes the place of a confirmed folder inside it. Chrome's data, for example, showed as Likely and couldn't be moved in Simple mode.
 
 ## 1.3.0
 

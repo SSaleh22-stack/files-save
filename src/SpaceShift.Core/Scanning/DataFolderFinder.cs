@@ -39,6 +39,9 @@ public sealed class DataFolderFinder
             if (confidence == Confidence.Likely && PathSafety.IsProtected(p, out _)) return;
             // Skip a folder already covered by one we have; replace ones it covers.
             if (app.Locations.Any(l => PathSafety.IsSameOrUnder(p, l.Path))) return;
+            // A name match never replaces a folder we are sure of (Google\Chrome over the rule's Google\Chrome\User Data).
+            if (confidence == Confidence.Likely
+                && app.Locations.Any(l => l.Confidence == Confidence.Confirmed && PathSafety.IsSameOrUnder(l.Path, p))) return;
             app.Locations.RemoveAll(l => PathSafety.IsSameOrUnder(l.Path, p));
             app.Locations.Add(new AppLocation
             {
