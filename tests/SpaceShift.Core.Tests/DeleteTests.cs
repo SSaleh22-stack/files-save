@@ -105,6 +105,17 @@ public class DeleteTests : IDisposable
     }
 
     [Fact]
+    public void Moving_a_Store_app_to_a_drive_protects_the_app_not_the_whole_drive()
+    {
+        var file = File("mine", "old.zip");
+        var drive = Path.GetPathRoot(file)!;
+        var move = _fx.Journal.Create(OperationKind.MoveStoreApp, @"Q:\WindowsApps\Some.App", drive, new MoveOptions());
+        _fx.Journal.Advance(move.Id, OperationState.Completed);
+        Assert.Equal(DeleteBlock.None, Block(file));
+        Assert.Equal(DeleteBlock.Moved, Block(drive + @"WindowsApps\Some.Apppp.exe"));
+    }
+
+    [Fact]
     public void Something_that_changed_since_the_scan_is_left_alone()
     {
         Assert.Equal(DeleteBlock.Changed, Block(_fx.Area.P("gone.txt")));

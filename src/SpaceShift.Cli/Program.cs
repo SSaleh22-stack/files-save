@@ -14,6 +14,7 @@ using SpaceShift.Core.Cleanup;
 using SpaceShift.Core.Games;
 using SpaceShift.Core.Rules;
 using SpaceShift.Core.StoreApps;
+using SpaceShift.Core.Uninstalling;
 using SpaceShift.Core.UserFolders;
 
 namespace SpaceShift.Cli;
@@ -30,6 +31,7 @@ public static class Program
           scan [--sizes] [--json] [--find <text>] [--no-store]
                                           Every installed app, where it lives and how safe it is to move
           show <app name or id>           One app's folders, with sizes
+          traces <app name or id>         What would be looked for after uninstalling an app; changes nothing
           size <folder>                   Size of one folder
           check <folder> <target>         Run the safety checks only; changes nothing
           move <folder> <target> [--hash] [--keep-backup] [--yes]
@@ -96,6 +98,7 @@ public static class Program
                 "drives" => Drives(),
                 "scan" => await ScanAsync(a, cts.Token),
                 "show" => await ShowAsync(a, cts.Token),
+                "traces" => Traces(a, cts.Token),
                 "size" => Size(a),
                 "check" => Check(a),
                 "move" => await MoveAsync(a, cts.Token),
@@ -206,10 +209,9 @@ public static class Program
         return 0;
     }
 
-    private static async Task<int> ShowAsync(Args a, CancellationToken ct)
+    /// <summary>The one app the person means, or null after saying why there isn't one.</summary>
+    private static InstalledApp? FindApp(string query, IReadOnlyList<InstalledApp> apps)
     {
-        var query = a.Positional(0, "app name or id");
-        var apps = new AppInventory(RulesUpdater.LoadBest()).Scan();
         var matches = apps.Where(x => x.Id.Equals(query, StringComparison.OrdinalIgnoreCase)).ToList();
         if (matches.Count == 0)
             matches = apps.Where(x => x.Name.Equals(query, StringComparison.OrdinalIgnoreCase)).ToList();
@@ -219,17 +221,22 @@ public static class Program
         if (matches.Count == 0)
         {
             Ui.Error($"No app matches '{query}'.");
-            return 1;
+            return null;
         }
         if (matches.Count > 1)
         {
             Console.WriteLine($"{matches.Count} apps match '{query}':");
             foreach (var m in matches.Take(20)) Console.WriteLine($"  {m.Name}   ({m.Id})");
             Console.WriteLine("Use the full name or the id in brackets.");
-            return 1;
+            return null;
         }
+        return matches[0];
+    }
 
-        var app = matches[0];
+    private static async Task<int> ShowAsync(Args a, CancellationToken ct)
+    {
+        var apps = new AppInventory(RulesUpdater.LoadBest()).Scan();
+        if (FindApp(a.Positional(0, "app name or id"), apps) is not { } app) return 1;
         await AppInventory.MeasureAsync([app], 4, null, ct);
 
         Console.WriteLine();
@@ -255,6 +262,28 @@ public static class Program
         if (app.Locations.Count == 0) Console.WriteLine("  No folders found for this app.");
         Console.WriteLine();
         Console.WriteLine("Move a folder with: sshift move \"<path>\" D:");
+        return 0;
+    }
+
+    /// <summary>The app is still installed, so this shows its folders as they are now, not only what an uninstaller would leave.</summary>
+    private static int Traces(Args a, CancellationToken ct)
+    {
+        var apps = new AppInventory(RulesUpdater.LoadBest()).Scan();
+        if (FindApp(a.Positional(0, "app name or id"), apps) is not { } app) return 1;
+        using var journal = OpenJournal(a);
+        var scan = new AppTraceFinder(app, apps, journal).Find(ct);
+
+        Console.WriteLine();
+        Ui.Heading(app.Name);
+        Console.WriteLine("  Uninstaller: " + (app.Kind == AppKind.Store ? "Windows (Store app)"
+            : !UninstallCommand.IsOffered(app) ? "none; Windows doesn't offer to remove it"
+            : UninstallCommand.Parse(app.UninstallCommand) is { } command ? $"{command.Program} {command.Arguments}" : "missing"));
+        Console.WriteLine();
+        Ui.Table(
+            ["Selected", "Kind", "Confidence", "Size", "Path"],
+            scan.Traces.Select(t => new[] { t.IsSuggested ? "yes" : "", t.IsShortcut ? "Shortcut" : t.Kind.ToString(), t.Confidence.ToString(), Bytes.Format(t.Bytes), t.Path }));
+        if (scan.Traces.Count == 0) Console.WriteLine("  Nothing that is only this app's was found.");
+        foreach (var move in scan.AdminMoves) Ui.Warn($"{move.Source} was moved to {move.Target} with administrator rights; bring it back first (operation {move.Id}).");
         return 0;
     }
 

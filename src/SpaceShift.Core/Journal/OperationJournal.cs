@@ -21,6 +21,8 @@ public enum OperationKind
     ResetDrive,
     /// <summary>A file or folder sent to the Recycle Bin from the disk map. Tag = its name.</summary>
     Recycle,
+    /// <summary>An app uninstalled with its own uninstaller, or by Windows for a Store app. Can't be undone. Tag = the app's name.</summary>
+    Uninstall,
 }
 
 public enum OperationState
@@ -45,6 +47,8 @@ public enum OperationState
     Rejected,
     BroughtBack,
     NeedsAttention,
+    /// <summary>Move: the app was uninstalled, and the moved folder and its link were removed with it.</summary>
+    Removed,
 }
 
 public sealed class Operation
@@ -72,7 +76,7 @@ public sealed class Operation
     public DateTime UpdatedUtc { get; init; }
 
     public bool IsFinished => State is OperationState.Completed or OperationState.RolledBack or OperationState.Rejected
-        or OperationState.BroughtBack or OperationState.NeedsAttention;
+        or OperationState.BroughtBack or OperationState.NeedsAttention or OperationState.Removed;
 }
 
 public sealed record OperationStep(DateTime AtUtc, OperationState State, string? Message);
@@ -340,7 +344,7 @@ public sealed class OperationJournal : IDisposable
             using var cmd = _db.CreateCommand();
             cmd.CommandText = """
                 SELECT * FROM operations
-                WHERE state NOT IN ('Completed', 'RolledBack', 'Rejected', 'BroughtBack', 'NeedsAttention')
+                WHERE state NOT IN ('Completed', 'RolledBack', 'Rejected', 'BroughtBack', 'NeedsAttention', 'Removed')
                 ORDER BY id;
                 """;
             return ReadAll(cmd);

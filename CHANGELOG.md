@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+**New**
+- **Uninstaller:** a new page that uninstalls an app and then clears away what it leaves behind.
+  - A desktop app is removed by its own uninstaller, a Store app by Windows. SpaceShift waits until Windows no longer lists the app.
+  - Then it looks for the app's install folder, settings, data, caches, folders you moved with SpaceShift, and shortcuts that lead nowhere. What surely belongs to the app is selected; folders that are only named like it, or that may hold your own files, are not.
+  - Everything goes to the Recycle Bin, and History keeps a record. Folders another installed app uses, or may use, are never shown.
+- `sshift traces <app>` shows what would be looked for, without changing anything.
+
+**Fixed**
+- **Disk map:** after a Store app was moved to a drive, nothing on that drive could be deleted. Now only the drive's WindowsApps folder is protected.
+
 ## 1.3.0
 
 **New**

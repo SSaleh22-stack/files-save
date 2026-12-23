@@ -24,6 +24,7 @@ Nothing else needs installing: .NET and the Windows App SDK are included. Window
 - **App details:** every folder the app uses (Confirmed or Likely), the target drive, and the safety checks, live, before a move. For Store apps, **Move with Windows** asks Windows' own mover to do it.
 - **User folders:** move Desktop, Documents, Downloads, Pictures, Music and Videos to another drive the way Windows does it (the Location tab), and move them back. Folders backed up by OneDrive are left alone. Steam and Epic Games libraries are listed with their games and sizes, with how to move them in the launcher.
 - **Cleanup:** caches apps rebuild by themselves (browsers, Discord, VS Code, pip, npm, Gradle, Temp, crash dumps…), with a rating, the programs to close first, and Recycle Bin by default. **Look for leftovers** finds folders no installed app seems to use.
+- **Uninstaller:** uninstall an app with its own uninstaller (or Windows, for Store apps), then pick what it left behind, such as folders, caches and dead shortcuts, to send to the Recycle Bin. Folders another installed app may use are never shown.
 - **Disk map:** scan a drive and see every file as a block sized by the space it takes, with a folder list and file types beside it. Point at a block for its name, path and size; double-click to zoom in. Delete a file or folder from there: it asks first and only ever uses the Recycle Bin.
 - **External drives:** USB drives, external disks and memory cards appear when you connect them. Scan one for viruses with Microsoft Defender (and for tricks USB viruses use, such as programs dressed up as photos), see what fills it, or reset it: erase everything and format it anew.
 - **History:** every move, undo and cleanup, a link health check, Bring back, and each operation's journaled steps.
@@ -71,6 +72,7 @@ sshift sign-rules rules/apps.json --key <path to the private key>
 sshift drives                             # drives, format and free space
 sshift scan --sizes                       # every app, its folders, size and rating
 sshift show "Discord"                     # one app's folders
+sshift traces "Discord"                   # what would be looked for after uninstalling it
 sshift check "C:\Path\To\Folder" D:       # safety checks only, changes nothing
 sshift move "C:\Path\To\Folder" D:        # moves to D:\Apps\Folder and leaves a link
 sshift folders --sizes                    # your Windows folders and where they are
@@ -110,6 +112,7 @@ Needs the .NET 10 SDK (`build.ps1` uses `D:\Tools\dotnet` when it exists, otherw
 | `src/SpaceShift.Core/UserFolders` | Known Folder moves with journal and recovery |
 | `src/SpaceShift.Core/StoreApps` | Store app moves through Windows |
 | `src/SpaceShift.Core/Cleanup` | Cache list (`cleanup.json`), leftover finder, Recycle Bin |
+| `src/SpaceShift.Core/Uninstalling` | Running an app's uninstaller, finding and removing what it left behind |
 | `src/SpaceShift.Core/DiskMap` | Fast drive scan, block layout and drawing for the disk map |
 | `src/SpaceShift.Core/ExternalDrives` | Finding external drives, Defender scan and USB tricks, usage, reset (format) |
 | `src/SpaceShift.Core/Games` | Steam and Epic Games library readers |

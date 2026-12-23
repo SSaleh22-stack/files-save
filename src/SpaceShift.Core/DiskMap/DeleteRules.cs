@@ -48,7 +48,14 @@ public static class DeleteRules
     public static DeleteBlock FindBlock(DiskNode node, OperationJournal journal, IKnownFolderApi? folders = null, string? appDirectory = null)
     {
         if (node.Parent is null || node.Kind is not (DiskNodeKind.File or DiskNodeKind.Folder)) return DeleteBlock.System;
-        var path = node.Path;
+        return FindBlock(node.Path, node.IsFolder, journal, folders, appDirectory);
+    }
+
+    /// <param name="afterUninstall">What an uninstalled app left behind: folders in Program Files are allowed.</param>
+    /// <param name="exceptMove">A move of the uninstalled app itself, whose folder may go.</param>
+    internal static DeleteBlock FindBlock(string path, bool isFolder, OperationJournal journal, IKnownFolderApi? folders, string? appDirectory,
+        bool afterUninstall = false, long? exceptMove = null)
+    {
         // "name." and "name " mean "name" to most of Windows, and %TEMP% is a legal file name.
         if (Path.GetFullPath(path) != path || Environment.ExpandEnvironmentVariables(path) != path) return DeleteBlock.OddName;
 
@@ -60,9 +67,11 @@ public static class DeleteRules
 
         foreach (var op in journal.List(100_000))
         {
-            if (op.Kind is not (OperationKind.Move or OperationKind.MoveStoreApp)
-                || op.State is OperationState.BroughtBack or OperationState.RolledBack or OperationState.Rejected) continue;
-            if (Holds(op.Target) || IsIn(op.Target) || Holds(op.Source)) return DeleteBlock.Moved;
+            if (op.Kind is not (OperationKind.Move or OperationKind.MoveStoreApp) || op.Id == exceptMove
+                || op.State is OperationState.BroughtBack or OperationState.RolledBack or OperationState.Rejected or OperationState.Removed) continue;
+            // A Store app move names only the drive; Windows keeps the app in WindowsApps there.
+            var target = op.Kind == OperationKind.MoveStoreApp ? Path.Combine(op.Target, "WindowsApps") : op.Target;
+            if (Holds(target) || IsIn(target) || Holds(op.Source)) return DeleteBlock.Moved;
         }
 
         folders ??= new WindowsKnownFolders();
@@ -73,7 +82,7 @@ public static class DeleteRules
         if (Holds(phone) || IsIn(phone)) return DeleteBlock.Phone;
 
         if (PathSafety.IsProtected(path, out _)) return DeleteBlock.System;
-        if (IsIn(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles)) || IsIn(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86)))
+        if (!afterUninstall && (IsIn(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles)) || IsIn(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86))))
             return DeleteBlock.Program;
 
         FileAttributes attributes;
@@ -86,9 +95,9 @@ public static class DeleteRules
             return ex is FileNotFoundException or DirectoryNotFoundException ? DeleteBlock.Changed : DeleteBlock.System;
         }
         // pagefile.sys, hiberfil.sys, the boot files.
-        if (node.Parent.Parent is null && attributes.HasFlag(FileAttributes.System)) return DeleteBlock.System;
-        if (attributes.HasFlag(FileAttributes.Directory) != node.IsFolder) return DeleteBlock.Changed;
-        if (node.IsFolder && Junction.IsLink(path)) return DeleteBlock.Changed; // It was a real folder when it was scanned.
+        if (Path.GetDirectoryName(path) == Path.GetPathRoot(path) && attributes.HasFlag(FileAttributes.System)) return DeleteBlock.System;
+        if (attributes.HasFlag(FileAttributes.Directory) != isFolder) return DeleteBlock.Changed;
+        if (isFolder && Junction.IsLink(path)) return DeleteBlock.Changed; // It was a real folder when it was scanned.
         return DeleteBlock.None;
     }
 

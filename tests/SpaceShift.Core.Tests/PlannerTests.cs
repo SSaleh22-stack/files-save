@@ -191,6 +191,8 @@ public class LocalizationTests
         foreach (var o in Enum.GetNames<ExternalDrives.DriveResetOutcome>()) used.Add("Ext_Reset_" + o);
         foreach (var b in Enum.GetNames<ExternalDrives.ResetBlock>().Where(b => b != "None")) used.Add("Ext_Blocked_" + b);
         foreach (var b in Enum.GetNames<DiskMap.DeleteBlock>().Where(b => b != "None")) used.Add("Map_Block_" + b);
+        foreach (var o in Enum.GetNames<Uninstalling.UninstallOutcome>().Where(o => o != "Uninstalled")) used.Add("Un_" + o + "Detail");
+        foreach (var o in Enum.GetNames<Uninstalling.TraceOutcome>().Where(o => o is not ("Removed" or "AlreadyGone"))) used.Add("Un_Left_" + o);
         foreach (var k in Enum.GetNames<ExternalDrives.SuspicionKind>())
         {
             used.Add("Ext_Suspicion_" + k);

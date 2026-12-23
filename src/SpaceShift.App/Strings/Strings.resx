@@ -426,7 +426,7 @@
   <data name="Help_9_Body" xml:space="preserve"><value>Moved folders keep working after SpaceShift is removed, because the links are part of Windows. If you want everything back on its original drive, bring the moves back in History before uninstalling. The helper's records stay in the program folder so a later install can still bring moves back.</value></data>
   <data name="Help_10_Title" xml:space="preserve"><value>Privacy</value></data>
   <data name="Help_10_Body" xml:space="preserve"><value>Your app list, history and settings stay on this PC. SpaceShift downloads the app rules from GitHub once a day, and you can turn that off in Settings. It looks for a new version only when you choose Check for updates. Reporting a problem opens a pre-filled form in your browser with your user name removed; nothing is sent until you submit it.</value></data>
-  <data name="Help_Count" xml:space="preserve"><value>13</value></data>
+  <data name="Help_Count" xml:space="preserve"><value>14</value></data>
   <data name="Check_NoLinks" xml:space="preserve"><value>No links on the way</value></data>
   <data name="Check_ProtectedTarget" xml:space="preserve"><value>Protected target folder</value></data>
   <data name="Check_AdminOnly" xml:space="preserve"><value>Only administrators can change it</value></data>
@@ -637,7 +637,7 @@
   <data name="Map_Warn_MakesRoom" xml:space="preserve"><value>The Recycle Bin is nearly full. Windows may permanently remove the oldest items in it to make room.</value></data>
   <data name="Map_Block_System" xml:space="preserve"><value>Windows or an account on this PC needs it.</value></data>
   <data name="Map_Block_UserFolder" xml:space="preserve"><value>This is one of your main folders, such as Desktop, Documents or OneDrive, or holds one. You can delete what is inside it.</value></data>
-  <data name="Map_Block_Program" xml:space="preserve"><value>This belongs to an installed program. Uninstall the program in Windows Settings instead.</value></data>
+  <data name="Map_Block_Program" xml:space="preserve"><value>This belongs to an installed program. Uninstall it on the Uninstaller page instead.</value></data>
   <data name="Map_Block_Moved" xml:space="preserve"><value>SpaceShift moved an app or its data here, or this folder holds its link. Bring it back from History first.</value></data>
   <data name="Map_Block_SpaceShift" xml:space="preserve"><value>This belongs to SpaceShift itself.</value></data>
   <data name="Map_Block_Phone" xml:space="preserve"><value>These are the files on your phone, shown by Phone Link. Deleting them here would delete them on the phone.</value></data>
@@ -653,4 +653,61 @@
   <data name="Map_DeleteFailed" xml:space="preserve"><value>A program is using it, or Windows doesn't allow it. Close the program and try again.</value></data>
   <data name="Map_DeleteFailedFolder" xml:space="preserve"><value>A program is using something in it, or Windows doesn't allow it. Close the program and try again. Some files may already be in the Recycle Bin; scan again to see what is left.</value></data>
   <data name="History_Recycled" xml:space="preserve"><value>Sent {0} to the Recycle Bin</value></data>
+  <data name="Nav_Uninstaller" xml:space="preserve"><value>Uninstaller</value></data>
+  <data name="State_Removed" xml:space="preserve"><value>Removed with its app</value></data>
+  <data name="History_Uninstalled" xml:space="preserve"><value>Uninstalled {0}</value></data>
+  <data name="Un_Subtitle" xml:space="preserve"><value>Uninstall an app, then clear away the folders, caches and shortcuts it leaves behind.</value></data>
+  <data name="Un_SortDate" xml:space="preserve"><value>Newest first</value></data>
+  <data name="Un_Empty" xml:space="preserve"><value>No apps match.</value></data>
+  <data name="Un_ColInstalled" xml:space="preserve"><value>Installed</value></data>
+  <data name="Un_ColSize" xml:space="preserve"><value>Size</value></data>
+  <data name="Un_Uninstall" xml:space="preserve"><value>Uninstall</value></data>
+  <data name="Un_NotOffered" xml:space="preserve"><value>Windows doesn't allow it</value></data>
+  <data name="Un_ConfirmTitle" xml:space="preserve"><value>Uninstall {0}?</value></data>
+  <data name="Un_ConfirmDesktop" xml:space="preserve"><value>The app's own uninstaller opens. Follow its steps, and Windows may ask for administrator permission. When it has finished, SpaceShift shows what was left behind and you choose what goes to the Recycle Bin.</value></data>
+  <data name="Un_ConfirmStore" xml:space="preserve"><value>Windows removes the app together with its settings and data. They don't go to the Recycle Bin, and this can't be undone.</value></data>
+  <data name="Un_WarnShared" xml:space="preserve"><value>Other apps may need this one to work. Uninstall it only if you know that nothing uses it.</value></data>
+  <data name="Un_WarnAdminMove" xml:space="preserve"><value>You moved a folder of this app with administrator rights. To have it removed too, choose Cancel and bring it back in History first: {0}</value></data>
+  <data name="Un_Running" xml:space="preserve"><value>Uninstalling {0}</value></data>
+  <data name="Un_RunningDetail" xml:space="preserve"><value>Follow the steps in the window of its uninstaller. You can use other pages meanwhile.</value></data>
+  <data name="Un_RunningStore" xml:space="preserve"><value>Windows is removing it.</value></data>
+  <data name="Un_ClosedDetail" xml:space="preserve"><value>Its uninstaller has closed, but Windows still lists the app. If a window of the uninstaller is still open, finish there. If you cancelled, choose Stop waiting.</value></data>
+  <data name="Un_FinishingDetail" xml:space="preserve"><value>Almost done. Its last files are being removed.</value></data>
+  <data name="Un_Looking" xml:space="preserve"><value>Looking for what {0} left behind</value></data>
+  <data name="Un_LookingDetail" xml:space="preserve"><value>This takes a few seconds.</value></data>
+  <data name="Un_Removing" xml:space="preserve"><value>Moving to the Recycle Bin</value></data>
+  <data name="Un_RemovingDetail" xml:space="preserve"><value>Windows may ask for administrator permission.</value></data>
+  <data name="Un_StopWaiting" xml:space="preserve"><value>Stop waiting</value></data>
+  <data name="Un_ReviewTitle" xml:space="preserve"><value>{0} is uninstalled. This is what it left behind.</value></data>
+  <data name="Un_ReviewNote" xml:space="preserve"><value>What surely belongs to the app is selected. Check the others before you select them. Selected items go to the Recycle Bin, so you can restore them.</value></data>
+  <data name="Un_SelectAll" xml:space="preserve"><value>Select all</value></data>
+  <data name="Un_Keep" xml:space="preserve"><value>Keep everything</value></data>
+  <data name="Un_Remove" xml:space="preserve"><value>Move to Recycle Bin</value></data>
+  <data name="Un_Shortcut" xml:space="preserve"><value>Shortcut that no longer works</value></data>
+  <data name="Un_NoteLikely" xml:space="preserve"><value>Named like the app. Check that it isn't something else's.</value></data>
+  <data name="Un_NoteOwnFiles" xml:space="preserve"><value>May hold your own files, such as projects or websites. Look inside first.</value></data>
+  <data name="Un_NoteUserFiles" xml:space="preserve"><value>May hold your own settings and add-ons.</value></data>
+  <data name="Un_NoteMoved" xml:space="preserve"><value>SpaceShift moved it here. Its link is removed too.</value></data>
+  <data name="Un_BadgeSure" xml:space="preserve"><value>The app's</value></data>
+  <data name="Un_BadgeMaybe" xml:space="preserve"><value>Maybe</value></data>
+  <data name="Un_DoneClean" xml:space="preserve"><value>{0} is uninstalled</value></data>
+  <data name="Un_DoneCleanDetail" xml:space="preserve"><value>SpaceShift found nothing left behind.</value></data>
+  <data name="Un_DoneRemoved" xml:space="preserve"><value>{0} is uninstalled, and {1} went to the Recycle Bin</value></data>
+  <data name="Un_DoneRemovedDetail" xml:space="preserve"><value>Empty the Recycle Bin to free the space.</value></data>
+  <data name="Un_DoneKept" xml:space="preserve"><value>{0} is uninstalled. What it left behind was kept.</value></data>
+  <data name="Un_Restart" xml:space="preserve"><value>Restart the PC to finish uninstalling.</value></data>
+  <data name="Un_AdminMoveLeft" xml:space="preserve"><value>Still there, because it was moved with administrator rights: {0}</value></data>
+  <data name="Un_Cancelled" xml:space="preserve"><value>{0} wasn't uninstalled</value></data>
+  <data name="Un_CancelledDetail" xml:space="preserve"><value>It was cancelled. Nothing was removed by SpaceShift.</value></data>
+  <data name="Un_StillInstalledDetail" xml:space="preserve"><value>Windows still lists the app, so SpaceShift left its folders alone.</value></data>
+  <data name="Un_NoUninstallerDetail" xml:space="preserve"><value>Its uninstaller is missing. Install the app again, then uninstall it here.</value></data>
+  <data name="Un_FailedDetail" xml:space="preserve"><value>The uninstaller reported a problem: {0}</value></data>
+  <data name="Un_ScanFailed" xml:space="preserve"><value>SpaceShift couldn't look for what it left behind: {0}</value></data>
+  <data name="Un_Left_Failed" xml:space="preserve"><value>{0}: in use, or permission wasn't given</value></data>
+  <data name="Un_Left_TooBig" xml:space="preserve"><value>{0}: too big for the Recycle Bin. You can delete it in File Explorer</value></data>
+  <data name="Un_Left_NoLongerSafe" xml:space="preserve"><value>{0}: kept, because an app may be using it now</value></data>
+  <data name="Un_Left_DeletedForGood" xml:space="preserve"><value>{0}: Windows deleted it permanently instead of moving it to the Recycle Bin</value></data>
+  <data name="Un_NotAllRemoved" xml:space="preserve"><value>Some of what {0} left behind is still there</value></data>
+  <data name="Help_14_Title" xml:space="preserve"><value>Uninstalling apps</value></data>
+  <data name="Help_14_Body" xml:space="preserve"><value>Choose Uninstall next to an app in Uninstaller. A desktop app is removed by its own uninstaller, so follow the steps in its window; a Store app is removed by Windows together with its data. SpaceShift waits until Windows no longer lists the app, then looks for what was left behind: its install folder, its settings, data and caches, folders you moved with SpaceShift, and shortcuts that lead nowhere. What surely belongs to the app is selected. Folders that are only named like it, or that may hold your own files, are shown but not selected, so look inside first. The selected items go to the Recycle Bin, so you can restore them until you empty it. Folders that another installed app uses, or may use, are not shown. SpaceShift doesn't look in your Documents and doesn't change the Windows registry. A folder moved with administrator rights stays, so bring it back in History before you uninstall its app.</value></data>
 </root>

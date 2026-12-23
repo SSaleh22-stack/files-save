@@ -16,7 +16,7 @@ public enum RecycleOutcome
 public sealed record RecycleResult(RecycleOutcome Outcome, string? Error = null);
 
 /// <summary>
-/// Moves one file or folder to the Recycle Bin, or leaves it alone. Windows deletes for good, without a word, what the
+/// Moves files and folders to the Recycle Bin, or leaves them alone. Windows deletes for good, without a word, what the
 /// Recycle Bin can't take. Two checks prevent that: the size is compared with the Recycle Bin's limit (for a single
 /// big file Windows gives no sign beforehand), and Windows is stopped when it says it won't recycle something.
 /// </summary>
@@ -24,14 +24,27 @@ public static class SafeRecycler
 {
     public static Task<RecycleResult> RecycleAsync(string path) => RecycleAsync(path, RecycleBinSpace.Of);
 
-    internal static Task<RecycleResult> RecycleAsync(string path, Func<string, RecycleBinSpace> bin)
+    internal static async Task<RecycleResult> RecycleAsync(string path, Func<string, RecycleBinSpace> bin) =>
+        (await OnShellThreadAsync(() => [RecycleOne(path, bin)]))[0];
+
+    /// <summary>
+    /// Several things in one go, so Windows asks for administrator permission at most once. Each has its own result,
+    /// in the same order; one that fails doesn't stop the others.
+    /// </summary>
+    /// <param name="owner">The window the administrator prompt belongs to.</param>
+    public static Task<IReadOnlyList<RecycleResult>> RecycleAsync(IReadOnlyList<string> paths, IntPtr owner) =>
+        OnShellThreadAsync(() => RecycleMany(paths, owner, RecycleBinSpace.Of));
+
+    internal static Task<IReadOnlyList<RecycleResult>> RecycleAsync(IReadOnlyList<string> paths, Func<string, RecycleBinSpace> bin) =>
+        OnShellThreadAsync(() => RecycleMany(paths, IntPtr.Zero, bin));
+
+    private static Task<IReadOnlyList<RecycleResult>> OnShellThreadAsync(Func<IReadOnlyList<RecycleResult>> action)
     {
-        var done = new TaskCompletionSource<RecycleResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var done = new TaskCompletionSource<IReadOnlyList<RecycleResult>>(TaskCreationOptions.RunContinuationsAsynchronously);
         // The shell needs a thread of the single-threaded kind.
         var thread = new Thread(() =>
         {
-            try { done.SetResult(Recycle(path, bin)); }
-            catch (Exception ex) when (ex is COMException or IOException or UnauthorizedAccessException or ArgumentException) { done.SetResult(new RecycleResult(RecycleOutcome.Failed, ex.Message)); }
+            try { done.SetResult(action()); }
             catch (Exception ex) { done.SetException(ex); }
         }) { IsBackground = true, Name = "Recycle" };
         thread.SetApartmentState(ApartmentState.STA);
@@ -39,11 +52,72 @@ public static class SafeRecycler
         return done.Task;
     }
 
+    private static bool IsExpected(Exception ex) => ex is COMException or IOException or UnauthorizedAccessException or ArgumentException;
+
+    /// <summary>Measured now, not taken from a scan that may be old.</summary>
+    private static bool Fits(string path, Func<string, RecycleBinSpace> bin) =>
+        bin(path).CanTake(Directory.Exists(path) ? Sizing.FolderSizer.Measure(path).Bytes : new FileInfo(path).Length);
+
+    private static RecycleResult RecycleOne(string path, Func<string, RecycleBinSpace> bin)
+    {
+        try { return Recycle(path, bin); }
+        catch (Exception ex) when (IsExpected(ex)) { return new RecycleResult(RecycleOutcome.Failed, ex.Message); }
+    }
+
+    private static IReadOnlyList<RecycleResult> RecycleMany(IReadOnlyList<string> paths, IntPtr owner, Func<string, RecycleBinSpace> bin)
+    {
+        var results = new RecycleResult?[paths.Count];
+        var watchers = new Watcher?[paths.Count];
+        var operation = (IFileOperation)new FileOperation();
+        try
+        {
+            operation.SetOperationFlags(FOF_SILENT | FOF_NOCONFIRMATION | FOF_ALLOWUNDO | FOF_NOERRORUI | FOF_NO_CONNECTED_ELEMENTS
+                                        | FOFX_RECYCLEONDELETE | FOFX_ADDUNDORECORD | FOFX_SHOWELEVATIONPROMPT);
+            if (owner != IntPtr.Zero) operation.SetOwnerWindow(owner);
+            var itemId = typeof(IShellItem).GUID;
+            for (int i = 0; i < paths.Count; i++)
+            {
+                try
+                {
+                    if (!Fits(paths[i], bin))
+                    {
+                        results[i] = new RecycleResult(RecycleOutcome.NotRecyclable);
+                        continue;
+                    }
+                    SHCreateItemFromParsingName(paths[i], IntPtr.Zero, ref itemId, out var item);
+                    var watcher = new Watcher();
+                    operation.DeleteItem(item, watcher);
+                    watchers[i] = watcher;
+                }
+                catch (Exception ex) when (IsExpected(ex)) { results[i] = new RecycleResult(RecycleOutcome.Failed, ex.Message); }
+            }
+            int hr = watchers.Any(w => w is not null) ? operation.PerformOperations() : 0;
+            for (int i = 0; i < paths.Count; i++)
+            {
+                if (results[i] is null) results[i] = ResultOf(paths[i], watchers[i]!, hr, aborted: false);
+            }
+            return results!;
+        }
+        finally
+        {
+            Marshal.FinalReleaseComObject(operation);
+        }
+    }
+
+    private static RecycleResult ResultOf(string path, Watcher watcher, int hr, bool aborted)
+    {
+        if (watcher.WouldDelete) return new RecycleResult(RecycleOutcome.NotRecyclable);
+        if (aborted || watcher.Result < 0 || File.Exists(path) || Directory.Exists(path))
+        {
+            int error = watcher.Result < 0 ? watcher.Result : hr;
+            return new RecycleResult(RecycleOutcome.Failed, error < 0 ? Marshal.GetExceptionForHR(error)?.Message : null);
+        }
+        return new RecycleResult(watcher.InBin ? RecycleOutcome.Recycled : RecycleOutcome.DeletedForGood);
+    }
+
     private static RecycleResult Recycle(string path, Func<string, RecycleBinSpace> bin)
     {
-        // Measured now, not taken from a scan that may be old.
-        long bytes = Directory.Exists(path) ? Sizing.FolderSizer.Measure(path).Bytes : new FileInfo(path).Length;
-        if (!bin(path).CanTake(bytes)) return new RecycleResult(RecycleOutcome.NotRecyclable);
+        if (!Fits(path, bin)) return new RecycleResult(RecycleOutcome.NotRecyclable);
 
         var watcher = new Watcher();
         var operation = (IFileOperation)new FileOperation();
@@ -56,14 +130,7 @@ public static class SafeRecycler
             operation.DeleteItem(item, watcher);
             int hr = operation.PerformOperations();
             operation.GetAnyOperationsAborted(out bool aborted);
-
-            if (watcher.WouldDelete) return new RecycleResult(RecycleOutcome.NotRecyclable);
-            if (hr < 0 || aborted || watcher.Result < 0 || File.Exists(path) || Directory.Exists(path))
-            {
-                int error = watcher.Result < 0 ? watcher.Result : hr;
-                return new RecycleResult(RecycleOutcome.Failed, error < 0 ? Marshal.GetExceptionForHR(error)?.Message : null);
-            }
-            return new RecycleResult(watcher.InBin ? RecycleOutcome.Recycled : RecycleOutcome.DeletedForGood);
+            return ResultOf(path, watcher, hr, aborted: hr < 0 || aborted);
         }
         finally
         {
@@ -113,6 +180,7 @@ public static class SafeRecycler
     private const uint TSF_DELETE_RECYCLE_IF_POSSIBLE = 0x80;
     private const uint FOF_SILENT = 0x4, FOF_NOCONFIRMATION = 0x10, FOF_ALLOWUNDO = 0x40, FOF_NOERRORUI = 0x400,
         FOF_NO_CONNECTED_ELEMENTS = 0x2000, // Deleting page.html must not take page_files along.
+        FOFX_SHOWELEVATIONPROMPT = 0x40000, // Even though other messages are off.
         FOFX_RECYCLEONDELETE = 0x80000, FOFX_EARLYFAILURE = 0x100000, FOFX_ADDUNDORECORD = 0x20000000;
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]

@@ -28,6 +28,9 @@ public static class AppServices
     /// <summary>The last scanned disk map. Lives as long as the app, so it is still there after opening another page.</summary>
     public static DiskMapViewModel DiskMap { get; } = new();
 
+    /// <summary>The app being uninstalled and what it left behind. Lives as long as the app, so an uninstaller can run while another page is open.</summary>
+    public static UninstallerViewModel Uninstaller { get; } = new();
+
     public static OperationJournal Journal => _journal ??= new OperationJournal(OperationJournal.DefaultPath);
 
     public static MainWindow? Window { get; set; }

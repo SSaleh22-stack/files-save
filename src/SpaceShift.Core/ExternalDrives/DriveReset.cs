@@ -63,7 +63,7 @@ public static partial class DriveReset
         if (Enum.GetValues<UserFolder>().Any(f => Here(folders.GetPath(f)))) return ResetBlock.HoldsUserFolders;
         // By volume too: the drive may have had another letter when the folder was moved.
         bool moved = journal.List(100_000).Any(o =>
-            o.Kind is OperationKind.Move or OperationKind.MoveStoreApp && o.State is not (OperationState.BroughtBack or OperationState.RolledBack or OperationState.Rejected)
+            o.Kind is OperationKind.Move or OperationKind.MoveStoreApp && o.State is not (OperationState.BroughtBack or OperationState.RolledBack or OperationState.Rejected or OperationState.Removed)
             && (o.TargetVolume is null ? Here(o.Target) : string.Equals(o.TargetVolume, drive.VolumeGuid, StringComparison.OrdinalIgnoreCase)));
         return moved ? ResetBlock.HoldsMovedFolders : ResetBlock.None;
     }

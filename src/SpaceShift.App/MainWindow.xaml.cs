@@ -98,7 +98,7 @@ public sealed partial class MainWindow : Window
         if (item is { CanScan: true }) _ = item.ScanAsync();
     }
 
-    /// <summary>Shows a page by its tag: home, apps, app, move, history, settings, folders, cleanup, external, map.</summary>
+    /// <summary>Shows a page by its tag: home, apps, app, move, history, settings, folders, cleanup, external, map, uninstaller.</summary>
     public void Navigate(string page, object? parameter = null)
     {
         Type type = page switch
@@ -111,6 +111,7 @@ public sealed partial class MainWindow : Window
             "folders" => typeof(FoldersPage),
             "cleanup" => typeof(CleanupPage),
             "external" => typeof(ExternalDrivesPage),
+            "uninstaller" => typeof(UninstallerPage),
             "map" => typeof(DiskMapPage),
             "help" => typeof(HelpPage),
             _ => typeof(HomePage),
@@ -128,6 +129,7 @@ public sealed partial class MainWindow : Window
         FoldersPage => "folders",
         CleanupPage => "cleanup",
         ExternalDrivesPage => "external",
+        UninstallerPage => "uninstaller",
         DiskMapPage => "map",
         HelpPage => "help",
         _ => "home",

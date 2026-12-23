@@ -55,6 +55,10 @@ public sealed class InstalledApp
     public DateOnly? InstallDate { get; init; }
     public string? InstallLocation { get; init; }
     public string? UninstallCommand { get; init; }
+
+    /// <summary>Windows doesn't offer to uninstall it (Microsoft Edge, for example).</summary>
+    public bool CannotBeRemoved { get; init; }
+
     public long? EstimatedSizeBytes { get; init; }
     public string? PackageFamilyName { get; init; }
     public string? RegistryKey { get; init; }

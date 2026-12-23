@@ -45,6 +45,27 @@ public static class Win32AppScanner
         return results;
     }
 
+    /// <summary>
+    /// Whether Windows still lists the app. An uninstaller often starts another program and closes at once,
+    /// so the entry going away is the only dependable sign that it has finished. When unsure: still listed.
+    /// </summary>
+    public static bool IsListed(InstalledApp app)
+    {
+        var parts = app.Id.Split(':', 3);
+        if (parts is not ["win32", { Length: 6 } place, { Length: > 0 } keyName]) return true;
+        try
+        {
+            using var baseKey = RegistryKey.OpenBaseKey(place.StartsWith("hkcu", StringComparison.Ordinal) ? RegistryHive.CurrentUser : RegistryHive.LocalMachine,
+                place.EndsWith("32", StringComparison.Ordinal) ? RegistryView.Registry32 : RegistryView.Registry64);
+            using var key = baseKey.OpenSubKey(UninstallKey + "\\" + keyName);
+            return !string.IsNullOrWhiteSpace(key?.GetValue("DisplayName") as string);
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
+        {
+            return true;
+        }
+    }
+
     private static InstalledApp? TryRead(RegistryKey key, string keyName, AppScope scope, RegistryView view)
     {
         var name = (key.GetValue("DisplayName") as string)?.Trim();
@@ -78,6 +99,7 @@ public static class Win32AppScanner
             InstallDate = installDate,
             InstallLocation = install,
             UninstallCommand = uninstall,
+            CannotBeRemoved = key.GetValue("NoRemove") is 1,
             EstimatedSizeBytes = estimated,
             RegistryKey = key.Name,
             IconSource = key.GetValue("DisplayIcon") as string,

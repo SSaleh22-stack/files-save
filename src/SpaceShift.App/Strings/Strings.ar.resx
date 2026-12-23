@@ -426,7 +426,7 @@
   <data name="Help_9_Body" xml:space="preserve"><value>تستمر المجلدات المنقولة في العمل بعد إزالة SpaceShift، لأن الروابط جزء من Windows. إذا أردت إعادة كل شيء إلى قرصه الأصلي، فأعد عمليات النقل من السجل قبل الإزالة. تبقى سجلات المساعد في مجلد البرنامج حتى يتمكن تثبيت لاحق من إعادة عمليات النقل.</value></data>
   <data name="Help_10_Title" xml:space="preserve"><value>الخصوصية</value></data>
   <data name="Help_10_Body" xml:space="preserve"><value>تبقى قائمة تطبيقاتك وسجلك وإعداداتك على هذا الجهاز. ينزّل SpaceShift قواعد التطبيقات من GitHub مرة يومياً، ويمكنك إيقاف ذلك من الإعدادات. ولا يبحث عن إصدار جديد إلا عندما تختار «التحقق من وجود تحديثات». يفتح الإبلاغ عن مشكلة نموذجاً مملوءاً في متصفحك مع حذف اسم المستخدم، ولا يُرسل شيء حتى ترسله أنت.</value></data>
-  <data name="Help_Count" xml:space="preserve"><value>13</value></data>
+  <data name="Help_Count" xml:space="preserve"><value>14</value></data>
   <data name="Check_NoLinks" xml:space="preserve"><value>لا روابط في المسار</value></data>
   <data name="Check_ProtectedTarget" xml:space="preserve"><value>مجلد هدف محمي</value></data>
   <data name="Check_AdminOnly" xml:space="preserve"><value>لا يغيّره إلا المسؤولون</value></data>
@@ -637,7 +637,7 @@
   <data name="Map_Warn_MakesRoom" xml:space="preserve"><value>سلة المحذوفات ممتلئة تقريباً. قد يزيل Windows أقدم العناصر فيها نهائياً لتوفير مكان.</value></data>
   <data name="Map_Block_System" xml:space="preserve"><value>يحتاج إليه Windows أو أحد الحسابات على هذا الكمبيوتر.</value></data>
   <data name="Map_Block_UserFolder" xml:space="preserve"><value>هذا أحد مجلداتك الرئيسية، مثل سطح المكتب أو المستندات أو OneDrive، أو يحتوي على أحدها. يمكنك حذف ما بداخله.</value></data>
-  <data name="Map_Block_Program" xml:space="preserve"><value>ينتمي هذا إلى برنامج مثبّت. ألغِ تثبيت البرنامج من إعدادات Windows بدلاً من ذلك.</value></data>
+  <data name="Map_Block_Program" xml:space="preserve"><value>ينتمي هذا إلى برنامج مثبّت. أزِله من صفحة إزالة التطبيقات بدلاً من ذلك.</value></data>
   <data name="Map_Block_Moved" xml:space="preserve"><value>نقل SpaceShift تطبيقاً أو بياناته إلى هنا، أو يحتوي هذا المجلد على رابط إليه. أعِده من السجل أولاً.</value></data>
   <data name="Map_Block_SpaceShift" xml:space="preserve"><value>هذا جزء من SpaceShift نفسه.</value></data>
   <data name="Map_Block_Phone" xml:space="preserve"><value>هذه ملفات هاتفك التي يعرضها تطبيق Phone Link. حذفها من هنا يحذفها من الهاتف.</value></data>
@@ -653,4 +653,61 @@
   <data name="Map_DeleteFailed" xml:space="preserve"><value>يستخدمه برنامج حالياً أو لا يسمح Windows بحذفه. أغلق البرنامج وحاول مرة أخرى.</value></data>
   <data name="Map_DeleteFailedFolder" xml:space="preserve"><value>يستخدم برنامج شيئاً بداخله أو لا يسمح Windows بحذفه. أغلق البرنامج وحاول مرة أخرى. قد تكون بعض الملفات في سلة المحذوفات بالفعل، فأعِد الفحص لترى ما تبقى.</value></data>
   <data name="History_Recycled" xml:space="preserve"><value>أُرسل {0} إلى سلة المحذوفات</value></data>
+  <data name="Nav_Uninstaller" xml:space="preserve"><value>إزالة التطبيقات</value></data>
+  <data name="State_Removed" xml:space="preserve"><value>أُزيل مع تطبيقه</value></data>
+  <data name="History_Uninstalled" xml:space="preserve"><value>أُزيل تثبيت {0}</value></data>
+  <data name="Un_Subtitle" xml:space="preserve"><value>أزِل تطبيقاً، ثم احذف ما يتركه من مجلدات وذاكرة تخزين مؤقت واختصارات.</value></data>
+  <data name="Un_SortDate" xml:space="preserve"><value>الأحدث أولاً</value></data>
+  <data name="Un_Empty" xml:space="preserve"><value>لا توجد تطبيقات مطابقة.</value></data>
+  <data name="Un_ColInstalled" xml:space="preserve"><value>تاريخ التثبيت</value></data>
+  <data name="Un_ColSize" xml:space="preserve"><value>الحجم</value></data>
+  <data name="Un_Uninstall" xml:space="preserve"><value>إزالة التثبيت</value></data>
+  <data name="Un_NotOffered" xml:space="preserve"><value>لا يسمح Windows بإزالته</value></data>
+  <data name="Un_ConfirmTitle" xml:space="preserve"><value>هل تريد إزالة تثبيت {0}؟</value></data>
+  <data name="Un_ConfirmDesktop" xml:space="preserve"><value>سيُفتح برنامج إزالة التثبيت الخاص بالتطبيق. اتبع خطواته، وقد يطلب Windows إذن المسؤول. وعند انتهائه يعرض SpaceShift ما بقي من التطبيق لتختار ما يُنقل إلى سلة المحذوفات.</value></data>
+  <data name="Un_ConfirmStore" xml:space="preserve"><value>يزيل Windows التطبيق مع إعداداته وبياناته. لا تُنقل إلى سلة المحذوفات، ولا يمكن التراجع عن ذلك.</value></data>
+  <data name="Un_WarnShared" xml:space="preserve"><value>قد تحتاج تطبيقات أخرى إلى هذا التطبيق لتعمل. لا تُزِله إلا إذا كنت متأكداً من أن لا شيء يستخدمه.</value></data>
+  <data name="Un_WarnAdminMove" xml:space="preserve"><value>نقلتَ مجلداً لهذا التطبيق بصلاحيات المسؤول. لكي يُزال أيضاً، اختر «إلغاء» وأعِده من السجل أولاً: {0}</value></data>
+  <data name="Un_Running" xml:space="preserve"><value>جارٍ إزالة تثبيت {0}</value></data>
+  <data name="Un_RunningDetail" xml:space="preserve"><value>اتبع الخطوات في نافذة برنامج إزالة التثبيت. يمكنك استخدام الصفحات الأخرى في هذه الأثناء.</value></data>
+  <data name="Un_RunningStore" xml:space="preserve"><value>يعمل Windows على إزالته.</value></data>
+  <data name="Un_ClosedDetail" xml:space="preserve"><value>أُغلق برنامج إزالة التثبيت، لكن التطبيق ما زال في قائمة Windows. إذا كانت له نافذة مفتوحة فأكمل الخطوات فيها، وإذا ألغيت العملية فاختر «إيقاف الانتظار».</value></data>
+  <data name="Un_FinishingDetail" xml:space="preserve"><value>أوشك على الانتهاء. تُزال آخر ملفاته الآن.</value></data>
+  <data name="Un_Looking" xml:space="preserve"><value>جارٍ البحث عمّا تركه {0}</value></data>
+  <data name="Un_LookingDetail" xml:space="preserve"><value>يستغرق هذا بضع ثوانٍ.</value></data>
+  <data name="Un_Removing" xml:space="preserve"><value>جارٍ النقل إلى سلة المحذوفات</value></data>
+  <data name="Un_RemovingDetail" xml:space="preserve"><value>قد يطلب Windows إذن المسؤول.</value></data>
+  <data name="Un_StopWaiting" xml:space="preserve"><value>إيقاف الانتظار</value></data>
+  <data name="Un_ReviewTitle" xml:space="preserve"><value>أُزيل تثبيت {0}، وهذا ما تركه.</value></data>
+  <data name="Un_ReviewNote" xml:space="preserve"><value>حُدِّد ما يعود إلى التطبيق بالتأكيد. تحقق من الباقي قبل تحديده. تُنقل العناصر المحددة إلى سلة المحذوفات، ويمكنك استعادتها منها.</value></data>
+  <data name="Un_SelectAll" xml:space="preserve"><value>تحديد الكل</value></data>
+  <data name="Un_Keep" xml:space="preserve"><value>الاحتفاظ بكل شيء</value></data>
+  <data name="Un_Remove" xml:space="preserve"><value>نقل إلى سلة المحذوفات</value></data>
+  <data name="Un_Shortcut" xml:space="preserve"><value>اختصار لم يعد يعمل</value></data>
+  <data name="Un_NoteLikely" xml:space="preserve"><value>اسمه يشبه اسم التطبيق. تحقق من أنه لا يعود إلى شيء آخر.</value></data>
+  <data name="Un_NoteOwnFiles" xml:space="preserve"><value>قد يحتوي على ملفاتك الخاصة، مثل المشاريع أو المواقع. انظر داخله أولاً.</value></data>
+  <data name="Un_NoteUserFiles" xml:space="preserve"><value>قد يحتوي على إعداداتك وإضافاتك.</value></data>
+  <data name="Un_NoteMoved" xml:space="preserve"><value>نقله SpaceShift إلى هنا، وسيُزال رابطه أيضاً.</value></data>
+  <data name="Un_BadgeSure" xml:space="preserve"><value>للتطبيق</value></data>
+  <data name="Un_BadgeMaybe" xml:space="preserve"><value>ربما</value></data>
+  <data name="Un_DoneClean" xml:space="preserve"><value>أُزيل تثبيت {0}</value></data>
+  <data name="Un_DoneCleanDetail" xml:space="preserve"><value>لم يجد SpaceShift أي شيء متروك.</value></data>
+  <data name="Un_DoneRemoved" xml:space="preserve"><value>أُزيل تثبيت {0}، ونُقل {1} إلى سلة المحذوفات</value></data>
+  <data name="Un_DoneRemovedDetail" xml:space="preserve"><value>أفرغ سلة المحذوفات لتوفير المساحة.</value></data>
+  <data name="Un_DoneKept" xml:space="preserve"><value>أُزيل تثبيت {0}، واحتُفظ بما تركه.</value></data>
+  <data name="Un_Restart" xml:space="preserve"><value>أعِد تشغيل الكمبيوتر لإكمال إزالة التثبيت.</value></data>
+  <data name="Un_AdminMoveLeft" xml:space="preserve"><value>ما زال موجوداً لأنه نُقل بصلاحيات المسؤول: {0}</value></data>
+  <data name="Un_Cancelled" xml:space="preserve"><value>لم يُزَل تثبيت {0}</value></data>
+  <data name="Un_CancelledDetail" xml:space="preserve"><value>أُلغيت العملية، ولم يحذف SpaceShift أي شيء.</value></data>
+  <data name="Un_StillInstalledDetail" xml:space="preserve"><value>ما زال التطبيق في قائمة Windows، لذلك لم يمسّ SpaceShift مجلداته.</value></data>
+  <data name="Un_NoUninstallerDetail" xml:space="preserve"><value>برنامج إزالة التثبيت غير موجود. ثبّت التطبيق مرة أخرى ثم أزِله من هنا.</value></data>
+  <data name="Un_FailedDetail" xml:space="preserve"><value>أبلغ برنامج إزالة التثبيت عن مشكلة: {0}</value></data>
+  <data name="Un_ScanFailed" xml:space="preserve"><value>تعذّر على SpaceShift البحث عمّا تركه التطبيق: {0}</value></data>
+  <data name="Un_Left_Failed" xml:space="preserve"><value>{0}: قيد الاستخدام أو لم يُمنح الإذن</value></data>
+  <data name="Un_Left_TooBig" xml:space="preserve"><value>{0}: أكبر من سعة سلة المحذوفات. يمكنك حذفه من مستكشف الملفات</value></data>
+  <data name="Un_Left_NoLongerSafe" xml:space="preserve"><value>{0}: احتُفظ به لأن تطبيقاً قد يستخدمه الآن</value></data>
+  <data name="Un_Left_DeletedForGood" xml:space="preserve"><value>{0}: حذفه Windows نهائياً بدلاً من نقله إلى سلة المحذوفات</value></data>
+  <data name="Un_NotAllRemoved" xml:space="preserve"><value>ما زال بعض ما تركه {0} موجوداً</value></data>
+  <data name="Help_14_Title" xml:space="preserve"><value>إزالة تثبيت التطبيقات</value></data>
+  <data name="Help_14_Body" xml:space="preserve"><value>اختر «إزالة التثبيت» بجانب التطبيق في صفحة إزالة التطبيقات. تُزال تطبيقات سطح المكتب ببرنامج إزالة التثبيت الخاص بها، فاتبع الخطوات في نافذته، أما تطبيقات المتجر فيزيلها Windows مع بياناتها. ينتظر SpaceShift حتى يختفي التطبيق من قائمة Windows، ثم يبحث عمّا تركه: مجلد التثبيت، والإعدادات والبيانات وذاكرة التخزين المؤقت، والمجلدات التي نقلتَها باستخدام SpaceShift، والاختصارات التي لم تعد تعمل. يُحدَّد ما يعود إلى التطبيق بالتأكيد. أما المجلدات التي يشبه اسمها اسم التطبيق فقط، أو التي قد تحتوي على ملفاتك، فتُعرض دون تحديد، فانظر داخلها أولاً. تُنقل العناصر المحددة إلى سلة المحذوفات، ويمكنك استعادتها ما لم تفرغها. لا تُعرض المجلدات التي يستخدمها تطبيق آخر مثبّت أو قد يستخدمها. لا يبحث SpaceShift في مستنداتك ولا يغيّر سجل Windows (الريجستري). يبقى المجلد الذي نُقل بصلاحيات المسؤول، فأعِده من السجل قبل إزالة تطبيقه.</value></data>
 </root>

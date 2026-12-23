@@ -28,20 +28,22 @@ public sealed class OperationItemViewModel
             OperationKind.MoveUserFolder => stopped ? L10n.F("History_MoveStopped", FolderName(op.Tag)) : L10n.F("History_FolderMoved", FolderName(op.Tag)),
             OperationKind.MoveStoreApp => stopped ? L10n.F("History_MoveStopped", StoreName(op.Tag)) : L10n.F("History_Moved", StoreName(op.Tag)),
             OperationKind.Cleanup => L10n.F("History_Cleaned", CleanupName(op.Tag)),
+            OperationKind.Uninstall => L10n.F("History_Uninstalled", Fmt.Isolate(op.Tag)),
             OperationKind.Recycle => L10n.F("History_Recycled", Fmt.Isolate(op.Tag)),
             OperationKind.ResetDrive => L10n.F(stopped ? "History_DriveResetStopped" : "History_DriveReset", Fmt.Drive(op.Source)),
             _ => op.Kind.ToString(),
         };
-        Detail = Fmt.Ltr(op.Kind is OperationKind.Cleanup or OperationKind.Recycle ? op.Source : $"{op.Source} → {op.Target}");
+        Detail = Fmt.Ltr(op.Kind is OperationKind.Cleanup or OperationKind.Recycle or OperationKind.Uninstall ? op.Source : $"{op.Source} → {op.Target}");
         Size = op.Bytes is null ? "—" : Fmt.Bytes(op.Bytes.Value);
         Glyph = op.Kind switch
         {
             OperationKind.BringBack => "\uE7A7",
             OperationKind.MoveUserFolder when op.RelatedId is not null => "\uE7A7",
             OperationKind.Cleanup or OperationKind.Recycle => "\uE74D",
+            OperationKind.Uninstall => "\uECC9",
             OperationKind.ResetDrive => "\uE88E",
             OperationKind.MoveStoreApp => "\uE719",
-            _ when op.State is OperationState.Completed or OperationState.BroughtBack => "\uE72A",
+            _ when op.State is OperationState.Completed or OperationState.BroughtBack or OperationState.Removed => "\uE72A",
             _ => "\uE7BA",
         };
 
@@ -50,6 +52,7 @@ public sealed class OperationItemViewModel
             OperationState.Completed when health is { } h && h != LinkHealth.Ok => (L10n.T("History_Broken"), BadgeTone.Caution),
             OperationState.Completed => (L10n.T("History_Completed"), BadgeTone.Success),
             OperationState.BroughtBack => (L10n.T("History_Undone"), BadgeTone.Neutral),
+            OperationState.Removed => (L10n.T("State_Removed"), BadgeTone.Neutral),
             OperationState.RolledBack => (L10n.T("History_RolledBack"), BadgeTone.Caution),
             OperationState.Rejected => (L10n.T("History_Stopped"), BadgeTone.Caution),
             OperationState.NeedsAttention => (L10n.T("History_NeedsAttention"), BadgeTone.Critical),

@@ -25,6 +25,10 @@ public sealed class LeftoverFinder
         "WSL", "ModifiableWindowsApps", "ms-playwright", "Pub", "pnpm", "Yarn", "go-build", "JetBrains", "Docker",
     };
 
+    /// <summary>A folder name that Windows or many apps use, so it says nothing about whose it is.</summary>
+    internal static bool IsSharedName(string name) => NeverLeftovers.Contains(name)
+        || name.StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase) || name.StartsWith("Windows", StringComparison.OrdinalIgnoreCase);
+
     private readonly IReadOnlyList<InstalledApp> _apps;
     private readonly IReadOnlyList<string> _roots;
     private readonly TimeSpan _minIdle;
@@ -99,8 +103,7 @@ public sealed class LeftoverFinder
     {
         var name = dir.Name;
         if (name.StartsWith('.') || name.StartsWith('$') || name.StartsWith('{')) return false;
-        if (NeverLeftovers.Contains(name)) return false;
-        if (name.StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase) || name.StartsWith("Windows", StringComparison.OrdinalIgnoreCase)) return false;
+        if (IsSharedName(name)) return false;
         if (dir.Attributes.HasFlag(FileAttributes.ReparsePoint) || dir.Attributes.HasFlag(FileAttributes.System)) return false;
         if (PathSafety.IsProtected(dir.FullName, out _)) return false;
 
@@ -124,7 +127,7 @@ public sealed class LeftoverFinder
         if (squashed.Length >= 4) yield return squashed;
     }
 
-    private static readonly HashSet<string> CommonWords = new(StringComparer.OrdinalIgnoreCase)
+    internal static readonly HashSet<string> CommonWords = new(StringComparer.OrdinalIgnoreCase)
     {
         "corporation", "software", "system", "systems", "update", "tools", "driver", "drivers", "service", "services",
         "runtime", "edition", "version", "client", "desktop", "studio", "player", "manager", "setup", "data", "files",

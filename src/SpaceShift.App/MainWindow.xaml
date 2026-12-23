@@ -63,6 +63,9 @@
                 <NavigationViewItem Content="{l:Loc Key=Nav_Apps}" Tag="apps">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE71D;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <NavigationViewItem Content="{l:Loc Key=Nav_Uninstaller}" Tag="uninstaller">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xECC9;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
                 <NavigationViewItem Content="{l:Loc Key=Nav_UserFolders}" Tag="folders">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE8B7;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
