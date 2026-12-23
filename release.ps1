@@ -88,7 +88,10 @@ $msiOut = Join-Path $artifacts "msi-$Rid"
     "-p:PublishDir=$stage" "-p:ProductVersion=$numeric" "-p:LicenseRtf=$rtf"
 if ($LASTEXITCODE -ne 0) { throw "Building the MSI failed." }
 $msi = Join-Path $artifacts "SpaceShift-$version-$Rid.msi"
-Move-Item (Join-Path $msiOut "SpaceShift.msi") $msi -Force
+# A real copy: the build hard-links its output to installer\obj, so a moved file would be overwritten by the next build.
+# Removing the old file first keeps any other name it still has from being written through.
+if (Test-Path $msi) { Remove-Item $msi -Force }
+Copy-Item (Join-Path $msiOut "SpaceShift.msi") $msi
 Sign-Files @($msi)
 
 # Signature for the app's updater (Settings > Updates), which only installs an MSI signed with the project's key.
