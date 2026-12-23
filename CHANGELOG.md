@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0
 
 **New**
 - **Uninstaller:** a new page that uninstalls an app and then clears away what it leaves behind.
